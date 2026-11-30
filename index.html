@@ -384,6 +384,8 @@
     .summary-grid .stat-card .stat-value { font-size: clamp(1.4rem, 3.2vw, 3.5rem); white-space: nowrap; overflow: visible; }
     #filter-count { display: none; }
     @media (max-width: 700px) { .summary-grid { grid-template-columns: repeat(2,1fr); } }
+    .summary-grid.has-clv { grid-template-columns: repeat(5, 1fr); }
+    @media (max-width: 700px) { .summary-grid.has-clv { grid-template-columns: repeat(2,1fr); } }
 
     .splits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--stack-gap); margin-bottom: var(--stack-gap); }
     .split-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
@@ -654,7 +656,7 @@
                 <table class="data-table" id="history-table">
                   <thead><tr>
                     <th>Date</th><th>Matchup</th><th>Pick</th><th id="th-line">Line</th>
-                    <th>Odds</th><th id="th-edge">Edge</th><th>Result</th><th>Units</th>
+                    <th>Odds</th><th id="th-edge">Edge</th><th id="th-clv" title="Closing line value: points the spread moved toward the pick between the morning line and tip-off">CLV</th><th>Result</th><th>Units</th>
                   </tr></thead>
                   <tbody id="history-tbody"></tbody>
                 </table>
@@ -1452,7 +1454,9 @@
       const total_picks = wins + losses;
       const win_rate = total_picks ? ((wins/total_picks)*100).toFixed(1) : '0.0';
       const total_units = parseFloat(picks.reduce((a,b)=>a+(b.units||0),0).toFixed(2));
-      return { wins, losses, win_rate, total_units, total_picks };
+      const clvs = picks.map(p => p.clv).filter(v => v != null && Number.isFinite(v));
+      const avg_clv = clvs.length ? clvs.reduce((a,b)=>a+b,0) / clvs.length : null;
+      return { wins, losses, win_rate, total_units, total_picks, avg_clv, clv_picks: clvs.length };
     }
 
     function applyHistoryFilters() {
@@ -1463,13 +1467,26 @@
       renderHistoryTable(filteredHistory);
     }
 
+    // CLV (NBA only): points the spread moved toward the pick between the morning line and tip-off, from the
+    // feed's per-pick `clv`. Legacy NBA picks and other sports have none.
+    function fmtClv(v, digits = 1) {
+      const r = Math.abs(v) < 0.5 * Math.pow(10, -digits) ? 0 : v;   // no "-0.0"
+      return `${r > 0 ? '+' : ''}${r.toFixed(digits)} pts`;
+    }
+
     function renderSummaryStats(s) {
+      const showClv = activeSport === 'nba';
       const roi = s.total_picks ? ((s.total_units / s.total_picks) * 100) : 0;
       document.getElementById('summary-grid').innerHTML = `
         <div class="stat-card"><div class="stat-label">Record</div><div class="stat-value stat-neutral">${s.wins}-${s.losses}</div><div class="stat-sub" id="filter-count"></div></div>
         <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value stat-neutral">${s.win_rate}%</div></div>
         <div class="stat-card"><div class="stat-label">Total Units</div><div class="stat-value ${s.total_units>=0?'stat-positive':'stat-negative'}">${s.total_units>=0?'+':''}${s.total_units}u</div></div>
-        <div class="stat-card"><div class="stat-label">ROI %</div><div class="stat-value ${roi>=0?'stat-positive':'stat-negative'}">${roi>=0?'+':''}${roi.toFixed(2)}%</div></div>`;
+        <div class="stat-card"><div class="stat-label">ROI %</div><div class="stat-value ${roi>=0?'stat-positive':'stat-negative'}">${roi>=0?'+':''}${roi.toFixed(2)}%</div></div>`
+        + (showClv ? `<div class="stat-card" title="Average closing line value: points the spread moved toward our picks between the morning line and tip-off"><div class="stat-label">Avg CLV</div>`
+          + (s.avg_clv == null ? `<div class="stat-value stat-neutral">—</div>`
+             : `<div class="stat-value ${s.avg_clv>=0?'stat-positive':'stat-negative'}">${fmtClv(s.avg_clv, 2)}</div><div class="stat-sub">${s.clv_picks} picks with a close</div>`)
+          + `</div>` : '');
+      document.getElementById('summary-grid').classList.toggle('has-clv', showClv);
     }
 
     // Vertical scrubber that tracks the cursor across the history chart
@@ -1753,11 +1770,13 @@
       const showEdge = activeSport !== 'nfl';
       document.getElementById('th-line').style.display = showLine ? '' : 'none';
       document.getElementById('th-edge').style.display = showEdge ? '' : 'none';
+      const showClv = activeSport === 'nba';
+      document.getElementById('th-clv').style.display = showClv ? '' : 'none';
       const filtered = [...picks].sort((a, b) => new Date(b.date) - new Date(a.date));
       const units = filtered.reduce((a,b)=>a+(b.units||0),0);
       document.getElementById('filter-count').textContent = `${filtered.length} picks · ${units>=0?'+':''}${units.toFixed(2)}u`;
       const tbody = document.getElementById('history-tbody');
-      const colCount = 6 + (showLine ? 1 : 0) + (showEdge ? 1 : 0);
+      const colCount = 6 + (showLine ? 1 : 0) + (showEdge ? 1 : 0) + (showClv ? 1 : 0);
       if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--gray-600);padding:2rem">No picks match filters.</td></tr>`; return; }
       tbody.innerHTML = filtered.map(p => {
         const badgeClass = {Win:'badge-win',Loss:'badge-loss',Push:'badge-push'}[p.result] || 'badge-loss';
@@ -1781,6 +1800,7 @@
           ${showLine ? `<td data-label="Line" style="font-family:var(--font-mono);font-size:0.875rem">${spread}</td>` : ''}
           <td data-label="Odds" style="font-family:var(--font-mono);font-size:0.875rem">${fmtOdds(p.line)}</td>
           ${showEdge ? `<td data-label="Edge" style="font-family:var(--font-mono);font-size:0.875rem;color:var(--purple-300)">${p.edge!=null?`${p.edge>=0?'+':''}${p.edge}%`:'—'}</td>` : ''}
+          ${showClv ? `<td data-label="CLV" style="font-family:var(--font-mono);font-size:0.875rem;${p.clv == null ? 'color:var(--gray-600)' : p.clv > 0.05 ? 'color:var(--green)' : p.clv < -0.05 ? 'color:var(--red)' : 'color:var(--gray-600)'}">${p.clv != null ? fmtClv(p.clv) : '—'}</td>` : ''}
           <td data-label="Result"><span class="badge ${badgeClass}">${p.result}</span></td>
           <td data-label="Units" class="${uCls}">${uDisp}</td>
         </tr>`;
