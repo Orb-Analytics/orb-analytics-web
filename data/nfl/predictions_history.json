@@ -1,14 +1,14 @@
 {
   "model": "NFL",
-  "generated_at": "2026-11-24T18:38:38.230011+00:00",
+  "generated_at": "2026-12-01T20:50:15.793003+00:00",
   "version": "v1.0-3way-consensus-low-edge-favorite",
   "summary": {
-    "wins": 170,
-    "losses": 153,
+    "wins": 172,
+    "losses": 154,
     "pushes": 7,
-    "win_rate": 52.6,
-    "total_units": 7.93,
-    "total_picks": 330
+    "win_rate": 52.8,
+    "total_units": 9.06,
+    "total_picks": 333
   },
   "picks": [
     {
@@ -5620,6 +5620,57 @@
       "units": -1.0,
       "home_score": 34,
       "away_score": 7
+    },
+    {
+      "date": "11/26/2026",
+      "season": 2026,
+      "week": 12,
+      "home_team": "DET",
+      "away_team": "CHI",
+      "pick": "CHI",
+      "spread": -2.5,
+      "confidence": 0.5204,
+      "line": 100,
+      "edge": 2.04,
+      "is_favorite": true,
+      "result": "Win",
+      "units": 1.0,
+      "home_score": 35,
+      "away_score": 39
+    },
+    {
+      "date": "11/29/2026",
+      "season": 2026,
+      "week": 12,
+      "home_team": "MIN",
+      "away_team": "ATL",
+      "pick": "ATL",
+      "spread": 6.5,
+      "confidence": 0.5136,
+      "line": 104,
+      "edge": 2.34,
+      "is_favorite": false,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 28,
+      "away_score": 14
+    },
+    {
+      "date": "11/30/2026",
+      "season": 2026,
+      "week": 12,
+      "home_team": "TB",
+      "away_team": "CAR",
+      "pick": "CAR",
+      "spread": 2.5,
+      "confidence": 0.5034,
+      "line": 113,
+      "edge": 3.39,
+      "is_favorite": false,
+      "result": "Win",
+      "units": 1.13,
+      "home_score": 20,
+      "away_score": 38
     }
   ]
 }
