@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-01T14:07:24+00:00",
+  "generated_at": "2026-12-02T14:07:35+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 156,
-    "losses": 130,
-    "win_rate": 54.5,
-    "total_units": 21.97,
-    "total_picks": 286,
-    "mean_clv": 0.391,
+    "wins": 157,
+    "losses": 132,
+    "win_rate": 54.3,
+    "total_units": 20.93,
+    "total_picks": 289,
+    "mean_clv": 0.389,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 49,
-        "losses": 38,
-        "win_rate": 56.3,
-        "total_units": 9.83,
-        "total_picks": 87,
-        "mean_clv": 0.391
+        "wins": 50,
+        "losses": 40,
+        "win_rate": 55.6,
+        "total_units": 8.79,
+        "total_picks": 90,
+        "mean_clv": 0.389
       }
     }
   },
@@ -5460,6 +5460,63 @@
       "home_score": 132,
       "away_score": 125,
       "clv": -5.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718227,
+      "date": "2026-12-01",
+      "season": "2026-27",
+      "home_team": "PHI",
+      "away_team": "MEM",
+      "pick": "MEM",
+      "line": -108.0,
+      "spread": 5.5,
+      "is_favorite": false,
+      "edge": 0.0185,
+      "edge_points": 2.279,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 103,
+      "away_score": 97,
+      "clv": 2.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718229,
+      "date": "2026-12-01",
+      "season": "2026-27",
+      "home_team": "CHI",
+      "away_team": "NYK",
+      "pick": "NYK",
+      "line": 106.0,
+      "spread": -8.5,
+      "is_favorite": true,
+      "edge": 0.0164,
+      "edge_points": 1.01,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 123,
+      "away_score": 117,
+      "clv": -0.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718232,
+      "date": "2026-12-01",
+      "season": "2026-27",
+      "home_team": "POR",
+      "away_team": "MIN",
+      "pick": "MIN",
+      "line": -104.0,
+      "spread": 3.5,
+      "is_favorite": false,
+      "edge": 0.0103,
+      "edge_points": 1.231,
+      "result": "Win",
+      "units": 0.9615,
+      "home_score": 104,
+      "away_score": 113,
+      "clv": -1.0,
       "model": "nba-m1-open-v1"
     }
   ]
