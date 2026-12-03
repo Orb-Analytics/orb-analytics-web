@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>About Us · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261026b" />
+  <link rel="stylesheet" href="css/style.css?v=20261102d" />
   <style>
     /* ── Page layout ─────────────────────────────────────────────── */
     .about-page {
@@ -37,12 +37,12 @@
       font-weight: 900;
       line-height: 1.1;
       color: var(--text);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
     }
     .about-divider {
       height: 1px;
       background: var(--border);
-      margin: var(--stack-gap) 0;
+      margin: 2rem 0 2.5rem;
     }
 
     /* ── Section labels ─────────────────────────────────────────── */
@@ -53,7 +53,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--gray-600);
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
     }
     .about-body {
       font-size: 1.05rem;
@@ -68,7 +68,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 2.25rem 1.75rem;
+      padding: 2.75rem 2.25rem;
       margin: 2rem 0;
       transition: border-color var(--transition), box-shadow var(--transition);
     }
@@ -76,35 +76,20 @@
     .mission-card p { font-size: 1rem; line-height: 1.7; color: var(--text); margin: 0; }
     .mission-card strong { color: var(--purple-600); }
 
-    /* ── Value proposition / Mission grid ──────────────────────────── */
+    /* ── Mission statement, full content width ────────────────────── */
     .about-two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--stack-gap);
-      margin: 0 0 var(--stack-gap);
+      display: block;
+      margin: 0 0 2.75rem;
     }
     .about-col { display: flex; flex-direction: column; }
-    .about-two-col .mission-card,
-    .about-two-col .value-card { flex: 1; margin: 0; }
-    @media (max-width: 700px) {
-      .about-two-col { grid-template-columns: 1fr; }
-    }
-    .value-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 2.25rem 1.75rem;
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-    .value-card:hover { border-color: var(--hover-border); box-shadow: var(--glow); }
-    .value-card p { font-size: 1rem; line-height: 1.7; color: var(--text); margin: 0; }
+    .about-two-col .mission-card { flex: 1; margin: 0; width: 100%; }
 
     /* ── Stats row ───────────────────────────────────────────────── */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: var(--stack-gap);
-      margin: 0 0 var(--stack-gap);
+      margin: 0 0 2.75rem;
     }
     @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
@@ -272,7 +257,14 @@
     body.dark .substack-btn { background: rgba(255,103,25,0.18); color: #FF9A5C; border-color: rgba(255,103,25,0.5); }
     body.dark .substack-btn:hover { background: rgba(255,103,25,0.28); }
 
-    .about-section { margin-top: 0; }
+    .about-section { margin-top: 0.5rem; }
+    @media (max-width: 768px) {
+      .about-headline { margin-bottom: 1.25rem; }
+      .about-divider { margin: 1.35rem 0 1.75rem; }
+      .about-two-col,
+      .stats-row { margin-bottom: 1.75rem; }
+      .about-two-col .mission-card { padding: 1.75rem 1.35rem; }
+    }
     /* Hero top row: menu button (phones only) + eyebrow, like the Scoreboard header row */
     .about-top { margin-bottom: 0.6rem; }
     .about-top .about-eyebrow { margin-bottom: 0; }
@@ -356,28 +348,12 @@
         <h1 class="about-headline">Rebalance the Odds with Proprietary Models</h1>
         <div class="about-divider"></div>
 
-        <!-- ── Mission & Value proposition ─────────────────────────── -->
+        <!-- ── Mission statement ────────────────────────────────────── -->
         <div class="about-two-col">
           <div class="about-col">
             <div class="about-section-label">Our Mission Statement</div>
             <div class="mission-card">
-              <p>
-                Our mission is to bring <strong>transparency to the sports gambling market</strong>.
-                Using Python-powered predictive models, Orb delivers betting insights grounded in
-                probability and market edges across the NFL, NBA, and MLB. <strong>Every pick, win, loss, and unit is tracked publicly.</strong>
-              </p>
-            </div>
-          </div>
-
-          <div class="about-col">
-            <div class="about-section-label">Our Value Proposition</div>
-            <div class="value-card">
-              <p>
-                Staying informed means constant context-switching between scores on ESPN,
-                headlines on Reddit, and lines and line movement scattered across third-party
-                apps. Orb Analytics was built to distill the macro professional sports landscape
-                into a single, vertically integrated platform.
-              </p>
+              <p>Our mission is to bring <strong>transparency</strong> to the sports gambling market. Orb Analytics uses <strong>proprietary models</strong> to produce betting insights based on probability and market edges across the NFL, NBA, and MLB. Every pick, win, loss, and unit is <strong>tracked publicly</strong>.</p>
             </div>
           </div>
         </div>
@@ -408,13 +384,13 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F5b4aaffa-89c5-4f25-a2cc-9dcf4fb182a5_1688x950.jpeg"
-                  alt="Orb Wizard"
+                  src="assets/team/ethan-borsook.jpg"
+                  alt="Ethan Borsook"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-                <div class="member-avatar" style="display:none">OW</div>
+                <div class="member-avatar" style="display:none">EB</div>
                 </div>
                 <div class="member-info">
-                  <div class="member-name">Orb Wizard</div>
+                  <div class="member-name">Ethan Borsook</div>
                   <div class="member-handle">@orbwizard522575</div>
                 </div>
               </div>
@@ -430,7 +406,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4881feb5-2756-45cc-b442-8c1888fd298c_1080x1080.png"
+                  src="assets/team/andres-benites.jpg"
                   alt="Andres Benites"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">AB</div>
@@ -452,7 +428,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3b5d87c0-46f2-41f3-bec8-163c5f3c310d_1170x1170.png"
+                  src="assets/team/orb-apprentice.jpg"
                   alt="Orb Apprentice"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">OA</div>
@@ -474,7 +450,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fdadaf71d-b14e-46f3-9e85-befe83d3507f_983x983.png"
+                  src="assets/team/dev-dart.jpg"
                   alt="Dev Dart"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">DD</div>
@@ -496,7 +472,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fdffa70c3-7203-4ca4-b824-0f2abf3266c6_1101x821.png"
+                  src="assets/team/mickey-swish.jpg"
                   alt="Mickey Swish"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">MS</div>
@@ -518,7 +494,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F578c2d60-de01-4836-b899-990db2df3753_260x262.png"
+                  src="assets/team/vibe-navigator.jpg"
                   alt="Vibe Navigator"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">VN</div>
@@ -540,7 +516,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1fd3b571-dc89-4585-813e-f78a97254048_643x629.jpeg"
+                  src="assets/team/fairway-phantom.jpg"
                   alt="Fairway Phantom"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">FP</div>
@@ -562,7 +538,7 @@
               <div class="member-hero">
                 <div class="member-photo-wrap">
                 <img class="member-photo"
-                  src="https://substackcdn.com/image/fetch/w_200,h_200,c_fill,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcdb0ac35-fb75-4447-bf0a-6d5ec5711846_729x729.jpeg"
+                  src="assets/team/ari-podcasts.jpg"
                   alt="Ari Podcasts"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <div class="member-avatar" style="display:none">AP</div>
@@ -597,7 +573,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261020"></script>
+  <script src="js/nav.js?v=20261102d"></script>
   <script>buildNav('about.html');</script>
 
   <!-- Firebase auth so the sidebar reflects the signed-in state here too -->

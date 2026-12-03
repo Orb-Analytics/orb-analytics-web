@@ -12,7 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261026b" />
+  <link rel="stylesheet" href="css/style.css?v=20261203g" />
+  <link rel="stylesheet" href="css/landing.css?v=20261203c" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -91,7 +92,8 @@
         display: none !important;
       }
 
-      .picks-grid {
+      .picks-grid,
+      .picks-flow.is-merged {
         grid-template-columns: 1fr !important;
       }
 
@@ -287,6 +289,15 @@
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: var(--stack-gap);
     }
+    .sport-block.is-hidden { display: none !important; }
+    .picks-flow.is-merged {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--stack-gap);
+    }
+    .picks-flow.is-merged > .sport-block,
+    .picks-flow.is-merged .picks-grid { display: contents; }
+    .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(3, 1fr); }
 
     .pick-card {
       background: var(--surface);
@@ -449,10 +460,88 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("orb-theme");
+        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.body.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TQ5X32C3"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
+  <!-- Landing intro. Fixed over the predictions home; Enter site slides it away. -->
+  <div id="landing" class="landing-layer">
+    <section class="landing-hero" id="top">
+      <canvas id="orbCanvas" aria-hidden="true"></canvas>
+      <canvas id="solidCanvas" aria-hidden="true"></canvas>
+      <div class="landing-top">
+        <a class="nav-wordmark landing-lockup" href="index.html" aria-label="Orb Analytics Home">
+          <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
+        </a>
+        <a class="landing-logo" href="index.html" aria-label="Orb Analytics Home">
+          <img class="nav-logo-mark" src="assets/logo.png" srcset="assets/logo.png 1x, assets/landing/logo-original.png 2x" width="66" height="66" alt="" decoding="async" />
+        </a>
+        <div class="landing-tools">
+          <nav class="nav-social" id="landing-social" aria-label="Social"></nav>
+        </div>
+      </div>
+      <div class="landing-split">
+        <div class="landing-left">
+        <div class="landing-copy">
+          <h1>Anti <span class="hl">Lock</span> Culture</h1>
+          <p class="landing-sub">Publicly tracked NFL, NBA, and MLB picks. Nothing here is guaranteed.</p>
+          <div class="landing-roi" data-orb-roi-mount="hero"></div>
+        </div>
+        <div class="landing-faq-scroll" id="faq">
+        <p class="landing-kicker">FAQ</p>
+        <div class="faq" id="faqList">
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a1" id="q1">What is Orb Analytics?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Our mission is to bring transparency to the sports gambling market. Orb Analytics uses proprietary models to produce betting insights based on probability and market edges across the NFL, NBA, and MLB.</p><p>We're a team of sports fans, data nerds, and design snobs building the platform we have always wanted to use.</p></div></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2">What is your investment strategy?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><div><p>Set a fixed wager size at the start of the season and take every pick the models give out. The goal is positive weeks, one after another. Winning a 3-2 week is a good outcome, and so is limiting losses in a 2-3 week. Slightly positive weeks strung together compound over time. The model currently delivers <span data-orb-roi-mount="faq">a positive ROI</span>. <span class="note">Historical result, not a guarantee. Past performance does not predict future results.</span></p></div></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">How do you manage risk?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a3" role="region" aria-labelledby="q3"><div><p>Running our proprietary models across the NFL, MLB, and NBA diversifies our risk. When one sport has a drawdown, the other models can offset losses and add winning picks over a long period. The strategy is risk-adjusted, low and slow compounding growth.</p></div></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4">What is model edge?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a4" role="region" aria-labelledby="q4"><div><p>Model edge is the gap between the win probability from our models and the market's. If the market has Team A to win at 52% and our model has Team A at 55%, our model edge is 3%.</p><p>Models can be wrong, and results vary.</p></div></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a5" id="q5">How are results tracked?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a5" role="region" aria-labelledby="q5"><div><p>Every pick, win, loss and unit is tracked publicly. Wins and losses both stay visible.</p></div></div>
+          </div>
+        </div>
+        <div class="landing-theme-row">
+          <button type="button" class="landing-theme-btn" id="landing-theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+        </div>
+        </div>
+        <div class="landing-stage" id="stage"></div>
+      </div>
+      <div class="landing-dock">
+        <div class="landing-actions">
+          <div class="cta-block">
+            <div data-google-slot></div>
+          </div>
+          <button type="button" class="enter-site" id="enterSite">Enter site</button>
+        </div>
+        <p class="g-notice" role="status" hidden></p>
+        <div class="landing-legal-wrap">
+          <p class="landing-legal">For informational purposes only. Not financial advice. 21+. Past performance does not predict future results. Gambling problem? Call <span style="white-space:nowrap">1-800-GAMBLER</span>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <nav class="nav" id="main-nav"></nav>
 
   <!-- Sidebar overlay (mobile) -->
@@ -501,30 +590,32 @@
             <div class="main-tabs">
               <button class="main-tab active" onclick="switchSport('all')" id="sport-tab-all">All</button>
               <button class="main-tab" onclick="switchSport('nfl')" id="sport-tab-nfl" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" height="16" style="border-radius:2px"> NFL</button>
-              <button class="main-tab" onclick="switchSport('mlb')" id="sport-tab-mlb" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" height="16" style="border-radius:2px"> MLB</button>
               <button class="main-tab" onclick="switchSport('nba')" id="sport-tab-nba" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" height="16" style="border-radius:2px"> NBA</button>
+              <button class="main-tab" onclick="switchSport('mlb')" id="sport-tab-mlb" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" height="16" style="border-radius:2px"> MLB</button>
             </div>
           </div>
 
           <!-- TODAY'S PICKS -->
           <div class="tab-panel active" id="panel-today">
-            <div class="playoff-notice" id="notice-mlb" style="display:none"><strong>MLB model paused for the offseason.</strong> Our MLB model is on break through the playoffs and offseason and will return with daily picks at the start of next regular season. Browse past results in <a href="javascript:void(0)" onclick="switchView('history')">Model History</a>.</div>
-            <div id="picks-mlb">
-              <div class="picks-grid" id="picks-container">
-                <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Loading today's picks...</div>
+            <div class="picks-flow" id="picks-flow">
+              <div class="sport-block is-hidden" id="picks-nfl">
+                <div class="picks-grid" id="picks-container-nfl">
+                  <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Loading today's picks...</div>
+                </div>
               </div>
-            </div>
-            <div id="picks-nfl" style="display:none">
-              <div class="picks-grid" id="picks-container-nfl">
-                <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Loading today's picks...</div>
+              <div class="sport-block is-hidden" id="picks-nba">
+                <div class="playoff-notice" id="notice-nba"><strong>No NBA picks today.</strong> There are no NBA games on today's slate. Picks are posted each game-day morning. Browse past results in <a href="javascript:void(0)" onclick="switchView('history')">Model History</a>.</div>
+                <div class="picks-grid" id="picks-container-nba"></div>
+              </div>
+              <div class="playoff-notice" id="notice-mlb" style="display:none"><strong>MLB model paused for the offseason.</strong> Our MLB model is on break through the playoffs and offseason and will return with daily picks at the start of next regular season. Browse past results in <a href="javascript:void(0)" onclick="switchView('history')">Model History</a>.</div>
+              <div class="sport-block" id="picks-mlb">
+                <div class="picks-grid" id="picks-container">
+                  <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Loading today's picks...</div>
+                </div>
               </div>
             </div>
             <div class="empty-state" id="all-empty-state" style="display:none;padding:3rem 1rem">
               <p>No Active Predictions</p>
-            </div>
-            <div id="picks-nba" style="display:none">
-              <div class="playoff-notice" id="notice-nba"><strong>No NBA picks today.</strong> There are no NBA games on today's slate. Picks are posted each game-day morning. Browse past results in <a href="javascript:void(0)" onclick="switchView('history')">Model History</a>.</div>
-              <div class="picks-grid" id="picks-container-nba"></div>
             </div>
           </div>
 
@@ -717,28 +808,14 @@
           </picture>
         </a>
         <script src="js/novig-promos.js?v=20261015"></script>
-        <div class="promo-footer">
-          <span data-partner-label></span>
-          <p class="promo-fineprint">Use code ORB. Restrictions apply. Not available in all states. 21+. Event contract trading involves risk and is not appropriate for all. See <a href="https://novig.com/terms" target="_blank" rel="sponsored noopener noreferrer">novig.com/terms</a>.</p>
-        </div>
       </div>
-      <div class="email-signup-cta">
-        <div class="email-signup-eyebrow">Free Daily Picks</div>
-        <div class="email-signup-title">Stay Ahead of the Lines</div>
-        <div class="email-signup-sub">Get Orb Analytics picks delivered to your inbox every morning before first pitch.</div>
-        <div class="email-signup-form">
-          <input class="email-signup-input" type="email" placeholder="Your email address" />
-          <a href="https://orbanalytics.substack.com" target="_blank" class="email-signup-btn">Subscribe</a>
-        </div>
-        <div class="email-signup-disclaimer">21+ · Please gamble responsibly</div>
-      </div>
+      <div class="footer-disclaimer" id="footer-disclaimer"></div>
     </div>
-    <div id="site-disclaimer"></div>
   </div>
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261020"></script>
+  <script src="js/nav.js?v=20261203e"></script>
   <script src="js/odds-source.js?v=20261014"></script>
   <script src="js/nfl-picks.js?v=20261014"></script>
   <script src="js/nba-picks.js?v=20261110b"></script>
@@ -838,19 +915,18 @@
       // now-redundant empty MLB section -- leave picks-mlb's visibility
       // alone on other tabs, switchSport() already set it correctly there.
       if (activeSport === 'all') {
-        document.getElementById('picks-mlb').style.display = !mlbHasPicks && todayModelLoadState.mlb === 'loaded' ? 'none' : '';
+        document.getElementById('picks-mlb').classList.toggle('is-hidden', !mlbHasPicks && todayModelLoadState.mlb === 'loaded');
       }
     }
-    // NBA has no pick cards yet, so the "coming soon" notice always shows.
+    // The "coming soon" notice shows until js/nba-picks.js renders cards or the no-picks message.
     // Once an NBA loader renders cards into #picks-container-nba, call this
     // after rendering and the notice will hide itself whenever picks exist.
     function updateNBANotice() {
-      const nbaHasPicks = document.querySelector('#picks-container-nba .pick-card') !== null;
+      const nbaHasPicks = document.querySelector('#picks-container-nba .pick-card, #picks-container-nba .nba-no-picks') !== null;
       document.getElementById('notice-nba').style.display = nbaHasPicks ? 'none' : '';
       // All shows the NBA section only when it has cards (no notice, no "no picks" message), like MLB/NFL there.
       if (activeSport === 'all') {
-        document.getElementById('picks-nba').style.display =
-          document.querySelector('#picks-container-nba .pick-card') ? 'block' : 'none';
+        document.getElementById('picks-nba').classList.toggle('is-hidden', !document.querySelector('#picks-container-nba .pick-card'));
       }
     }
     function updateLastUpdatedLabel() {
@@ -874,15 +950,17 @@
       activeSport = sport;
       localStorage.setItem('orb-active-sport', sport);
       document.getElementById('sport-tab-all').classList.toggle('active', sport === 'all');
-      ['mlb','nfl','nba'].forEach(s => {
+      document.getElementById('picks-flow').classList.toggle('is-merged', sport === 'all');
+      ['nfl','nba','mlb'].forEach(s => {
         document.getElementById(`sport-tab-${s}`).classList.toggle('active', sport === s);
         const el = document.getElementById(`picks-${s}`);
         if (!el) return;
         // NBA appears on All only when it has pick cards: its notice and its
         // "no picks today" message belong on the NBA tab alone.
-        el.style.display = s === 'nba'
-          ? (sport === 'nba' || (sport === 'all' && document.querySelector('#picks-container-nba .pick-card')) ? 'block' : 'none')
-          : (sport === 'all' || sport === s) ? 'block' : 'none';
+        const show = s === 'nba'
+          ? (sport === 'nba' || (sport === 'all' && document.querySelector('#picks-container-nba .pick-card')))
+          : (sport === 'all' || sport === s);
+        el.classList.toggle('is-hidden', !show);
       });
       document.getElementById('notice-mlb').style.display = sport === 'mlb' ? '' : 'none';
       document.querySelector('.section-title').textContent = sport === 'all' ? 'All Predictions' : sport.toUpperCase() + ' Predictions';
@@ -1145,12 +1223,12 @@
 
       if (!filteredPicks.length) {
         if (activeSport === 'all') {
-          document.getElementById('picks-mlb').style.display = 'none';
+          document.getElementById('picks-mlb').classList.add('is-hidden');
           container.innerHTML = '';
           return;
         }
         if (activeSport === 'mlb') {
-          document.getElementById('picks-mlb').style.display = '';
+          document.getElementById('picks-mlb').classList.remove('is-hidden');
         }
         container.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
@@ -1159,7 +1237,7 @@
       }
 
       if (activeSport === 'all' || activeSport === 'mlb') {
-        document.getElementById('picks-mlb').style.display = '';
+        document.getElementById('picks-mlb').classList.remove('is-hidden');
       }
       const order = coverageSortOrder(filteredLive, filteredPicks.length);
       filteredPicks   = order.map(i => filteredPicks[i]);
@@ -1933,5 +2011,27 @@
       if (typeof loadTBets === 'function') await loadTBets();
     });
   </script>
+  <script src="js/model-roi.js?v=20261203"></script>
+  <script src="js/orb-roi-ticker.js?v=20261203b"></script>
+  <script src="js/landing/config.js"></script>
+  <script src="js/landing/app.js"></script>
+  <script>
+    (function () {
+      var phone = window.matchMedia("(max-width: 768px), (max-height: 500px) and (orientation: landscape)").matches;
+      if (phone) return;
+      function load(src) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.body.appendChild(s);
+        });
+      }
+      load("assets/landing/logo.js").then(function () { return load("js/landing/hero.js"); }).catch(function () {});
+    })();
+  </script>
 </body>
+
 </html>

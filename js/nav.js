@@ -17,15 +17,60 @@ window.openNovigLink = function(event) {
   return false;
 };
 
+// No saved choice follows the OS. "light" or "dark" in orb-theme is an override.
+function preferredDark() {
+  try {
+    var stored = localStorage.getItem('orb-theme');
+    if (stored === 'dark') return true;
+    if (stored === 'light') return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {
+    return false;
+  }
+}
+
+function applyPreferredTheme() {
+  if (document.body) document.body.classList.toggle('dark', preferredDark());
+}
+
+function syncThemeButtons() {
+  var isDark = document.body.classList.contains('dark');
+  var icon = isDark ? '☀️' : '🌙';
+  var side = document.getElementById('theme-toggle');
+  if (side) side.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+  var mobile = document.getElementById('theme-toggle-mobile');
+  if (mobile) mobile.textContent = icon;
+  var landing = document.getElementById('landing-theme-toggle');
+  if (landing) {
+    landing.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    landing.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+}
+
+applyPreferredTheme();
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+    try { if (localStorage.getItem('orb-theme')) return; } catch (e) { return; }
+    applyPreferredTheme();
+    syncThemeButtons();
+  });
+}
+
 const SIDEBAR_LINKS = [
   { href: 'predictions.html', label: 'Predictions', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>` },
-  { href: 'scoreboard.html',  label: 'Scoreboard',  icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
   { href: 'snapshot.html',    label: 'Snapshot Analysis', icon: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="17" y="8" width="4" height="13" rx="1"/></svg>` },
+  { href: 'scoreboard.html',  label: 'Scoreboard',  icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
   { href: 'tracker.html',     label: 'Bet Tracker', hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>` },
   { href: 'about.html',       label: 'About Us',    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>` },
   { href: 'feed.html',        label: 'Feed',        hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>`, soon: true },
   { href: 'settings.html',    label: 'Settings',    hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`, soon: true },
 ];
+
+function socialLinksHTML() {
+  return SOCIAL_LINKS.map(s => `
+    <a href="${s.href}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}" title="${s.label}" class="${s.class || ''}">${s.svg}</a>
+  `).join('');
+}
 
 const SOCIAL_LINKS = [
   { href: 'https://orbanalytics.substack.com/', label: 'Substack', class: 'nav-substack', svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>` },
@@ -253,38 +298,27 @@ function friendlyError(code) {
 
 // ── Build nav ─────────────────────────────────────────────────────
 function buildNav(activePage = '') {
-  if (localStorage.getItem('orb-theme') === 'dark') {
-    document.body.classList.add('dark');
-  }
+  applyPreferredTheme();
 
   const topNav = document.getElementById('main-nav');
   if (topNav) {
     topNav.innerHTML = `
-      <!-- Left: logo icon, fixed width so center calc is symmetric -->
-      <div style="display:flex;align-items:center;flex-shrink:0;width:44px">
-        <a href="predictions.html" aria-label="Orb Analytics Home">
-          <img src="assets/logo.png" alt="Orb Analytics" class="orb-logo-img"
-               style="object-fit:contain;display:block" />
-        </a>
-      </div>
-      <!-- Center: brand name absolutely centered so it never collides with left/right -->
-      <a class="nav-logo-center" href="predictions.html" aria-label="Orb Analytics Home"
-         style="position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:0;text-decoration:none">
+      <a class="nav-wordmark" href="index.html" aria-label="Orb Analytics Home">
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
-      <!-- Right: social + theme toggle, fixed width matching left so center stays true -->
-      <div style="display:flex;align-items:center;gap:0.4rem;margin-left:auto;flex-shrink:0;z-index:1">
+      <a href="index.html" aria-label="Orb Analytics Home" class="nav-orb-center">
+        <img class="nav-logo-mark" src="assets/logo.png" srcset="assets/logo.png 1x, assets/landing/logo-original.png 2x" width="400" height="400" alt="" decoding="async" />
+      </a>
+      <div class="nav-end">
         <div class="nav-social">
-          ${SOCIAL_LINKS.map(s => `
-            <a href="${s.href}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}" title="${s.label}" class="${s.class || ''}">${s.svg}</a>
-          `).join('')}
+          ${socialLinksHTML()}
         </div>
-        <button class="theme-toggle nav-theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()" title="Toggle theme">
-          ${document.body.classList.contains('dark') ? '☀️' : '🌙'}
-        </button>
       </div>
     `;
   }
+
+  const landingSocial = document.getElementById('landing-social');
+  if (landingSocial) landingSocial.innerHTML = socialLinksHTML();
 
   const sidebar = document.getElementById('sidebar');
   if (sidebar) {
@@ -333,6 +367,7 @@ function buildNav(activePage = '') {
 
   buildDisclaimer();
   buildPartnerLabels();
+  syncThemeButtons();
 
   const toggle = document.getElementById('sidebar-toggle');
   if (toggle) {
@@ -351,16 +386,36 @@ function buildNav(activePage = '') {
 }
 
 // ── Build site-wide disclaimer ──────────────────────────────────────
+// Wording lives here only. Pages with a side-by-side footer put it in
+// #footer-disclaimer; every other page keeps the full-width blocks.
+const DISCLAIMER_PARAGRAPHS = [
+  'The information provided on this website is for informational purposes only. It is not intended to be gambling or financial advice, and should not be relied upon as such. We are not responsible for any actions or decisions taken by readers based on the information provided on this website.',
+  'The picks and predictions provided on this website are based on our own research and analysis, and are intended to be used for entertainment and informational purposes only. We do not guarantee the accuracy or completeness of the information provided, and we are not responsible for any losses or damages incurred as a result of using this information for gambling or other purposes.',
+  'By accessing and using this website, you acknowledge and agree to the terms of this disclaimer, and you assume all risks and liabilities associated with your use of the information provided on this website.'
+];
+
+function disclaimerBodyHTML() {
+  const paragraphs = DISCLAIMER_PARAGRAPHS.map(text => `<p>${text}</p>`).join('');
+  return `
+    <div class="disclaimer-label">Disclaimer</div>
+    <div class="disclaimer-text">${paragraphs}</div>
+    <p class="partner-disclosure-text">${PARTNER_DISCLOSURE_HTML}</p>
+  `;
+}
+
 function buildDisclaimer() {
+  const slot = document.getElementById('footer-disclaimer');
+  if (slot) {
+    slot.innerHTML = disclaimerBodyHTML();
+    return;
+  }
   const el = document.getElementById('site-disclaimer');
   if (!el) return;
   el.innerHTML = `
     <div class="disclaimer-block">
       <div class="disclaimer-label">Disclaimer</div>
       <div class="disclaimer-text">
-        <p>The information provided on this website is for informational purposes only. It is not intended to be gambling or financial advice, and should not be relied upon as such. We are not responsible for any actions or decisions taken by readers based on the information provided on this website.</p>
-        <p>The picks and predictions provided on this website are based on our own research and analysis, and are intended to be used for entertainment and informational purposes only. We do not guarantee the accuracy or completeness of the information provided, and we are not responsible for any losses or damages incurred as a result of using this information for gambling or other purposes.</p>
-        <p>By accessing and using this website, you acknowledge and agree to the terms of this disclaimer, and you assume all risks and liabilities associated with your use of the information provided on this website.</p>
+        ${DISCLAIMER_PARAGRAPHS.map(text => `<p>${text}</p>`).join('')}
       </div>
     </div>
     <div class="disclaimer-block partner-disclosure">
@@ -494,10 +549,7 @@ window.goToGame = function(url) {
 function toggleTheme() {
   const isDark = document.body.classList.toggle('dark');
   localStorage.setItem('orb-theme', isDark ? 'dark' : 'light');
-  const btn = document.getElementById('theme-toggle');
-  if (btn) btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
-  const mBtn = document.getElementById('theme-toggle-mobile');
-  if (mBtn) mBtn.textContent = isDark ? '☀️' : '🌙';
+  syncThemeButtons();
 }
 
 window.toggleTheme = toggleTheme;
