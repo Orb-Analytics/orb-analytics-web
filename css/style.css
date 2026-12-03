@@ -676,12 +676,11 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   white-space: nowrap;
 }
 .partner-label-row { margin-top: 0.5rem; }
-/* Promo card: the label and fine print get their own strip under the image so they never cover the ad */
+/* Promo card is the image link only. The art is square, so the card
+   follows that ratio and shows the whole creative. */
 .email-signup-sponsor { display: flex; flex-direction: column; }
-.email-signup-sponsor > a { flex: none; display: block; }
-.promo-footer { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; margin-top: auto; padding: 0.55rem 0.75rem 0.65rem; }
-.promo-fineprint { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--gray-600); }
-.promo-fineprint a { color: inherit; text-decoration: underline; }
+.email-signup-sponsor > a,
+.email-signup-sponsor picture { display: block; line-height: 0; }
 
 /* ─── Pick card odds source ("Odds via DraftKings") ──────────────── */
 .odds-source { font-size: 0.75rem; color: var(--gray-600); text-align: center; margin-top: -0.25rem; }
@@ -703,15 +702,17 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   overflow: hidden;
   position: relative;
 }
-/* The promos are square: keep the box square (no cropping of the offer or
-   fine print), and reveal the image only once js/novig-promos.js's pick has
-   loaded so no other image can flash first. */
+/* The promos are square. Size to that ratio so the whole image shows,
+   including the code at the bottom, and reveal it only once
+   js/novig-promos.js has chosen one. */
 .email-signup-sponsor img {
   width: 100%;
-  height: 260px;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
   object-position: center;
   display: block;
+  background: var(--surface);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -763,7 +764,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
 @media (max-width: 768px) {
   .email-signup { grid-template-columns: 1fr; }
   .email-signup-sponsor { min-height: 0; }
-  .email-signup-sponsor img { height: 220px; }
+  .email-signup-sponsor img { height: auto; }
   .email-signup-cta { padding: 2rem 1.5rem; }
   .footer-disclaimer { padding: 0.9rem 1rem; }
 }
