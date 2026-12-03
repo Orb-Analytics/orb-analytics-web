@@ -857,11 +857,11 @@ body.dark .orb-roi-symbol { color: var(--purple-300); }
 .orb-roi-chip.is-flash-up { animation: orb-roi-flash-up 1s ease; }
 .orb-roi-chip.is-flash-down { animation: orb-roi-flash-down 1s ease; }
 @keyframes orb-roi-flash-up {
-  0%, 40% { background-color: rgba(16, 185, 129, 0.28); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.55); }
+  0%, 40% { background-color: color-mix(in srgb, var(--green) 28%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 55%, transparent); }
   100% { background-color: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
 }
 @keyframes orb-roi-flash-down {
-  0%, 40% { background-color: rgba(220, 38, 38, 0.22); box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.5); }
+  0%, 40% { background-color: color-mix(in srgb, var(--red) 22%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 50%, transparent); }
   100% { background-color: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
 }
 @media (prefers-reduced-motion: reduce) {
