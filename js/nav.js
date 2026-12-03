@@ -386,16 +386,36 @@ function buildNav(activePage = '') {
 }
 
 // ── Build site-wide disclaimer ──────────────────────────────────────
+// Wording lives here only. Pages with a side-by-side footer put it in
+// #footer-disclaimer; every other page keeps the full-width blocks.
+const DISCLAIMER_PARAGRAPHS = [
+  'The information provided on this website is for informational purposes only. It is not intended to be gambling or financial advice, and should not be relied upon as such. We are not responsible for any actions or decisions taken by readers based on the information provided on this website.',
+  'The picks and predictions provided on this website are based on our own research and analysis, and are intended to be used for entertainment and informational purposes only. We do not guarantee the accuracy or completeness of the information provided, and we are not responsible for any losses or damages incurred as a result of using this information for gambling or other purposes.',
+  'By accessing and using this website, you acknowledge and agree to the terms of this disclaimer, and you assume all risks and liabilities associated with your use of the information provided on this website.'
+];
+
+function disclaimerBodyHTML() {
+  const paragraphs = DISCLAIMER_PARAGRAPHS.map(text => `<p>${text}</p>`).join('');
+  return `
+    <div class="disclaimer-label">Disclaimer</div>
+    <div class="disclaimer-text">${paragraphs}</div>
+    <p class="partner-disclosure-text">${PARTNER_DISCLOSURE_HTML}</p>
+  `;
+}
+
 function buildDisclaimer() {
+  const slot = document.getElementById('footer-disclaimer');
+  if (slot) {
+    slot.innerHTML = disclaimerBodyHTML();
+    return;
+  }
   const el = document.getElementById('site-disclaimer');
   if (!el) return;
   el.innerHTML = `
     <div class="disclaimer-block">
       <div class="disclaimer-label">Disclaimer</div>
       <div class="disclaimer-text">
-        <p>The information provided on this website is for informational purposes only. It is not intended to be gambling or financial advice, and should not be relied upon as such. We are not responsible for any actions or decisions taken by readers based on the information provided on this website.</p>
-        <p>The picks and predictions provided on this website are based on our own research and analysis, and are intended to be used for entertainment and informational purposes only. We do not guarantee the accuracy or completeness of the information provided, and we are not responsible for any losses or damages incurred as a result of using this information for gambling or other purposes.</p>
-        <p>By accessing and using this website, you acknowledge and agree to the terms of this disclaimer, and you assume all risks and liabilities associated with your use of the information provided on this website.</p>
+        ${DISCLAIMER_PARAGRAPHS.map(text => `<p>${text}</p>`).join('')}
       </div>
     </div>
     <div class="disclaimer-block partner-disclosure">
