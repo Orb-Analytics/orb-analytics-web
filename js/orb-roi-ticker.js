@@ -107,7 +107,10 @@
     chip = document.createElement('a');
     chip.className = 'orb-roi-chip';
     chip.href = HISTORY_HREF;
-    chip.innerHTML = '<span class="orb-roi-symbol">ORB</span><span class="orb-roi-value"></span>';
+    // The FAQ chip is only the percent. The hero chip keeps the ORB symbol.
+    chip.innerHTML = variant === 'faq'
+      ? '<span class="orb-roi-value"></span>'
+      : '<span class="orb-roi-symbol">ORB</span><span class="orb-roi-value"></span>';
     chip.addEventListener('click', openHistory);
     if (variant === 'faq') {
       mount.textContent = '';

@@ -843,13 +843,13 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   vertical-align: middle;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
-.orb-roi-chip:hover { border-color: var(--blue); }
+.orb-roi-chip:hover { border-color: var(--purple-600); }
 .orb-roi-symbol {
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--blue);
+  color: var(--purple-600);
 }
-body.dark .orb-roi-symbol { color: #38BDF8; }
+body.dark .orb-roi-symbol { color: var(--purple-300); }
 .orb-roi-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .orb-roi-chip.is-up .orb-roi-value { color: var(--green); }
 .orb-roi-chip.is-down .orb-roi-value { color: var(--red); }
