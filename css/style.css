@@ -849,7 +849,6 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   letter-spacing: 0.02em;
   color: var(--purple-600);
 }
-body.dark .orb-roi-symbol { color: var(--purple-300); }
 .orb-roi-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .orb-roi-chip.is-up .orb-roi-value { color: var(--green); }
 .orb-roi-chip.is-down .orb-roi-value { color: var(--red); }
