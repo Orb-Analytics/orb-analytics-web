@@ -494,6 +494,7 @@
         <div class="landing-copy">
           <h1>Anti <span class="hl">Lock</span> Culture</h1>
           <p class="landing-sub">Publicly tracked NFL, NBA, and MLB picks. Nothing here is guaranteed.</p>
+          <div class="landing-roi" data-orb-roi-mount="hero"></div>
         </div>
         <div class="landing-faq-scroll" id="faq">
         <p class="landing-kicker">FAQ</p>
@@ -504,7 +505,7 @@
           </div>
           <div class="faq-item">
             <h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2">What is your investment strategy?<span class="chev" aria-hidden="true"></span></button></h3>
-            <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><div><p>Set a fixed wager size at the start of the season and take every pick the models give out. The goal is positive weeks, one after another. Winning a 3-2 week is a good outcome, and so is limiting losses in a 2-3 week. Slightly positive weeks strung together compound over time. The model currently delivers a 6.16% ROI. <span class="note">Historical result, not a guarantee. Past performance does not predict future results.</span></p><p>As the product expands across three pro sports (NFL, MLB, NBA), risk spreads out. When one sport has a drawdown, the other models can offset losses and add winning picks over a long period. The strategy is risk-adjusted, low and slow compounding growth.</p></div></div>
+            <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><div><p>Set a fixed wager size at the start of the season and take every pick the models give out. The goal is positive weeks, one after another. Winning a 3-2 week is a good outcome, and so is limiting losses in a 2-3 week. Slightly positive weeks strung together compound over time. The model currently delivers <span data-orb-roi-mount="faq">a positive ROI</span>. <span class="note">Historical result, not a guarantee. Past performance does not predict future results.</span></p><p>As the product expands across three pro sports (NFL, MLB, NBA), risk spreads out. When one sport has a drawdown, the other models can offset losses and add winning picks over a long period. The strategy is risk-adjusted, low and slow compounding growth.</p></div></div>
           </div>
           <div class="faq-item">
             <h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">What is model edge?<span class="chev" aria-hidden="true"></span></button></h3>
@@ -2020,6 +2021,8 @@
       if (typeof loadTBets === 'function') await loadTBets();
     });
   </script>
+  <script src="js/model-roi.js?v=20261203"></script>
+  <script src="js/orb-roi-ticker.js?v=20261203"></script>
   <script src="js/landing/config.js"></script>
   <script src="js/landing/app.js"></script>
   <script>

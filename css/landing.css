@@ -176,6 +176,14 @@
   line-height: 1.4;
   color: var(--land-muted);
 }
+.landing-roi { margin-top: 16px; }
+.landing-roi:empty { display: none; }
+.landing-layer .faq-a .orb-roi-chip {
+  font-size: 12px;
+  padding: 0.08rem 0.45rem 0.08rem 0.4rem;
+  margin: 0 0.15rem;
+  gap: 0.32rem;
+}
 .landing-stage {
   min-width: 0;
   min-height: 220px;
