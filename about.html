@@ -37,12 +37,12 @@
       font-weight: 900;
       line-height: 1.1;
       color: var(--text);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
     }
     .about-divider {
       height: 1px;
       background: var(--border);
-      margin: var(--stack-gap) 0;
+      margin: 2rem 0 2.5rem;
     }
 
     /* ── Section labels ─────────────────────────────────────────── */
@@ -53,7 +53,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--gray-600);
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
     }
     .about-body {
       font-size: 1.05rem;
@@ -68,7 +68,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 2.25rem 1.75rem;
+      padding: 2.75rem 2.25rem;
       margin: 2rem 0;
       transition: border-color var(--transition), box-shadow var(--transition);
     }
@@ -79,7 +79,7 @@
     /* ── Mission statement, full content width ────────────────────── */
     .about-two-col {
       display: block;
-      margin: 0 0 var(--stack-gap);
+      margin: 0 0 2.75rem;
     }
     .about-col { display: flex; flex-direction: column; }
     .about-two-col .mission-card { flex: 1; margin: 0; width: 100%; }
@@ -89,7 +89,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: var(--stack-gap);
-      margin: 0 0 var(--stack-gap);
+      margin: 0 0 2.75rem;
     }
     @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
@@ -257,7 +257,14 @@
     body.dark .substack-btn { background: rgba(255,103,25,0.18); color: #FF9A5C; border-color: rgba(255,103,25,0.5); }
     body.dark .substack-btn:hover { background: rgba(255,103,25,0.28); }
 
-    .about-section { margin-top: 0; }
+    .about-section { margin-top: 0.5rem; }
+    @media (max-width: 768px) {
+      .about-headline { margin-bottom: 1.25rem; }
+      .about-divider { margin: 1.35rem 0 1.75rem; }
+      .about-two-col,
+      .stats-row { margin-bottom: 1.75rem; }
+      .about-two-col .mission-card { padding: 1.75rem 1.35rem; }
+    }
     /* Hero top row: menu button (phones only) + eyebrow, like the Scoreboard header row */
     .about-top { margin-bottom: 0.6rem; }
     .about-top .about-eyebrow { margin-bottom: 0; }
@@ -346,7 +353,7 @@
           <div class="about-col">
             <div class="about-section-label">Our Mission Statement</div>
             <div class="mission-card">
-              <p>Our mission is to bring transparency to the sports gambling market. Orb Analytics uses proprietary models to produce betting insights based on probability and market edges across the NFL, NBA, and MLB. Every pick, win, loss, and unit is tracked publicly.</p>
+              <p>Our mission is to bring <strong>transparency</strong> to the sports gambling market. Orb Analytics uses <strong>proprietary models</strong> to produce betting insights based on probability and market edges across the NFL, NBA, and MLB. Every pick, win, loss, and unit is <strong>tracked publicly</strong>.</p>
             </div>
           </div>
         </div>

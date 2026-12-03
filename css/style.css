@@ -692,8 +692,10 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
      min-content width squeezed the promo to ~25px at 769-1100px. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--stack-gap);
-  margin: var(--stack-gap) 0;
+  margin: var(--stack-gap) auto;
+  max-width: 1120px;
   align-items: stretch;
+  container-type: inline-size;
 }
 .email-signup-sponsor {
   background: var(--surface);
@@ -734,16 +736,41 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   gap: 0;
 }
 .footer-disclaimer {
-  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.05rem 1.15rem 0.95rem;
   min-width: 0;
 }
-.footer-disclaimer .disclaimer-label { margin-bottom: 0.4rem; }
-.footer-disclaimer .disclaimer-text { font-size: 0.75rem; line-height: 1.55; }
-.footer-disclaimer .disclaimer-text p + p { margin-top: 0.45rem; }
-.footer-disclaimer .partner-disclosure-text {
-  margin: 0.75rem 0 0;
-  font-size: 0.75rem;
+.footer-disclaimer .disclaimer-label { margin-bottom: 0; flex: none; }
+.footer-disclaimer .disclaimer-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
+  min-height: 0;
+}
+.footer-disclaimer .disclaimer-text p { margin: 0; }
+.footer-disclaimer .disclaimer-text p + p { margin-top: 0; }
+.footer-disclaimer .partner-disclosure-text {
+  margin: 0;
+  flex: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+@container (min-width: 1000px) {
+  .footer-disclaimer .disclaimer-text,
+  .footer-disclaimer .partner-disclosure-text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .footer-disclaimer .disclaimer-text { gap: 0.85rem; }
 }
 .email-signup-eyebrow {
   font-family: var(--font-mono);
@@ -766,7 +793,20 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   .email-signup-sponsor { min-height: 0; }
   .email-signup-sponsor img { height: auto; }
   .email-signup-cta { padding: 2rem 1.5rem; }
-  .footer-disclaimer { padding: 0.9rem 1rem; }
+  .footer-disclaimer {
+    height: auto;
+    justify-content: flex-start;
+    gap: 0.85rem;
+    padding: 1.15rem 1.1rem;
+  }
+  .footer-disclaimer .disclaimer-text {
+    flex: none;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .footer-disclaimer .partner-disclosure-text { font-size: 0.875rem; }
 }
 .email-signup-title { font-family: 'DM Sans', sans-serif; font-size: 1.75rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; line-height: 1.15; }
 .email-signup-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.5rem; max-width: 320px; line-height: 1.55; }
