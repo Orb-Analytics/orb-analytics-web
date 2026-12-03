@@ -12,8 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261102d" />
-  <link rel="stylesheet" href="css/landing.css?v=20261102a" />
+  <link rel="stylesheet" href="css/style.css?v=20261203g" />
+  <link rel="stylesheet" href="css/landing.css?v=20261203c" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -494,25 +494,30 @@
         <div class="landing-copy">
           <h1>Anti <span class="hl">Lock</span> Culture</h1>
           <p class="landing-sub">Publicly tracked NFL, NBA, and MLB picks. Nothing here is guaranteed.</p>
+          <div class="landing-roi" data-orb-roi-mount="hero"></div>
         </div>
         <div class="landing-faq-scroll" id="faq">
         <p class="landing-kicker">FAQ</p>
         <div class="faq" id="faqList">
           <div class="faq-item">
             <h3><button type="button" aria-expanded="false" aria-controls="a1" id="q1">What is Orb Analytics?<span class="chev" aria-hidden="true"></span></button></h3>
-            <div class="faq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Our mission is to bring transparency to the sports gambling market. Orb Analytics uses Python-powered models to produce betting insights based on probability and market edges across the NFL, NBA and MLB.</p><p>Staying informed usually means switching between scores on ESPN, headlines on Reddit, and lines scattered across third-party apps. Orb Analytics puts it in a single platform.</p></div></div>
+            <div class="faq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Our mission is to bring transparency to the sports gambling market. Orb Analytics uses proprietary models to produce betting insights based on probability and market edges across the NFL, NBA, and MLB.</p><p>We're a team of sports fans, data nerds, and design snobs building the platform we have always wanted to use.</p></div></div>
           </div>
           <div class="faq-item">
             <h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2">What is your investment strategy?<span class="chev" aria-hidden="true"></span></button></h3>
-            <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><div><p>Set a fixed wager size at the start of the season and take every pick the models give out. The goal is positive weeks, one after another. Winning a 3-2 week is a good outcome, and so is limiting losses in a 2-3 week. Slightly positive weeks strung together compound over time. The model currently delivers a 6.16% ROI. <span class="note">Historical result, not a guarantee. Past performance does not predict future results.</span></p><p>As the product expands across three pro sports (NFL, MLB, NBA), risk spreads out. When one sport has a drawdown, the other models can offset losses and add winning picks over a long period. The strategy is risk-adjusted, low and slow compounding growth.</p></div></div>
+            <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><div><p>Set a fixed wager size at the start of the season and take every pick the models give out. The goal is positive weeks, one after another. Winning a 3-2 week is a good outcome, and so is limiting losses in a 2-3 week. Slightly positive weeks strung together compound over time. The model currently delivers <span data-orb-roi-mount="faq">a positive ROI</span>. <span class="note">Historical result, not a guarantee. Past performance does not predict future results.</span></p></div></div>
           </div>
           <div class="faq-item">
-            <h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">What is model edge?<span class="chev" aria-hidden="true"></span></button></h3>
-            <div class="faq-a" id="a3" role="region" aria-labelledby="q3"><div><p>Model edge is the gap between the win probability from our models and the market's. If the market has Team A to win at 52% and our model has Team A at 55%, our model edge is 3%.</p><p>Models can be wrong, and results vary.</p></div></div>
+            <h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">How do you manage risk?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a3" role="region" aria-labelledby="q3"><div><p>Running our proprietary models across the NFL, MLB, and NBA diversifies our risk. When one sport has a drawdown, the other models can offset losses and add winning picks over a long period. The strategy is risk-adjusted, low and slow compounding growth.</p></div></div>
           </div>
           <div class="faq-item">
-            <h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4">How are results tracked?<span class="chev" aria-hidden="true"></span></button></h3>
-            <div class="faq-a" id="a4" role="region" aria-labelledby="q4"><div><p>Every pick, win, loss and unit is tracked publicly. Wins and losses both stay visible.</p></div></div>
+            <h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4">What is model edge?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a4" role="region" aria-labelledby="q4"><div><p>Model edge is the gap between the win probability from our models and the market's. If the market has Team A to win at 52% and our model has Team A at 55%, our model edge is 3%.</p><p>Models can be wrong, and results vary.</p></div></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" aria-expanded="false" aria-controls="a5" id="q5">How are results tracked?<span class="chev" aria-hidden="true"></span></button></h3>
+            <div class="faq-a" id="a5" role="region" aria-labelledby="q5"><div><p>Every pick, win, loss and unit is tracked publicly. Wins and losses both stay visible.</p></div></div>
           </div>
         </div>
         <div class="landing-theme-row">
@@ -803,28 +808,14 @@
           </picture>
         </a>
         <script src="js/novig-promos.js?v=20261015"></script>
-        <div class="promo-footer">
-          <span data-partner-label></span>
-          <p class="promo-fineprint">Use code ORB. Restrictions apply. Not available in all states. 21+. Event contract trading involves risk and is not appropriate for all. See <a href="https://novig.com/terms" target="_blank" rel="sponsored noopener noreferrer">novig.com/terms</a>.</p>
-        </div>
       </div>
-      <div class="email-signup-cta">
-        <div class="email-signup-eyebrow">Free Daily Picks</div>
-        <div class="email-signup-title">Stay Ahead of the Lines</div>
-        <div class="email-signup-sub">Get Orb Analytics picks delivered to your inbox every morning before first pitch.</div>
-        <div class="email-signup-form">
-          <input class="email-signup-input" type="email" placeholder="Your email address" />
-          <a href="https://orbanalytics.substack.com" target="_blank" class="email-signup-btn">Subscribe</a>
-        </div>
-        <div class="email-signup-disclaimer">21+ · Please gamble responsibly</div>
-      </div>
+      <div class="footer-disclaimer" id="footer-disclaimer"></div>
     </div>
-    <div id="site-disclaimer"></div>
   </div>
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261102d"></script>
+  <script src="js/nav.js?v=20261203e"></script>
   <script src="js/odds-source.js?v=20261014"></script>
   <script src="js/nfl-picks.js?v=20261014"></script>
   <script src="js/nba-picks.js?v=20261110b"></script>
@@ -2020,6 +2011,8 @@
       if (typeof loadTBets === 'function') await loadTBets();
     });
   </script>
+  <script src="js/model-roi.js?v=20261203"></script>
+  <script src="js/orb-roi-ticker.js?v=20261203b"></script>
   <script src="js/landing/config.js"></script>
   <script src="js/landing/app.js"></script>
   <script>
