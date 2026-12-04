@@ -20,12 +20,12 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 The layer uses the site's light brand (DM Sans italic headlines, Inter, purple `#9A29E9`). On a wide screen the tagline and FAQ fill the left half and the particle orb fills the right. Sphere, Logo, and Hybrid sit in the top-right. The top-left of the intro groups the static logo, the Orbanalytics.limited wordmark, and the same social icons as the site header. Enter site and Continue with Google sit together at the bottom. On a small screen those stack as tagline, orb, FAQ, then the buttons. A short legal line stays under the FAQ.
 
-Google sign-in uses the placeholder `YOUR_GOOGLE_CLIENT_ID` in `js/landing/config.js`. Do not commit a real client ID. Until that placeholder is replaced, Continue with Google shows a setup notice instead of signing in.
+Continue with Google signs in through Firebase Auth (`signInWithGoogle` in `js/firebase.js`), the same account the sidebar's sign-in modal uses. `index.html` passes auth changes to the intro through `window.orbLandingAuth`.
 
 Landing files:
 
 - `css/landing.css` (scoped to `.landing-layer`)
-- `js/landing/` (`config.js`, `app.js`, `hero.js`, `solid.js`, `mini-orb.js`)
+- `js/landing/` (`app.js`, `hero.js`, `solid.js`, `mini-orb.js`)
 - `assets/landing/` (logo particle data, solid textures, vendored three.js)
 - `scripts/landing/` regenerates the logo and solid textures
 
