@@ -738,8 +738,8 @@
 
   <script src="js/nav.js?v=20261203e"></script>
   <script src="js/odds-source.js?v=20261014"></script>
-  <script src="js/nfl-picks.js?v=20261014"></script>
-  <script src="js/nba-picks.js?v=20261110b"></script>
+  <script src="js/nfl-picks.js?v=20261204"></script>
+  <script src="js/nba-picks.js?v=20261204"></script>
   <script>
     buildNav('predictions.html');
 
@@ -806,6 +806,32 @@
       });
     }
 
+    // The All tab merges every sport's cards into one grid (display: contents),
+    // so each card carries its sort keys and orderAllPicks() sets CSS order
+    // across sports: live games first, then finished, then upcoming games
+    // soonest first -- the same rules each sport tab uses within one sport.
+    function pickSortAttrs(li) {
+      const state  = li?.isLive ? 0 : (li?.isFinal ? 1 : 2);
+      const result = li?.isCorrect === true ? 0 : (li?.isCorrect == null ? 1 : 2);
+      const time   = li?.startTime ? new Date(li.startTime).getTime() : '';
+      return ` data-sort-state="${state}" data-sort-result="${result}" data-sort-time="${time}"`;
+    }
+    function orderAllPicks() {
+      const cards = [...document.querySelectorAll('#picks-flow .pick-card')];
+      if (activeSport !== 'all') { cards.forEach(c => { c.style.order = ''; }); return; }
+      const key = c => ({
+        state:  Number(c.dataset.sortState ?? 2),
+        result: Number(c.dataset.sortResult ?? 1),
+        time:   c.dataset.sortTime ? Number(c.dataset.sortTime) : Infinity,
+      });
+      cards
+        .map(c => ({ c, k: key(c) }))
+        .sort((a, b) => (a.k.state - b.k.state)
+          || (a.k.state === 1 ? a.k.result - b.k.result : 0)
+          || (a.k.time - b.k.time))
+        .forEach(({ c }, i) => { c.style.order = i + 1; });
+    }
+
     let historyData = [];
     let filteredHistory = [];
     let equityChart = null;
@@ -837,6 +863,7 @@
       if (activeSport === 'all') {
         document.getElementById('picks-mlb').classList.toggle('is-hidden', !mlbHasPicks && todayModelLoadState.mlb === 'loaded');
       }
+      orderAllPicks();
     }
     // The "coming soon" notice shows until js/nba-picks.js renders cards or the no-picks message.
     // Once an NBA loader renders cards into #picks-container-nba, call this
@@ -1204,7 +1231,7 @@
             </div>` : ''}
           </div>` : '';
 
-        return `<div class="pick-card${li?.isLive ? ' is-live' : ''}" onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=baseball&slug=mlb&league=mlb')" style="cursor:pointer">
+        return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=baseball&slug=mlb&league=mlb')" style="cursor:pointer">
           <div class="pick-card-header">
             <div class="pick-card-status">
               ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
