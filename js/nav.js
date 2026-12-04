@@ -302,7 +302,13 @@ function buildNav(activePage = '') {
 
   const topNav = document.getElementById('main-nav');
   if (topNav) {
-    topNav.innerHTML = `
+    // On phones the sidebar is off-canvas; its menu button sits at the far
+    // left of the top bar, before the wordmark (hidden on desktop by CSS).
+    const menuButton = document.getElementById('sidebar') ? `
+      <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open menu" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>` : '';
+    topNav.innerHTML = `${menuButton}
       <a class="nav-wordmark" href="index.html" aria-label="Orb Analytics Home">
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
