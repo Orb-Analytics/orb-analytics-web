@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Snapshot Analysis · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261102d" />
+  <link rel="stylesheet" href="css/style.css?v=20261205" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     .snap-header {
@@ -155,8 +155,19 @@
 
     @media (max-width: 640px) {
       .snap-stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .snap-controls { flex-direction: column; align-items: stretch; }
-      .snap-control-group { min-width: 0; }
+      .snap-controls { flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 0.85rem; }
+      /* flex: none -- in a column the desktop 190px flex-basis becomes a
+         190px-tall box per dropdown, leaving empty space under each one. */
+      .snap-control-group { min-width: 0; flex: none; }
+      .snap-swap-btn { align-self: center; }
+      .snap-chart-card { padding: 0.6rem 0.35rem 0.25rem; }
+      /* Landscape: symmetric axes, so a square chart uses the width fully. */
+      .snap-chart-wrap { height: auto; aspect-ratio: 1 / 1; }
+      #snap-weektrend-chart-wrap { height: 340px; }
+      /* Recent Form sets its own height from the team count (horizontal bars). */
+      #snap-trend-chart-wrap { height: auto; }
+      .snap-axis-note { padding: 0.4rem 0.5rem 0.6rem; }
+      .snap-compare-card { padding: 0.25rem 0.75rem 0.75rem; }
       .snap-cmp-header,
       .snap-cmp-row-main { grid-template-columns: 74px 1fr 74px; gap: 0.4rem; }
       .snap-cmp-header-team { font-size: 0.75rem; gap: 0.35rem; }
@@ -182,9 +193,6 @@
           <div class="snap-header-inner" style="margin-bottom:var(--stack-gap)">
             <div class="page-header-top">
               <div class="page-header-lead">
-                <button class="sidebar-toggle" id="sidebar-toggle">
-                  <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                </button>
                 <div class="section-label">Team Efficiency</div>
               </div>
             </div>
@@ -375,7 +383,7 @@
     </div>
   </div>
 
-  <script src="js/nav.js?v=20261102d"></script>
+  <script src="js/nav.js?v=20261205"></script>
   <script>
     buildNav('snapshot.html');
 
@@ -513,6 +521,21 @@
     let snapTrendChart = null;
     let snapWeekTrendChart = null;
     let snapLogoImages = {}; // abbr -> HTMLImageElement (preloaded)
+    let snapLogoImagesCompact = {}; // same logos at the phone marker size
+
+    // Phones get smaller logos, labels and padding so the charts aren't
+    // crammed; crossing the breakpoint (e.g. rotating) re-renders the view.
+    const SNAP_COMPACT_MQ = window.matchMedia('(max-width: 640px)');
+    const snapCompact = () => SNAP_COMPACT_MQ.matches;
+    const snapLogo = team => (snapCompact() ? snapLogoImagesCompact : snapLogoImages)[team];
+    const snapAxisTitleFont = () => ({ family: "'Roboto Mono', monospace", size: snapCompact() ? 10 : 12 });
+    const snapTickFont = () => ({ size: snapCompact() ? 10 : 12 });
+    SNAP_COMPACT_MQ.addEventListener('change', () => {
+      if (!snapAllData) return;
+      const active = ['quadrant','trend','weektrend','compare']
+        .find(v => document.getElementById(`snap-view-${v}`).classList.contains('active'));
+      switchSnapView(active || 'quadrant');
+    });
 
     function metricValue(agg, metricKey) {
       const m = SNAP_METRICS[metricKey];
@@ -549,6 +572,7 @@
     // the <img> we hand back is tagged with the on-screen marker size so it
     // stays crisp on high-DPI screens instead of being upscaled.
     const SNAP_LOGO_MARKER_PX = 32;   // on-screen marker size in the charts
+    const SNAP_LOGO_MARKER_COMPACT_PX = 20; // marker size on phones
     const SNAP_LOGO_BITMAP_PX = 160;  // dense backing bitmap (~5x the marker)
 
     function preloadLogos(teams) {
@@ -571,14 +595,18 @@
           const w = img.naturalWidth * scale;
           const h = img.naturalHeight * scale;
           c.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-          const marker = new Image();
-          marker.onload = () => {
-            marker.width = SNAP_LOGO_MARKER_PX;
-            marker.height = SNAP_LOGO_MARKER_PX;
-            snapLogoImages[t.team] = marker;
+          const dataURL = canvas.toDataURL();
+          const makeMarker = px => new Promise(done => {
+            const marker = new Image();
+            marker.onload = () => { marker.width = px; marker.height = px; done(marker); };
+            marker.onerror = () => done(null);
+            marker.src = dataURL;
+          });
+          Promise.all([makeMarker(SNAP_LOGO_MARKER_PX), makeMarker(SNAP_LOGO_MARKER_COMPACT_PX)]).then(([full, compact]) => {
+            if (full) snapLogoImages[t.team] = full;
+            if (compact) snapLogoImagesCompact[t.team] = compact;
             resolve();
-          };
-          marker.src = canvas.toDataURL();
+          });
         };
         img.onerror = () => resolve();
         img.src = teamLogoURL(t.team);
@@ -704,9 +732,9 @@
 
         // NB: canvas ctx.font can't read CSS var() -- use a literal family
         // or the string is ignored and text falls back to 10px sans-serif.
-        ctx.font = '800 22px Inter, system-ui, sans-serif';
+        ctx.font = `800 ${snapCompact() ? 16 : 22}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--purple-600').trim() || '#9A29E9';
-        const pad = 16;
+        const pad = snapCompact() ? 8 : 16;
         const quadrants = [
           { n: 1, x: chartArea.right - pad, y: chartArea.top + pad + 10, align: 'right' },
           { n: 2, x: chartArea.left + pad, y: chartArea.top + pad + 10, align: 'left' },
@@ -739,7 +767,8 @@
       const xMean = mean(xVals), yMean = mean(yVals);
 
       const points = teams.map((t, i) => ({ x: xVals[i], y: yVals[i], team: t }));
-      const pointImages = teams.map(t => snapLogoImages[t.team] || undefined);
+      const compact = snapCompact();
+      const pointImages = teams.map(t => snapLogo(t.team) || undefined);
 
       // Compute symmetric axis bounds so X and Y scales match
       const allVals = [...xVals, ...yVals].filter(v => v != null && !isNaN(v));
@@ -758,15 +787,15 @@
           datasets: [{
             data: points,
             pointStyle: pointImages.map(img => img || 'circle'),
-            pointRadius: pointImages.map(img => img ? 9 : 4),
-            pointHoverRadius: pointImages.map(img => img ? 11 : 6),
+            pointRadius: pointImages.map(img => img ? (compact ? 6 : 9) : (compact ? 3 : 4)),
+            pointHoverRadius: pointImages.map(img => img ? (compact ? 8 : 11) : (compact ? 5 : 6)),
             backgroundColor: '#9A29E9',
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: 20 },
+          layout: { padding: compact ? 6 : 20 },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -781,16 +810,16 @@
           },
           scales: {
             x: {
-              title: { display: true, text: SNAP_METRICS[xKey].label, color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
+              title: { display: true, text: SNAP_METRICS[xKey].label, color: tickColor, font: snapAxisTitleFont() },
               grid: { color: gridColor },
-              ticks: { color: tickColor },
+              ticks: { color: tickColor, font: snapTickFont() },
               min: -axisBound,
               max:  axisBound
             },
             y: {
-              title: { display: true, text: SNAP_METRICS[yKey].label, color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
+              title: { display: true, text: SNAP_METRICS[yKey].label, color: tickColor, font: snapAxisTitleFont() },
               grid: { color: gridColor },
-              ticks: { color: tickColor },
+              ticks: { color: tickColor, font: snapTickFont() },
               min: -axisBound,
               max:  axisBound
             }
@@ -845,6 +874,11 @@
         return { team: t, value: metricValue(agg, metricKey), gamesUsed: agg.games };
       });
       rows.sort((a, b) => a.value - b.value); // ascending, matches the reference chart
+      // Phones: 32 vertical bars don't fit, so draw horizontal bars, one
+      // row per team, highest value at the top.
+      const compact = snapCompact();
+      if (compact) rows.reverse();
+      document.getElementById('snap-trend-chart-wrap').style.height = compact ? `${rows.length * 22 + 60}px` : '';
 
       const vals = rows.map(r => r.value);
       const lo = Math.min(...vals), hi = Math.max(...vals);
@@ -856,10 +890,24 @@
 
       if (snapTrendChart) snapTrendChart.destroy();
       const ctx = document.getElementById('snap-trend-chart').getContext('2d');
+      // Extra headroom on both ends so the logo drawn just past each bar's
+      // tip -- including the single most extreme bar -- never gets clipped.
+      const valueAxis = {
+        min: lo - (hi - lo || Math.abs(lo) || 1) * 0.14,
+        max: hi + (hi - lo || Math.abs(hi) || 1) * 0.14,
+        title: { display: true, text: SNAP_METRICS[metricKey].label, color: tickColor, font: snapAxisTitleFont() },
+        grid: { color: gridColor },
+        ticks: { color: tickColor, font: snapTickFont() }
+      };
+      const teamAxis = {
+        title: { display: !compact, text: 'Team (ranked)', color: tickColor, font: snapAxisTitleFont() },
+        grid: { display: false },
+        ticks: { color: tickColor, font: snapTickFont(), autoSkip: false }
+      };
       snapTrendChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: rows.map((_, i) => String(i + 1)),
+          labels: compact ? rows.map(r => r.team.team) : rows.map((_, i) => String(i + 1)),
           datasets: [{
             data: vals,
             backgroundColor: colors,
@@ -869,9 +917,10 @@
           }]
         },
         options: {
+          indexAxis: compact ? 'y' : 'x',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 34, left: 10, right: 10, bottom: 4 } },
+          layout: { padding: compact ? { top: 4, left: 0, right: 6, bottom: 0 } : { top: 34, left: 10, right: 10, bottom: 4 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -882,30 +931,14 @@
             },
             snapTrendLogos: { rows }
           },
-          scales: {
-            x: {
-              title: { display: true, text: 'Team (ranked)', color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
-              grid: { display: false },
-              ticks: { color: tickColor }
-            },
-            y: {
-              // Extra headroom top and bottom so the logo drawn just past
-              // each bar's tip -- including the single most extreme bar --
-              // never gets clipped by the chart area edge.
-              min: lo - (hi - lo || Math.abs(lo) || 1) * 0.14,
-              max: hi + (hi - lo || Math.abs(hi) || 1) * 0.14,
-              title: { display: true, text: SNAP_METRICS[metricKey].label, color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
-              grid: { color: gridColor },
-              ticks: { color: tickColor }
-            }
-          }
+          scales: compact ? { x: valueAxis, y: teamAxis } : { x: teamAxis, y: valueAxis }
         },
         plugins: [trendLogoPlugin]
       });
 
       const windowLabel = windowSize ? `last ${windowSize} game${windowSize === 1 ? '' : 's'}` : 'the full season';
       document.getElementById('snap-trend-axis-note').textContent =
-        `${SNAP_METRICS[metricKey].label} over ${windowLabel} for the ${season} season, ranked worst → best · logos mark each team's bar`;
+        `${SNAP_METRICS[metricKey].label} over ${windowLabel} for the ${season} season, ${compact ? 'highest at the top' : 'ranked worst → best'} · logos mark each team's bar`;
     }
 
     // Draws each team's logo just above (positive bars) or below (negative
@@ -921,17 +954,21 @@
         meta.data.forEach((bar, i) => {
           const row = rows[i];
           const img = snapLogoImages[row.team.team];
-          const size = 30;
+          // Horizontal bars (phones): logo just past the bar's end, centered
+          // on the row. Vertical bars: logo above/below the bar's tip.
+          const horizontal = chart.options.indexAxis === 'y';
+          const size = horizontal ? 18 : 30;
           const isPositive = row.value >= 0;
-          const y = isPositive ? bar.y - size - 4 : bar.y + 4;
+          const x = horizontal ? (isPositive ? bar.x + 3 : bar.x - size - 3) : bar.x - size / 2;
+          const y = horizontal ? bar.y - size / 2 : (isPositive ? bar.y - size - 4 : bar.y + 4);
           if (img) {
-            ctx.drawImage(img, bar.x - size / 2, y, size, size);
+            ctx.drawImage(img, x, y, size, size);
           } else {
             ctx.save();
-            ctx.font = '700 10px var(--font-body), sans-serif';
+            ctx.font = '700 10px Inter, sans-serif';
             ctx.fillStyle = '#fff';
             ctx.textAlign = 'center';
-            ctx.fillText(row.team.team, bar.x, y + size / 2 + 3);
+            ctx.fillText(row.team.team, x + size / 2, y + size / 2 + 3);
             ctx.restore();
           }
         });
@@ -1063,7 +1100,7 @@
         const byWeek = new Array(weeksPlayed).fill(null);
         team.games.forEach((g, gi) => { byWeek[g.week - 1] = rolling[gi]; });
         const color = snapTeamColor(team.team, i);
-        const logo = snapLogoImages[team.team];
+        const logo = snapLogo(team.team);
 
         // One logo badge per line, at its leading edge (latest week with
         // data) -- everywhere else is a small dot, so the trend line reads
@@ -1071,8 +1108,9 @@
         let lastIdx = -1;
         for (let w = weeksPlayed - 1; w >= 0; w--) { if (byWeek[w] !== null) { lastIdx = w; break; } }
         const pointStyle = byWeek.map((_, w) => (w === lastIdx && logo) ? logo : 'circle');
-        const pointRadius = byWeek.map((v, w) => v === null ? 0 : (w === lastIdx && logo ? 13 : 2.5));
-        const pointHoverRadius = byWeek.map((v, w) => v === null ? 0 : (w === lastIdx && logo ? 15 : 5));
+        const logoRadius = snapCompact() ? 10 : 13;
+        const pointRadius = byWeek.map((v, w) => v === null ? 0 : (w === lastIdx && logo ? logoRadius : 2.5));
+        const pointHoverRadius = byWeek.map((v, w) => v === null ? 0 : (w === lastIdx && logo ? logoRadius + 2 : 5));
 
         return {
           label: team.team,
@@ -1097,10 +1135,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 16, left: 16, bottom: 16, right: 30 } },
+          layout: { padding: snapCompact() ? { top: 10, left: 0, bottom: 4, right: 14 } : { top: 16, left: 16, bottom: 16, right: 30 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { display: datasets.length > 1, labels: { color: tickColor } },
+            legend: { display: datasets.length > 1, labels: { color: tickColor, font: snapTickFont(), boxWidth: snapCompact() ? 12 : 40 } },
             tooltip: {
               callbacks: {
                 title: items => labels[items[0].dataIndex],
@@ -1110,14 +1148,14 @@
           },
           scales: {
             x: {
-              title: { display: true, text: 'Week', color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
+              title: { display: true, text: 'Week', color: tickColor, font: snapAxisTitleFont() },
               grid: { display: false },
-              ticks: { color: tickColor }
+              ticks: { color: tickColor, font: snapTickFont(), maxRotation: 0 }
             },
             y: {
-              title: { display: true, text: m.label, color: tickColor, font: { family: "'Roboto Mono', monospace", size: 12 } },
+              title: { display: true, text: m.label, color: tickColor, font: snapAxisTitleFont() },
               grid: { color: gridColor },
-              ticks: { color: tickColor, callback: v => m.fmt(v) }
+              ticks: { color: tickColor, font: snapTickFont(), callback: v => m.fmt(v) }
             }
           }
         }

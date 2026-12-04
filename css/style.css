@@ -483,11 +483,11 @@ body.dark .sidebar-toggle { color: var(--text); }
 .page-header-top + .section-title { margin-top: 0.4rem; }
 
 /* Row of toggles/filters under a page header (e.g. Today's Picks / Model
-   History + sport filter). On phones the rows stack, start at the page's
-   side margin, and a row wider than the screen scrolls inside itself. */
+   History + sport filter). On phones the rows stack and center, and a row
+   wider than the screen scrolls inside itself. */
 .page-controls { display: flex; gap: var(--stack-gap) 0.75rem; align-items: center; flex-wrap: wrap; justify-content: space-between; margin-bottom: var(--stack-gap); }
 @media (max-width: 768px) {
-  .page-controls { flex-direction: column; align-items: flex-start; }
+  .page-controls { flex-direction: column; align-items: center; }
   .page-controls > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .page-controls > *::-webkit-scrollbar { display: none; }
   .page-controls .main-tab { white-space: nowrap; flex-shrink: 0; }
