@@ -2007,14 +2007,15 @@
       window.currentUser = user;
       // Update sidebar auth UI
       if (window.updateAuthUI) window.updateAuthUI(user);
+      // Update the landing intro's Google button
+      if (window.orbLandingAuth) window.orbLandingAuth(user);
       // Reload bets from correct source
       if (typeof loadTBets === 'function') await loadTBets();
     });
   </script>
   <script src="js/model-roi.js?v=20261203"></script>
   <script src="js/orb-roi-ticker.js?v=20261203b"></script>
-  <script src="js/landing/config.js"></script>
-  <script src="js/landing/app.js"></script>
+  <script src="js/landing/app.js?v=20261204"></script>
   <script>
     (function () {
       var phone = window.matchMedia("(max-width: 768px), (max-height: 500px) and (orientation: landscape)").matches;
