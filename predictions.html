@@ -50,6 +50,13 @@
     .tracker-col::-webkit-scrollbar { width: 4px; }
     .tracker-col::-webkit-scrollbar-thumb { background: var(--purple-600); border-radius: 2px; }
 
+    /* The promo + disclaimer footer sits at the end of the predictions column.
+       With the tracker open on a narrow desktop the column is too tight for
+       two footer columns, so stack them. */
+    @media (min-width: 769px) and (max-width: 1199px) {
+      .page-split:not(.tracker-collapsed) .email-signup { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* ── Mobile responsive ───────────────────────────────────── */
     @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
 
@@ -590,6 +597,22 @@
             </div>
           </div>
 
+          <!-- Promo + disclaimer: inside the predictions column so it scrolls with the picks -->
+          <div class="email-signup">
+            <div class="email-signup-sponsor">
+              <a href="https://novig.com/" target="_blank" rel="sponsored noopener noreferrer" onclick="return openNovigLink(event)">
+                <!-- Image chosen by js/novig-promos.js (rotates per page load); no src until then. -->
+                <picture data-novig-promo>
+                  <source type="image/webp" sizes="(max-width: 768px) calc(100vw - 34px), min(calc(50vw - 151px), 640px)" />
+                  <img width="1080" height="1080" loading="lazy" decoding="async"
+                       sizes="(max-width: 768px) calc(100vw - 34px), min(calc(50vw - 151px), 640px)"
+                       alt="Novig promo: Deposit $10, get $50 in trade credits with code ORB." />
+                </picture>
+              </a>
+              <script src="js/novig-promos.js?v=20261015"></script>
+            </div>
+            <div class="footer-disclaimer" id="footer-disclaimer"></div>
+          </div>
         </div><!-- end predictions-col -->
 
         <!-- ══ RIGHT: BET TRACKER ════════════════════════════════ -->
@@ -715,24 +738,6 @@
     </div><!-- end container -->
   </main>
 
-  <!-- Email Signup -->
-  <div class="container">
-    <div class="email-signup">
-      <div class="email-signup-sponsor">
-        <a href="https://novig.com/" target="_blank" rel="sponsored noopener noreferrer" onclick="return openNovigLink(event)">
-          <!-- Image chosen by js/novig-promos.js (rotates per page load); no src until then. -->
-          <picture data-novig-promo>
-            <source type="image/webp" sizes="(max-width: 768px) calc(100vw - 34px), min(calc(50vw - 151px), 640px)" />
-            <img width="1080" height="1080" loading="lazy" decoding="async"
-                 sizes="(max-width: 768px) calc(100vw - 34px), min(calc(50vw - 151px), 640px)"
-                 alt="Novig promo: Deposit $10, get $50 in trade credits with code ORB." />
-          </picture>
-        </a>
-        <script src="js/novig-promos.js?v=20261015"></script>
-      </div>
-      <div class="footer-disclaimer" id="footer-disclaimer"></div>
-    </div>
-  </div>
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
