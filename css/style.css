@@ -133,7 +133,6 @@ body.dark .nav-links a.active { color: var(--text); background: rgba(133,32,254,
   flex-shrink: 0;
 }
 .theme-toggle:hover { border-color: var(--hover-border); background: var(--hover-tint); }
-.nav-theme-toggle { display: none; }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
@@ -858,8 +857,9 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   }
   .nav-orb-center,
   .nav-logo-mark { width: 40px; height: 40px; }
-  .nav-theme-toggle { display: flex; }
-  #theme-toggle { display: none; }
+  /* Phones: menu button, centered orb and social icons fill the bar, so the
+     Orbanalytics.limited wordmark is dropped. The orb still links home. */
+  .nav .nav-wordmark { display: none; }
   .email-signup-form { flex-direction: column; }
   .email-signup-input { width: 100%; }
 
@@ -871,6 +871,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     top: 68px;
     left: 0;
     height: calc(100vh - 68px);
+    height: calc(100dvh - 68px); /* keep the footer (theme button) above phone browser toolbars */
     padding-left: env(safe-area-inset-left, 0px);
     transform: translateX(-100%);
     z-index: 150;
