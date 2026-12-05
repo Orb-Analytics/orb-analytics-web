@@ -12,11 +12,11 @@ const cases = [
   ['BDL:DraftKings', 'DraftKings'],
   [' bdl:betmgm ', 'BetMGM'],
   ['bdl:someNewBook', 'someNewBook'],
-  [undefined, null],
-  [null, null],
-  ['', null],
-  ['bdl:', null],
-  [42, null],
+  [undefined, 'Novig'],
+  [null, 'Novig'],
+  ['', 'Novig'],
+  ['bdl:', 'Novig'],
+  [42, 'Novig'],
 ];
 
 let failures = 0;
@@ -30,8 +30,8 @@ for (const [input, expected] of cases) {
 const htmlCases = [
   [{ odds_source: 'bdl:draftkings' }, '<div class="odds-source">Odds via DraftKings</div>'],
   [{ odds_source: 'novig' }, '<div class="odds-source">Odds via Novig</div>'],
-  [{}, ''],
-  [null, ''],
+  [{}, '<div class="odds-source">Odds via Novig</div>'],
+  [null, '<div class="odds-source">Odds via Novig</div>'],
   [{ odds_source: 'bdl:<img>' }, '<div class="odds-source">Odds via &lt;img&gt;</div>'],
 ];
 for (const [pick, expected] of htmlCases) {

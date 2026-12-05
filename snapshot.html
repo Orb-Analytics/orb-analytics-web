@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Snapshot Analysis · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261205" />
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     .snap-header {
@@ -63,6 +63,7 @@
     }
     .snap-swap-btn:hover { border-color: var(--hover-border); color: var(--purple-600); background: var(--hover-tint); }
     .snap-swap-btn svg { width: 16px; height: 16px; }
+    .snap-swap-label { display: none; }
 
     .snap-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--stack-gap); margin-bottom: var(--stack-gap); }
     .snap-stats-grid .stat-card .stat-value { font-size: 1.5rem; }
@@ -159,7 +160,16 @@
       /* flex: none -- in a column the desktop 190px flex-basis becomes a
          190px-tall box per dropdown, leaving empty space under each one. */
       .snap-control-group { min-width: 0; flex: none; }
-      .snap-swap-btn { align-self: center; }
+      /* Phones: a labeled "Flip Axis" button instead of the bare icon. */
+      .snap-swap-btn {
+        align-self: center; width: auto; height: auto; padding: 0.45rem 1rem;
+        font-family: var(--font-body); font-size: 0.8125rem; font-weight: 600;
+      }
+      .snap-swap-btn svg { display: none; }
+      .snap-swap-label { display: inline; }
+      /* The four view tabs share the full width instead of scrolling. */
+      .snap-tab-bar > #snap-view-tabs { width: 100%; overflow: visible; }
+      #snap-view-tabs .main-tab.sm { flex: 1 1 auto; padding: 0.4rem 0.3rem; font-size: 0.75rem; text-align: center; }
       .snap-chart-card { padding: 0.6rem 0.35rem 0.25rem; }
       /* Landscape: symmetric axes, so a square chart uses the width fully. */
       .snap-chart-wrap { height: auto; aspect-ratio: 1 / 1; }
@@ -246,8 +256,9 @@
                     <label class="snap-control-label">X-Axis</label>
                     <select class="form-select" id="snap-x-metric" onchange="snapRenderQuadrant()"></select>
                   </div>
-                  <button class="snap-swap-btn" id="snap-swap" title="Swap axes">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  <button class="snap-swap-btn" id="snap-swap" title="Flip axes" aria-label="Flip axes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <span class="snap-swap-label">Flip Axis</span>
                   </button>
                   <div class="snap-control-group">
                     <label class="snap-control-label">Y-Axis</label>

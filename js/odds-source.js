@@ -5,9 +5,11 @@
 // Reads a pick's optional odds_source field: either a bare vendor id
 // ("novig") or "<provider>:<vendor>" ("bdl:draftkings" = DraftKings lines
 // fetched through Ball Don't Lie). The provider prefix is dropped -- the
-// card credits the sportsbook, not the API it came through. A pick with
-// no odds_source renders nothing: never guess a source the feed didn't
-// state. An unrecognized vendor id is shown as-is rather than hidden.
+// card credits the sportsbook, not the API it came through. All of Orb's
+// odds come from Novig (confirmed by the team, Dec 2026), but only the NBA
+// feed writes odds_source today -- so a pick with no (or a blank)
+// odds_source is credited to Novig. A feed that names another source
+// still shows that source. An unrecognized vendor id is shown as-is.
 
 const ODDS_VENDOR_NAMES = {
   novig: 'Novig',
@@ -26,10 +28,11 @@ const ODDS_VENDOR_NAMES = {
   kalshi: 'Kalshi',
 };
 
+const DEFAULT_ODDS_VENDOR = 'novig';
+
 function oddsSourceName(oddsSource) {
-  if (typeof oddsSource !== 'string') return null;
-  const vendor = oddsSource.trim().split(':').pop().trim();
-  if (!vendor) return null;
+  const raw = typeof oddsSource === 'string' ? oddsSource : '';
+  const vendor = raw.trim().split(':').pop().trim() || DEFAULT_ODDS_VENDOR;
   return ODDS_VENDOR_NAMES[vendor.toLowerCase()] || vendor;
 }
 
