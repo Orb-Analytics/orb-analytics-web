@@ -1,6 +1,6 @@
 # Model book — later
 
-The page now has daily or weekly closes, six tiles in two rows, a card per model, filter chips, a latency median, and a sample CLV figure.
+The page now has daily or weekly closes, eight tiles beside the chart, a card per model, filter chips, a sample latency median, and NBA closing-line value from the live `clv` field.
 
 Still waiting:
 
@@ -8,7 +8,7 @@ Still waiting:
 - Win rate and units drawdown as their own tiles (win rate is a line under Record)
 - The full blotter on by default. Model line, edge, close, CLV, full Kelly, and running book stay on the row expand
 - Latency broken out by sport
-- CLV from real closing lines. The figure on the page is sample until `clv` is in the files
+- CLV for NFL and MLB. NBA uses the live `clv` field, in spread points
 - Firebase Auth gate, so the page is staff-only. A static file with `noindex` is not private
 - Live Novig fill import, replacing the sample fills in `tracker-data.js`
 - Real signal and placement timestamps

@@ -21,9 +21,12 @@
     { key: 'placedAt', label: 'Date', align: 'left' },
     { key: 'sport', label: 'Sport', align: 'left' },
     { key: 'pick', label: 'Pick', align: 'left' },
+    { key: 'type', label: 'Type', align: 'left' },
+    { key: 'line', label: 'Line' },
     { key: 'odds', label: 'Odds' },
     { key: 'stakePct', label: 'Stake' },
-    { key: 'result', label: 'Result' },
+    { key: 'result', label: 'Result', align: 'left' },
+    { key: 'clv', label: 'CLV' },
     { key: 'pnlDollars', label: 'P&L' },
     { key: 'latencyMs', label: 'Signal to bet', sample: true }
   ];
@@ -42,6 +45,7 @@
     sport: 'all',
     model: 'all',
     result: 'all',
+    type: 'all',
     sortKey: 'placedAt',
     sortDir: 'desc',
     openId: null,
@@ -156,7 +160,7 @@
   function logoHTML(sport, name, size) {
     const teams = window.OrbTeams;
     const url = teams ? teams.url(sport, name) : null;
-    const cls = size >= 32 ? 'logo-lg' : 'logo-sm';
+    const cls = size === 'inline' ? 'logo-inline' : (size >= 32 ? 'logo-lg' : 'logo-sm');
     if (!url) return leagueHTML(sport, cls);
     const league = teams.leagueUrl(sport);
     const label = teams.short(name) || '?';
@@ -177,15 +181,50 @@
   }
 
   // Only the side we are on. A total or a pick that is not a team gets the league mark.
-  function exposureLogo(bet, size) {
+  // Inline marks have no tile: the same size in the log and in open bets.
+  function exposureLogo(bet) {
     const known = window.OrbTeams && OrbTeams.espn(bet.sport, bet.pick);
-    if (known) return logoHTML(bet.sport, bet.pick, size);
-    return leagueHTML(bet.sport, size >= 32 ? 'logo-lg' : 'logo-sm');
+    if (known) return logoHTML(bet.sport, bet.pick, 'inline');
+    return leagueHTML(bet.sport, 'logo-inline');
   }
 
-  function pickLabel(bet) {
-    if (bet.modelSpread != null) return bet.pick + ' ' + formatSpread(bet.modelSpread);
-    return bet.pick + ' ML';
+  function betType(bet) {
+    const pick = String(bet.pick || '').trim().toLowerCase();
+    if (pick === 'over' || pick === 'o' || pick.indexOf('over') === 0) return 'Total';
+    if (pick === 'under' || pick === 'u' || pick.indexOf('under') === 0) return 'Total';
+    if (bet.modelSpread == null) return 'ML';
+    return 'Spread';
+  }
+
+  function lineNumber(bet) {
+    const type = betType(bet);
+    if (type === 'ML' || bet.modelSpread == null) return null;
+    return bet.modelSpread;
+  }
+
+  function lineText(bet) {
+    const type = betType(bet);
+    if (type === 'ML') return null;
+    const n = lineNumber(bet);
+    if (n == null) return null;
+    if (type === 'Total') {
+      const under = String(bet.pick || '').trim().toLowerCase().indexOf('u') === 0;
+      return (under ? 'U ' : 'O ') + Math.abs(Number(n)).toFixed(1);
+    }
+    return formatSpread(n);
+  }
+
+  // NBA `clv` is spread points: how far the number moved toward the pick
+  // from the morning line to tip-off. Same reading as the public history table.
+  function realClv(bet) {
+    if (!bet || bet.sport !== 'NBA' || !bet.file || bet.file.clv == null) return null;
+    return bet.file.clv;
+  }
+
+  function formatClv(v, digits) {
+    const d = digits == null ? 1 : digits;
+    const r = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : Number(v);
+    return (r > 0 ? '+' : '') + r.toFixed(d) + ' pts';
   }
 
   function postedText(bet) {
@@ -587,30 +626,21 @@
     const latSub = timed.length
       ? 'Median of ' + timed.length + ' placements. 90th is ' + formatLatency(p90) + '.'
       : 'No placements in this window.';
-    const spread = view.windowSettled.filter(function (b) { return b.market === 'Spread' && b.clvPts != null; });
-    const prices = view.windowSettled.filter(function (b) { return b.market !== 'Spread' && b.clvPricePct != null; });
-    let primary = '—';
-    let sub = 'No closing number in this window.';
-    let good = null;
-    if (spread.length) {
-      const avg = spread.reduce(function (s, b) { return s + b.clvPts; }, 0) / spread.length;
-      primary = (avg > 0 ? '+' : '') + avg.toFixed(2) + ' pts';
-      sub = spread.length + ' spread picks';
-      if (prices.length) {
-        const pavg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
-        sub += ' · ML ' + formatPct(pavg, 2);
+    let clvValue = '<span class="dash">—</span>';
+    let clvSub = 'NBA only';
+    let clvTone = '';
+    if (state.focus !== 'NFL' && state.focus !== 'MLB') {
+      const rows = view.windowSettled.filter(function (b) { return realClv(b) != null; });
+      clvSub = 'NBA only · ' + rows.length + ' picks';
+      if (rows.length) {
+        const avg = rows.reduce(function (s, b) { return s + realClv(b); }, 0) / rows.length;
+        clvValue = esc(formatClv(avg, 2));
+        clvTone = tone(avg);
       }
-      good = avg;
-    } else if (prices.length) {
-      const avg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
-      primary = formatPct(avg, 2);
-      sub = prices.length + ' moneylines, implied price';
-      good = avg;
     }
-    const clvValue = esc(primary) + '<span class="sample-mark">*</span>';
     return [
       kpi('Signal to bet', latValue, esc(latSub), true, ''),
-      kpi('Avg CLV', clvValue, esc(sub), true, tone(good))
+      kpi('Avg CLV', clvValue, esc(clvSub), false, clvTone)
     ].join('');
   }
 
@@ -704,6 +734,12 @@
         { id: 'Loss', label: 'Loss' },
         { id: 'Push', label: 'Push' },
         { id: 'Pending', label: 'Pending' }
+      ]),
+      chipRow('Type', 'type', [
+        { id: 'all', label: 'All' },
+        { id: 'Spread', label: 'Spread' },
+        { id: 'ML', label: 'ML' },
+        { id: 'Total', label: 'Total' }
       ])
     ].join('');
   }
@@ -713,13 +749,17 @@
     if (state.sport !== 'all' && bet.sport !== state.sport) return false;
     if (state.model !== 'all' && bet.model !== state.model) return false;
     if (state.result !== 'all' && bet.result !== state.result) return false;
+    if (state.type !== 'all' && betType(bet) !== state.type) return false;
     return true;
   }
 
   function sortValue(bet, key) {
     if (key === 'placedAt') return bet.gameDate ? bet.gameDate.getTime() : 0;
-    if (key === 'pick') return pickLabel(bet);
+    if (key === 'pick') return bet.pick || '';
+    if (key === 'type') return betType(bet);
+    if (key === 'line') return lineNumber(bet);
     if (key === 'odds') return bet.modelAmerican;
+    if (key === 'clv') return realClv(bet);
     if (key === 'result') return bet.result || '';
     const v = bet[key];
     return v == null ? null : v;
@@ -759,20 +799,27 @@
 
     const html = [];
     sorted.forEach(function (bet) {
-      const label = pickLabel(bet);
       const open = state.openId === bet.id;
       const pnl = bet.pnlDollars == null
-        ? '<span class="cap">—</span>'
+        ? '<span class="dash">—</span>'
         : mark(bet.sample.pnl, esc(formatMoney(bet.pnlDollars, true)));
+      const line = lineText(bet);
+      const clv = realClv(bet);
+      const clvCell = clv == null
+        ? '<span class="dash">—</span>'
+        : '<span class="' + tone(clv) + '">' + esc(formatClv(clv, 1)) + '</span>';
       html.push(
         '<tr class="bet' + (open ? ' open' : '') + '" data-id="' + esc(bet.id) + '" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-        '<td class="num">' + esc(formatDate(bet.gameDate)) + '</td>' +
+        '<td>' + esc(formatDate(bet.gameDate)) + '</td>' +
         '<td>' + esc(bet.sport) + '</td>' +
-        '<td><span class="pick-with">' + exposureLogo(bet, 22) +
-          '<span class="stack"><span class="tk">' + esc(label) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
-        '<td class="num">' + esc(postedText(bet)) + '</td>' +
+        '<td><span class="pick-with">' + exposureLogo(bet) +
+          '<span class="stack"><span class="tk">' + esc(bet.pick) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
+        '<td>' + esc(betType(bet)) + '</td>' +
+        '<td class="num">' + (line ? esc(line) : '<span class="dash">—</span>') + '</td>' +
+        '<td class="num">' + esc(formatAmerican(bet.modelAmerican)) + '</td>' +
         '<td class="num">' + esc((bet.stakePct * 100).toFixed(2) + '%') + '</td>' +
         '<td class="' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
+        '<td class="num">' + clvCell + '</td>' +
         '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
         '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
         '</tr>'
@@ -789,7 +836,6 @@
       ['Edge', bet.edgePct == null ? '—' : '+' + bet.edgePct.toFixed(2) + '%', false],
       ['Novig fill', novigText(bet), bet.sample.novigPrice || bet.sample.novigLine],
       ['Close', (bet.closeSpread == null ? 'ML' : formatSpread(bet.closeSpread)) + ' · ' + formatAmerican(bet.closeAmerican), bet.sample.closePrice || bet.sample.closeLine],
-      ['CLV', clvText(bet), bet.market === 'Spread' ? bet.sample.clv : bet.sample.clvPrice],
       ['Stake %', (bet.stakePct * 100).toFixed(2) + '%', false],
       ['Full Kelly', bet.kellyFull == null ? '—' : formatPct(bet.kellyFull * 100, 2), bet.sample.kelly],
       ['Stake', formatMoney(bet.stakeDollars), bet.sample.stake],
@@ -798,6 +844,8 @@
       ['Signal', formatDateTime(bet.signalAt), bet.sample.signal],
       ['Placed', formatDateTime(bet.placedAt), bet.sample.placed]
     ];
+    const clv = realClv(bet);
+    if (clv != null) fields.splice(5, 0, ['CLV', formatClv(clv, 1), false]);
     const cells = fields.map(function (f) {
       return '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + mark(f[2], esc(f[1])) + '</div></div>';
     }).join('');
@@ -828,9 +876,9 @@
     $('open-count').innerHTML = rows.length + ' open · ' + esc(formatMoney(risk)) + ' at risk';
     $('open-list').innerHTML = rows.map(function (bet) {
       return '<article class="open-bet">' +
-        '<div class="ob-logos">' + exposureLogo(bet, 40) + '</div>' +
-        '<div class="ob-main"><div class="ob-pick">' + esc(pickLabel(bet)) + '</div>' +
-        '<div class="cap">' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
+        '<div class="ob-logos">' + exposureLogo(bet) + '</div>' +
+        '<div class="ob-main"><div class="ob-pick">' + esc(bet.pick) + '</div>' +
+        '<div class="cap">' + esc(betType(bet)) + (lineText(bet) ? ' · ' + esc(lineText(bet)) : '') + ' · ' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
         '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.modelAmerican)) + '</div>' +
         '<div class="cap">' + esc(formatMoney(bet.stakeDollars)) + '</div></div>' +
         '</article>';
@@ -871,16 +919,19 @@
       state.book = await OrbBook.loadBook();
       const n = state.book.settled.length;
       const open = state.book.pending.length;
-      $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Stakes are 1.5% of bankroll and P&L uses the posted line. Gold * is sample (Novig fill, closing line, signal-to-bet). This page is unlisted, not private.';
-      const src = $('source-note');
+      const policy = state.book.policy;
+      if ($('hero-picks')) $('hero-picks').textContent = n.toLocaleString('en-US') + ' graded · ' + open + ' open';
+      if ($('hero-stake')) $('hero-stake').textContent = (policy.stakePct * 100).toFixed(1) + '% of bankroll';
+      if ($('hero-start')) $('hero-start').textContent = '$' + Number(policy.startingBankroll).toLocaleString('en-US');
+      const src = $('hero-source');
       if (src) {
         if (state.book.source === 'live' && state.book.latestPickDate) {
           const updated = state.book.latestPickDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-          src.textContent = 'Source: orbanalytics.limited · updated ' + updated;
+          src.textContent = 'orbanalytics.limited · synced ' + updated;
         } else if (state.book.source === 'live') {
-          src.textContent = 'Source: orbanalytics.limited';
+          src.textContent = 'orbanalytics.limited';
         } else {
-          src.textContent = 'Source: local copy';
+          src.textContent = 'local copy';
         }
       }
       $('loading').hidden = true;
@@ -888,8 +939,7 @@
       render();
     } catch (err) {
       $('loading').hidden = true;
-      $('asof').textContent = 'The book did not load.';
-      if ($('source-note')) $('source-note').textContent = '';
+      if ($('hero-source')) $('hero-source').textContent = 'The book did not load.';
       const el = $('load-error');
       el.hidden = false;
       el.textContent = err && err.message ? err.message : String(err);
@@ -943,7 +993,7 @@
       if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
       else {
         state.sortKey = key;
-        state.sortDir = (key === 'sport' || key === 'pick' || key === 'result') ? 'asc' : 'desc';
+        state.sortDir = (key === 'sport' || key === 'pick' || key === 'result' || key === 'type') ? 'asc' : 'desc';
       }
       render();
     });

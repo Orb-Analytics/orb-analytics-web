@@ -96,7 +96,31 @@ body.dark { background: #121214; color: var(--text); }
   margin-top: 0.3rem;
 }
 .source-note { margin-top: 0.15rem; }
-.header-note { max-width: 40rem; line-height: 1.45; }
+.header-note { max-width: 52rem; line-height: 1.45; }
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 28px;
+  margin: 0.9rem 0 0;
+}
+.hero-stats > div { min-width: 0; }
+.hero-stats dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-600);
+}
+.hero-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.hero-foot { max-width: none; margin-top: 0.85rem; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .refresh-btn {
   display: flex;
@@ -337,7 +361,10 @@ body.dark .sample-mark { color: #FBBF24; }
   white-space: nowrap;
 }
 body.dark .log th { border-bottom-color: var(--border); color: #A1A1AA; }
-.log th:nth-child(-n+3), .log td:nth-child(-n+3) { text-align: left; }
+.log th:nth-child(-n+4), .log td:nth-child(-n+4),
+.log th:nth-child(8), .log td:nth-child(8) { text-align: left; }
+.dash { color: #6B7280; font-weight: 500; }
+body.dark .dash { color: #A1A1AA; }
 .log th:first-child, .log td:first-child { padding-left: 4px; }
 .log th:last-child, .log td:last-child { padding-right: 4px; }
 .log th button {
@@ -409,6 +436,16 @@ body.dark .model { background: var(--surface); border-color: var(--border); }
 }
 .logo-tile img { width: 78%; height: 78%; object-fit: contain; display: block; }
 .logo-tile.league { width: 26px; height: 26px; border-radius: 7px; }
+.logo-tile.logo-inline,
+body.dark .logo-tile.logo-inline {
+  width: 30px;
+  height: 30px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.logo-tile.logo-inline img { width: 100%; height: 100%; }
 .logo-tile.logo-sm { width: 22px; height: 22px; border-radius: 6px; }
 .logo-tile.logo-lg { width: 40px; height: 40px; border-radius: 10px; }
 .logo-fallback { font-family: var(--font-body); font-size: 8px; font-weight: 800; letter-spacing: -0.03em; color: #3A3F47; line-height: 1; }
