@@ -867,12 +867,24 @@
       const n = state.book.settled.length;
       const open = state.book.pending.length;
       $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Stakes are 1.5% of bankroll and P&L uses the posted line. Gold * is sample (Novig fill, closing line, signal-to-bet). This page is unlisted, not private.';
+      const src = $('source-note');
+      if (src) {
+        if (state.book.source === 'live' && state.book.latestPickDate) {
+          const updated = state.book.latestPickDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          src.textContent = 'Source: orbanalytics.limited · updated ' + updated;
+        } else if (state.book.source === 'live') {
+          src.textContent = 'Source: orbanalytics.limited';
+        } else {
+          src.textContent = 'Source: local copy';
+        }
+      }
       $('loading').hidden = true;
       $('app').hidden = false;
       render();
     } catch (err) {
       $('loading').hidden = true;
       $('asof').textContent = 'The book did not load.';
+      if ($('source-note')) $('source-note').textContent = '';
       const el = $('load-error');
       el.hidden = false;
       el.textContent = err && err.message ? err.message : String(err);

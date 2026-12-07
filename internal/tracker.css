@@ -93,6 +93,7 @@ body.dark { background: #121214; color: var(--text); }
   font-size: 0.75rem;
   margin-top: 0.3rem;
 }
+.source-note { margin-top: 0.15rem; }
 .header-note { max-width: 40rem; line-height: 1.45; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .refresh-btn {

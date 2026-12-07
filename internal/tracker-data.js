@@ -7,10 +7,13 @@
    1. STAKE_POLICY — starting bankroll and the stake taken on each pick.
    2. EXECUTION_OVERRIDES — paste real Novig fills, keyed by bet id.
       Hover a matchup in the blotter to see that row's id.
-   3. Leave data/ alone. Graded picks are fetched from the JSON files below.
+   3. Leave data/ alone. Graded picks are fetched at runtime from
+      https://orbanalytics.limited/data/{nfl,nba,mlb}/. If that request
+      fails, the page falls back to the relative data/ copies.
 
    WHAT IS REAL
-   From data/{nfl,nba,mlb}/predictions_history.json and predictions.json,
+   From predictions_history.json and predictions.json on
+   orbanalytics.limited (the local data/ copies only if that fetch fails),
    read the same way the public pages do:
      date, sport, model, matchup, pick, spread, American line (`line`),
      model probability (confidence), edge, result, units, and scores.
@@ -58,17 +61,21 @@
     // "NFL|2026-10-18|SF|ATL|SF": { novig_fill_american: -108, stake_dollars: 850 }
   };
 
-  const HISTORY_FILES = [
-    { sport: 'NFL', url: '../data/nfl/predictions_history.json' },
-    { sport: 'NBA', url: '../data/nba/predictions_history.json' },
-    { sport: 'MLB', url: '../data/mlb/predictions_history.json' }
+  const LIVE_ORIGIN = 'https://orbanalytics.limited';
+  const LEAGUES = [
+    { sport: 'NFL', slug: 'nfl' },
+    { sport: 'NBA', slug: 'nba' },
+    { sport: 'MLB', slug: 'mlb' }
   ];
 
-  const OPEN_FILES = [
-    { sport: 'NFL', url: '../data/nfl/predictions.json' },
-    { sport: 'NBA', url: '../data/nba/predictions.json' },
-    { sport: 'MLB', url: '../data/mlb/predictions.json' }
-  ];
+  // origin is the live host, or '' for the relative data/ copies.
+  function fileEntries(kind, origin) {
+    const root = origin ? origin + '/data/' : '../data/';
+    const file = kind === 'history' ? 'predictions_history.json' : 'predictions.json';
+    return LEAGUES.map(function (lg) {
+      return { sport: lg.sport, url: root + lg.slug + '/' + file, kind: kind };
+    });
+  }
 
   const FILE_FILL_KEYS = ['novig_fill_american', 'novig_odds', 'fill_odds', 'fill_price'];
   const FILE_FILL_LINE_KEYS = ['novig_fill_line', 'fill_line'];
@@ -531,14 +538,24 @@
   }
 
   async function loadBook() {
-    const loaded = await Promise.all(HISTORY_FILES.concat(OPEN_FILES).map(loadOne));
+    let historyEntries = fileEntries('history', LIVE_ORIGIN);
+    let openEntries = fileEntries('open', LIVE_ORIGIN);
+    let loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
+    let source = 'live';
+    if (loaded.some(function (row) { return row.error; })) {
+      source = 'local';
+      historyEntries = fileEntries('history', '');
+      openEntries = fileEntries('open', '');
+      loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
+    }
+
     const errors = [];
     const files = [];
     const graded = [];
     let clvRealCount = 0;
     let skipped = 0;
 
-    HISTORY_FILES.forEach(function (entry) {
+    historyEntries.forEach(function (entry) {
       const found = loaded.find(function (row) { return row.entry === entry; });
       if (!found || found.error) {
         errors.push({ url: entry.url, message: found ? found.error : 'missing' });
@@ -572,7 +589,7 @@
     });
 
     const pending = [];
-    OPEN_FILES.forEach(function (entry) {
+    openEntries.forEach(function (entry) {
       const found = loaded.find(function (row) { return row.entry === entry; });
       if (!found || found.error) {
         errors.push({ url: entry.url, message: found ? found.error : 'missing' });
@@ -619,6 +636,11 @@
     const settled = bets.filter(function (b) { return b.result === 'Win' || b.result === 'Loss' || b.result === 'Push'; });
     const open = bets.filter(function (b) { return b.result === 'Pending'; });
     const equityIsSample = settled.some(function (b) { return b.sample.pnl || b.sample.stake; }) || !settled.length;
+    let latestPickDate = null;
+    bets.forEach(function (bet) {
+      if (!bet.gameDate) return;
+      if (!latestPickDate || bet.gameDate > latestPickDate) latestPickDate = bet.gameDate;
+    });
 
     return {
       policy: STAKE_POLICY,
@@ -629,7 +651,9 @@
       files: files,
       skipped: skipped,
       clvRealCount: clvRealCount,
-      equityIsSample: equityIsSample
+      equityIsSample: equityIsSample,
+      source: source,
+      latestPickDate: latestPickDate
     };
   }
 
