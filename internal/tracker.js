@@ -163,12 +163,20 @@
       '<span class="logo-fallback" hidden>' + esc(label || '?') + '</span></span>';
   }
 
-  function leagueHTML(sport) {
+  function leagueHTML(sport, sizeClass) {
     const url = window.OrbTeams ? OrbTeams.leagueUrl(sport) : null;
-    const fb = '<span class="logo-fallback">' + esc(sport) + '</span>';
-    if (!url) return '<span class="logo-tile league">' + fb + '</span>';
-    return '<span class="logo-tile league"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
-      '<span class="logo-fallback" hidden>' + esc(sport) + '</span></span>';
+    const cls = sizeClass || 'league';
+    const fb = '<span class="logo-fallback">' + esc(sport || '?') + '</span>';
+    if (!url) return '<span class="logo-tile ' + cls + '">' + fb + '</span>';
+    return '<span class="logo-tile ' + cls + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
+      '<span class="logo-fallback" hidden>' + esc(sport || '?') + '</span></span>';
+  }
+
+  // Only the side we are on. A total or a pick that is not a team gets the league mark.
+  function exposureLogo(bet, size) {
+    const known = window.OrbTeams && OrbTeams.espn(bet.sport, bet.pick);
+    if (known) return logoHTML(bet.sport, bet.pick, size);
+    return leagueHTML(bet.sport, size >= 32 ? 'logo-lg' : 'logo-sm');
   }
 
   function pickLabel(bet) {
@@ -429,7 +437,8 @@
     const dark = document.body.classList.contains('dark');
     const W = Math.max(320, host.clientWidth || 640);
     state.chartW = W;
-    const H = window.innerWidth < 700 ? 220 : 300;
+    const H = Math.max(240, host.clientHeight > 80 ? host.clientHeight : (window.innerWidth < 700 ? 240 : 320));
+    state.chartH = H;
     const pad = { l: 4, r: 64, t: 14, b: 28 };
     const ys = points.map(function (p) { return p.y; });
     let lo = Math.min.apply(null, ys);
@@ -737,7 +746,7 @@
         '<tr class="bet' + (open ? ' open' : '') + '" data-id="' + esc(bet.id) + '" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<td class="num">' + esc(formatDate(bet.gameDate)) + '</td>' +
         '<td>' + esc(bet.sport) + '</td>' +
-        '<td><span class="pick-with"><span class="ob-logos">' + logoHTML(bet.sport, bet.away, 22) + logoHTML(bet.sport, bet.home, 22) + '</span>' +
+        '<td><span class="pick-with">' + exposureLogo(bet, 22) +
           '<span class="stack"><span class="tk">' + esc(label) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
         '<td class="num">' + mark(bet.sample.novigPrice, esc(novigText(bet))) + '</td>' +
         '<td class="num">' + mark(bet.sample.stake, esc(formatPct(bet.stakePct * 100, 2))) + '</td>' +
@@ -798,7 +807,7 @@
     $('open-count').innerHTML = rows.length + ' open · ' + mark(true, esc(formatMoney(risk))) + ' at risk';
     $('open-list').innerHTML = rows.map(function (bet) {
       return '<article class="open-bet">' +
-        '<div class="ob-logos">' + logoHTML(bet.sport, bet.away, 36) + logoHTML(bet.sport, bet.home, 36) + '</div>' +
+        '<div class="ob-logos">' + exposureLogo(bet, 40) + '</div>' +
         '<div class="ob-main"><div class="ob-pick">' + esc(pickLabel(bet)) + '</div>' +
         '<div class="cap">' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
         '<div class="ob-px"><div class="ob-price">' + mark(bet.sample.novigPrice, esc(formatAmerican(bet.novigAmerican))) + '</div>' +
@@ -817,6 +826,18 @@
     renderFilters();
     renderOpen();
     renderLog(view.windowBets.filter(passesLog));
+  }
+
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark', dark);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    try { localStorage.setItem('orb-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    const btn = $('theme-toggle');
+    if (btn) {
+      btn.textContent = dark ? 'Light' : 'Dark';
+      btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    if (state.points) drawChart($('chart'), state.points, state.color);
   }
 
   function formatLongDate(d) {
@@ -907,18 +928,21 @@
       toggleRow(row.dataset.id);
     });
     $('refresh-btn').addEventListener('click', function () { refreshBook(); });
+    $('theme-toggle').addEventListener('click', function () {
+      applyTheme(!document.body.classList.contains('dark'));
+    });
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
         const host = $('chart');
         if (!host || !state.points) return;
-        if (Math.abs(host.clientWidth - state.chartW) < 2) return;
+        if (Math.abs(host.clientWidth - state.chartW) < 2 && Math.abs((host.clientHeight || 0) - (state.chartH || 0)) < 2) return;
         drawChart(host, state.points, state.color);
       }).observe($('chart'));
     }
   }
 
   function start() {
-    document.body.classList.add('dark');
+    applyTheme(document.documentElement.getAttribute('data-theme') !== 'light');
     $('book-date').textContent = formatLongDate(new Date());
     bind();
     refreshBook();
