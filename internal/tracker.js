@@ -152,6 +152,25 @@
     return sample ? text + '<span class="sample-mark" title="Sample">*</span>' : text;
   }
 
+  function logoHTML(sport, name, size) {
+    const teams = window.OrbTeams;
+    const url = teams ? teams.url(sport, name) : null;
+    const label = teams ? teams.short(name) : String(name || '').slice(0, 3);
+    const cls = size >= 32 ? 'logo-lg' : 'logo-sm';
+    const fb = '<span class="logo-fallback">' + esc(label || '?') + '</span>';
+    if (!url) return '<span class="logo-tile ' + cls + '">' + fb + '</span>';
+    return '<span class="logo-tile ' + cls + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
+      '<span class="logo-fallback" hidden>' + esc(label || '?') + '</span></span>';
+  }
+
+  function leagueHTML(sport) {
+    const url = window.OrbTeams ? OrbTeams.leagueUrl(sport) : null;
+    const fb = '<span class="logo-fallback">' + esc(sport) + '</span>';
+    if (!url) return '<span class="logo-tile league">' + fb + '</span>';
+    return '<span class="logo-tile league"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
+      '<span class="logo-fallback" hidden>' + esc(sport) + '</span></span>';
+  }
+
   function pickLabel(bet) {
     if (bet.modelSpread != null) return bet.pick + ' ' + formatSpread(bet.modelSpread);
     return bet.pick + ' ML';
@@ -543,8 +562,9 @@
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    const pct = view.periodPct == null ? '' : ' <span class="' + tone(view.periodPct) + '">' + esc(formatPct(view.periodPct, 1)) + '</span>';
-    $('range-chg').innerHTML = pct;
+    const pctText = view.periodPct == null ? '—' : formatPct(view.periodPct, 1);
+    const who = state.focus === 'all' ? 'Book' : state.focus;
+    $('chart-sum').innerHTML = '<span class="' + tone(view.periodPct) + '">' + esc(who) + ' ' + esc(pctText) + '</span><span class="cap">' + esc(formatMoney(view.periodChange, true)) + ' this range</span>';
     $('chart-name').textContent = state.focus === 'all' ? 'Book value' : state.focus + ' book';
     $('chart-note').textContent = view.note;
     state.points = view.points;
@@ -588,7 +608,7 @@
       const units = (summary.units > 0 ? '+' : '') + Number(summary.units).toFixed(2) + 'u';
       const wr = summary.winRate == null ? '—' : summary.winRate.toFixed(1) + '%';
       return '<button type="button" class="model' + (state.focus === model.id ? ' on' : '') + '" data-focus="' + model.id + '">' +
-        '<div class="mh"><b>' + model.id + '</b><span class="' + tone(summary.roi) + '">' + esc(roi) + '</span></div>' +
+        '<div class="mh"><span class="mh-name">' + leagueHTML(model.id) + '<b>' + model.id + '</b></span><span class="' + tone(summary.roi) + '">' + esc(roi) + '</span></div>' +
         '<div class="spark">' + sparkline(plotted, model.color) + '</div>' +
         '<div class="mstats">' +
         '<div><div class="k">Units</div><div class="v ' + tone(summary.units) + '">' + esc(units) + '</div></div>' +
@@ -720,7 +740,8 @@
         '<tr class="bet' + (open ? ' open' : '') + '" data-id="' + esc(bet.id) + '" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<td class="num">' + esc(formatDate(bet.gameDate)) + '</td>' +
         '<td>' + esc(bet.sport) + '</td>' +
-        '<td><span class="tk">' + esc(label) + '</span><span class="nm">' + esc(bet.matchup) + '</span></td>' +
+        '<td><span class="pick-with"><span class="ob-logos">' + logoHTML(bet.sport, bet.away, 22) + logoHTML(bet.sport, bet.home, 22) + '</span>' +
+          '<span class="stack"><span class="tk">' + esc(label) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
         '<td class="num">' + mark(bet.sample.novigPrice, esc(novigText(bet))) + '</td>' +
         '<td class="num">' + mark(bet.sample.stake, esc(formatPct(bet.stakePct * 100, 2))) + '</td>' +
         '<td class="' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
@@ -767,24 +788,25 @@
       return true;
     }).sort(function (a, b) { return b.placedAt - a.placedAt; });
     const card = $('open-card');
+    const mid = $('mid');
     if (!rows.length) {
       card.hidden = true;
-      $('split').classList.add('solo');
+      mid.classList.add('solo');
       return;
     }
     card.hidden = false;
-    $('split').classList.remove('solo');
+    mid.classList.remove('solo');
     const risk = rows.reduce(function (sum, b) { return sum + (b.stakeDollars || 0); }, 0);
     $('open-count').innerHTML = rows.length + ' open · ' + mark(true, esc(formatMoney(risk))) + ' at risk';
-    const body = rows.map(function (bet) {
-      return '<tr><td class="num">' + esc(formatDate(bet.gameDate)) + '</td><td>' + esc(bet.sport) + '</td>' +
-        '<td><span class="tk">' + esc(pickLabel(bet)) + '</span><span class="nm">' + esc(bet.matchup) + '</span></td>' +
-        '<td class="num">' + mark(bet.sample.novigPrice, esc(novigText(bet))) + '</td>' +
-        '<td class="num">' + mark(bet.sample.stake, esc(formatMoney(bet.stakeDollars))) + '</td>' +
-        '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
-        '<td class="dn">Pending</td></tr>';
+    $('open-list').innerHTML = rows.map(function (bet) {
+      return '<article class="open-bet">' +
+        '<div class="ob-logos">' + logoHTML(bet.sport, bet.away, 36) + logoHTML(bet.sport, bet.home, 36) + '</div>' +
+        '<div class="ob-main"><div class="ob-pick">' + esc(pickLabel(bet)) + '</div>' +
+        '<div class="cap">' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
+        '<div class="ob-px"><div class="ob-price">' + mark(bet.sample.novigPrice, esc(formatAmerican(bet.novigAmerican))) + '</div>' +
+        '<div class="cap">' + mark(bet.sample.stake, esc(formatMoney(bet.stakeDollars))) + '</div></div>' +
+        '</article>';
     }).join('');
-    $('open-table').innerHTML = '<thead><tr><th>Date</th><th>Sport</th><th>Pick</th><th>Novig <span class="sample-mark">*</span></th><th>Stake <span class="sample-mark">*</span></th><th>Signal to bet <span class="sample-mark">*</span></th><th>Result</th></tr></thead><tbody>' + body + '</tbody>';
   }
 
   function render() {

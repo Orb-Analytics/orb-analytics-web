@@ -44,17 +44,12 @@
     <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
 
     <div id="app" hidden>
-      <section class="card chart-card" aria-labelledby="chart-title">
-        <div class="card-h">
-          <h2 id="chart-title"><span id="chart-name">Book value</span> <span id="range-chg"></span></h2>
-          <div class="toolbar">
-            <div class="seg" id="focus" role="tablist" aria-label="Model">
-              <button type="button" class="on" data-focus="all">All</button>
-              <button type="button" data-focus="NFL">NFL</button>
-              <button type="button" data-focus="NBA">NBA</button>
-              <button type="button" data-focus="MLB">MLB</button>
-            </div>
-            <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
+      <div class="models" id="models"></div>
+
+      <div class="hero">
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <div class="card-h">
+            <h2 id="chart-title"><span id="chart-name">Book value</span></h2>
             <div class="seg" id="presets" role="tablist" aria-label="Timeframe">
               <button type="button" data-preset="1m" role="tab">1M</button>
               <button type="button" data-preset="6m" role="tab">6M</button>
@@ -65,51 +60,57 @@
               <button type="button" class="on" data-preset="all" role="tab" aria-selected="true">All</button>
             </div>
           </div>
-        </div>
-        <div class="chart" id="chart"></div>
-        <p class="cap chart-note" id="chart-note"></p>
-      </section>
-
-      <div class="kpis" id="kpis" aria-live="polite"></div>
-
-      <div class="models" id="models"></div>
-
-      <div class="sidebits">
-        <section class="card slim" aria-labelledby="lat-title">
-          <h2 id="lat-title">Signal to bet <span class="sample-pill">Sample</span></h2>
-          <div id="latency"></div>
+          <div class="legend-row">
+            <div class="seg" id="focus" role="tablist" aria-label="Model">
+              <button type="button" class="on" data-focus="all"><i class="dot all"></i>All</button>
+              <button type="button" data-focus="NFL"><i class="dot nfl"></i>NFL</button>
+              <button type="button" data-focus="NBA"><i class="dot nba"></i>NBA</button>
+              <button type="button" data-focus="MLB"><i class="dot mlb"></i>MLB</button>
+            </div>
+            <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
+          </div>
+          <div class="chart" id="chart"></div>
+          <p class="chart-sum" id="chart-sum"></p>
+          <p class="cap chart-note" id="chart-note"></p>
         </section>
-        <section class="card slim" aria-labelledby="clv-title">
-          <h2 id="clv-title">Avg CLV <span class="sample-pill">Sample</span></h2>
-          <div id="clv"></div>
-        </section>
+        <div class="kpis" id="kpis" aria-live="polite"></div>
       </div>
 
-      <div class="split" id="split">
+      <div class="mid" id="mid">
         <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">
             <h2 id="open-title">Open</h2>
             <span class="cap" id="open-count"></span>
           </div>
-          <div class="tw"><table class="log" id="open-table"></table></div>
+          <div class="open-cards" id="open-list"></div>
         </section>
-
-        <section class="card log-card" aria-labelledby="log-title">
-          <div class="card-h">
-            <h2 id="log-title">Bet log</h2>
-            <span class="cap" id="log-count"></span>
-          </div>
-          <div class="filters" id="filters"></div>
-          <div class="tw log-scroll">
-            <table class="log" id="log">
-              <thead><tr id="log-head"></tr></thead>
-              <tbody id="log-body"></tbody>
-            </table>
-            <p class="empty" id="log-empty" hidden>No bets in this window.</p>
-          </div>
-          <p class="cap">Click a row for the model line, edge, close, and the rest.</p>
-        </section>
+        <div class="sidebits">
+          <section class="card slim" aria-labelledby="lat-title">
+            <h2 id="lat-title">Signal to bet <span class="sample-pill">Sample</span></h2>
+            <div id="latency"></div>
+          </section>
+          <section class="card slim" aria-labelledby="clv-title">
+            <h2 id="clv-title">Avg CLV <span class="sample-pill">Sample</span></h2>
+            <div id="clv"></div>
+          </section>
+        </div>
       </div>
+
+      <section class="card log-card" aria-labelledby="log-title">
+        <div class="card-h">
+          <h2 id="log-title">Bet log</h2>
+          <span class="cap" id="log-count"></span>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="tw log-scroll">
+          <table class="log" id="log">
+            <thead><tr id="log-head"></tr></thead>
+            <tbody id="log-body"></tbody>
+          </table>
+          <p class="empty" id="log-empty" hidden>No bets in this window.</p>
+        </div>
+        <p class="cap">Click a row for the model line, edge, close, and the rest.</p>
+      </section>
 
       <section class="card road" aria-labelledby="road-title">
         <h2 id="road-title">Later</h2>
@@ -126,6 +127,7 @@
   </div>
 
   <script src="../js/model-roi.js"></script>
+  <script src="teams.js"></script>
   <script src="tracker-data.js"></script>
   <script src="tracker.js"></script>
 </body>
