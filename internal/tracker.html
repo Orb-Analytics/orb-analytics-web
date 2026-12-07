@@ -44,17 +44,26 @@
     <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
 
     <div id="app" hidden>
-      <section class="card" aria-labelledby="chart-title">
+      <section class="card chart-card" aria-labelledby="chart-title">
         <div class="card-h">
-          <h2 id="chart-title">Book value <span id="range-chg"></span></h2>
-          <div class="seg" id="presets" role="tablist" aria-label="Timeframe">
-            <button type="button" data-preset="1m" role="tab">1M</button>
-            <button type="button" data-preset="6m" role="tab">6M</button>
-            <button type="button" data-preset="ytd" role="tab">YTD</button>
-            <button type="button" data-preset="1y" role="tab">1Y</button>
-            <button type="button" data-preset="5y" role="tab">5Y</button>
-            <button type="button" data-preset="10y" role="tab">10Y</button>
-            <button type="button" class="on" data-preset="all" role="tab" aria-selected="true">All</button>
+          <h2 id="chart-title"><span id="chart-name">Book value</span> <span id="range-chg"></span></h2>
+          <div class="toolbar">
+            <div class="seg" id="focus" role="tablist" aria-label="Model">
+              <button type="button" class="on" data-focus="all">All</button>
+              <button type="button" data-focus="NFL">NFL</button>
+              <button type="button" data-focus="NBA">NBA</button>
+              <button type="button" data-focus="MLB">MLB</button>
+            </div>
+            <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
+            <div class="seg" id="presets" role="tablist" aria-label="Timeframe">
+              <button type="button" data-preset="1m" role="tab">1M</button>
+              <button type="button" data-preset="6m" role="tab">6M</button>
+              <button type="button" data-preset="ytd" role="tab">YTD</button>
+              <button type="button" data-preset="1y" role="tab">1Y</button>
+              <button type="button" data-preset="5y" role="tab">5Y</button>
+              <button type="button" data-preset="10y" role="tab">10Y</button>
+              <button type="button" class="on" data-preset="all" role="tab" aria-selected="true">All</button>
+            </div>
           </div>
         </div>
         <div class="chart" id="chart"></div>
@@ -63,36 +72,51 @@
 
       <div class="kpis" id="kpis" aria-live="polite"></div>
 
-      <section class="card" id="open-card" hidden aria-labelledby="open-title">
-        <div class="card-h">
-          <h2 id="open-title">Open</h2>
-          <span class="cap" id="open-count"></span>
-        </div>
-        <div class="tw"><table class="log" id="open-table"></table></div>
-      </section>
+      <div class="models" id="models"></div>
 
-      <section class="card" aria-labelledby="log-title">
-        <div class="card-h">
-          <h2 id="log-title">Bet log</h2>
-          <span class="cap" id="log-count"></span>
-        </div>
-        <div class="tw">
-          <table class="log" id="log">
-            <thead><tr id="log-head"></tr></thead>
-            <tbody id="log-body"></tbody>
-          </table>
-          <p class="empty" id="log-empty" hidden>No bets in this window.</p>
-        </div>
-        <p class="cap">Click a row for the model line, edge, close, CLV, and the rest. A gold <span class="sample-mark">*</span> is sample data.</p>
-      </section>
+      <div class="sidebits">
+        <section class="card slim" aria-labelledby="lat-title">
+          <h2 id="lat-title">Signal to bet <span class="sample-pill">Sample</span></h2>
+          <div id="latency"></div>
+        </section>
+        <section class="card slim" aria-labelledby="clv-title">
+          <h2 id="clv-title">Avg CLV <span class="sample-pill">Sample</span></h2>
+          <div id="clv"></div>
+        </section>
+      </div>
+
+      <div class="split" id="split">
+        <section class="card" id="open-card" hidden aria-labelledby="open-title">
+          <div class="card-h">
+            <h2 id="open-title">Open</h2>
+            <span class="cap" id="open-count"></span>
+          </div>
+          <div class="tw"><table class="log" id="open-table"></table></div>
+        </section>
+
+        <section class="card log-card" aria-labelledby="log-title">
+          <div class="card-h">
+            <h2 id="log-title">Bet log</h2>
+            <span class="cap" id="log-count"></span>
+          </div>
+          <div class="filters" id="filters"></div>
+          <div class="tw log-scroll">
+            <table class="log" id="log">
+              <thead><tr id="log-head"></tr></thead>
+              <tbody id="log-body"></tbody>
+            </table>
+            <p class="empty" id="log-empty" hidden>No bets in this window.</p>
+          </div>
+          <p class="cap">Click a row for the model line, edge, close, and the rest.</p>
+        </section>
+      </div>
 
       <section class="card road" aria-labelledby="road-title">
         <h2 id="road-title">Later</h2>
         <ul>
-          <li>Per-model breakdown, once we want ROI and units side by side.</li>
-          <li>CLV as a tile, when closing lines are in the files.</li>
-          <li>Latency median and 90th percentile.</li>
-          <li>Sport, model, and result filters.</li>
+          <li>A custom date range beside the presets.</li>
+          <li>Win rate and units drawdown as their own tiles.</li>
+          <li>The full blotter on by default. Row expand still holds those fields.</li>
           <li>A Firebase Auth gate. This page is unlisted, not private.</li>
           <li>Live Novig fills, in place of the sample stakes in <code>tracker-data.js</code>.</li>
         </ul>

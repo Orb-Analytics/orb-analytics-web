@@ -27,14 +27,27 @@
     { key: 'latencyMs', label: 'Signal to bet', sample: true }
   ];
 
+  const MODELS = [
+    { id: 'NFL', color: '#9A29E9' },
+    { id: 'NBA', color: '#D97706' },
+    { id: 'MLB', color: '#0284C7' }
+  ];
+
   const state = {
     book: null,
     preset: 'all',
+    focus: 'all',
+    ma: false,
+    sport: 'all',
+    model: 'all',
+    result: 'all',
     sortKey: 'placedAt',
     sortDir: 'desc',
     openId: null,
     points: null,
-    chartW: 0
+    color: '#9A29E9',
+    chartW: 0,
+    windowBets: []
   };
 
   const $ = (id) => document.getElementById(id);
@@ -231,74 +244,169 @@
     return out.length ? out : [lo, hi];
   }
 
+  function addDays(date, n) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+
+  function useWeekly() {
+    return state.preset === '1y' || state.preset === '5y' || state.preset === '10y' || state.preset === 'all';
+  }
+
+  function modelEquityBefore(bets, from) {
+    let prior = 0;
+    const t = startOfDay(from).getTime();
+    bets.forEach(function (b) {
+      if (startOfDay(b.gameDate).getTime() < t && b.pnlDollars != null) prior += b.pnlDollars;
+    });
+    return state.book.policy.startingBankroll + prior;
+  }
+
+  // One close per calendar day. Empty days keep the previous close, so a
+  // quiet stretch is a flat line. Nothing is interpolated between days.
+  function dailyCloses(bets, from, to, mode) {
+    const byDay = new Map();
+    bets.forEach(function (b) {
+      const k = startOfDay(b.gameDate).getTime();
+      if (!byDay.has(k)) byDay.set(k, []);
+      byDay.get(k).push(b);
+    });
+    let eq = mode === 'combined' ? equityBefore(state.book.settled, from) : modelEquityBefore(bets, from);
+    const points = [];
+    let cursor = startOfDay(from);
+    const end = startOfDay(to);
+    while (cursor.getTime() <= end.getTime()) {
+      const t = cursor.getTime();
+      const dayBets = byDay.get(t) || [];
+      let pnl = 0;
+      dayBets.forEach(function (b) {
+        if (b.pnlDollars != null) pnl += b.pnlDollars;
+      });
+      if (mode === 'combined') {
+        if (dayBets.length) eq = dayBets[dayBets.length - 1].runningEquity;
+      } else {
+        eq = Math.round((eq + pnl) * 100) / 100;
+      }
+      points.push({
+        x: t + 12 * 60 * 60 * 1000,
+        y: eq,
+        pnl: Math.round(pnl * 100) / 100,
+        bets: dayBets
+      });
+      cursor = addDays(cursor, 1);
+    }
+    return points;
+  }
+
+  // Sunday close, plus the last day if the range does not end on Sunday.
+  function toWeekly(daily) {
+    if (daily.length < 2) return daily.slice();
+    const out = [];
+    let bucket = [];
+    function flush() {
+      if (!bucket.length) return;
+      const endPoint = bucket[bucket.length - 1];
+      out.push({
+        x: endPoint.x,
+        y: endPoint.y,
+        pnl: Math.round(bucket.reduce(function (s, p) { return s + p.pnl; }, 0) * 100) / 100,
+        bets: bucket.reduce(function (s, p) { return s.concat(p.bets); }, []),
+        weekly: true
+      });
+      bucket = [];
+    }
+    daily.forEach(function (p) {
+      bucket.push(p);
+      if (new Date(p.x).getDay() === 0) flush();
+    });
+    flush();
+    return out.length ? out : daily.slice();
+  }
+
+  function withMa(plotted, daily) {
+    const idx = new Map();
+    daily.forEach(function (p, i) { idx.set(startOfDay(new Date(p.x)).getTime(), i); });
+    return plotted.map(function (p) {
+      const i = idx.get(startOfDay(new Date(p.x)).getTime());
+      if (i == null || i < 6) return Object.assign({}, p, { ma: null });
+      let sum = 0;
+      for (let k = i - 6; k <= i; k++) sum += daily[k].y;
+      return Object.assign({}, p, { ma: sum / 7 });
+    });
+  }
+
+  function seriesFor(bets, range, mode) {
+    const sorted = bets.slice().sort(function (a, b) { return a.gameDate - b.gameDate || a.placedAt - b.placedAt; });
+    const first = sorted.length ? startOfDay(sorted[0].gameDate) : null;
+    let start = range.start ? startOfDay(range.start) : (first || startOfDay(new Date()));
+    const end = startOfDay(range.end);
+    const inWindow = sorted.filter(function (b) { return inRange(b.gameDate, range.start, range.end); });
+    let clipped = false;
+    if (range.start && first && first.getTime() > start.getTime() && inWindow.length) {
+      start = first;
+      clipped = true;
+    }
+    if (end.getTime() < start.getTime()) start = end;
+    return { start: start, end: end, clipped: clipped, daily: dailyCloses(sorted, start, end, mode), inWindow: inWindow };
+  }
+
   function buildView() {
     const book = state.book;
-    const now = new Date();
-    const range = requestedRange(now);
-    const settled = book.settled;
-    const first = settled[0] ? settled[0].gameDate : null;
-    const last = settled.length ? settled[settled.length - 1].gameDate : null;
-    const windowSettled = settled.filter(function (b) { return inRange(b.gameDate, range.start, range.end); });
-    const windowBets = book.bets.filter(function (b) { return inRange(b.gameDate, range.start, range.end); });
-
-    let axisStart = range.start || (first ? startOfDay(first) : startOfDay(now));
-    let note = '';
-    const historyInside = range.start && first && startOfDay(first).getTime() > startOfDay(range.start).getTime() && windowSettled.length;
-    if (!windowSettled.length) {
-      note = 'No settled bets in this window. The line is the book carried forward' +
-        (last ? ', last graded ' + formatDate(last) + '.' : '.');
-    } else if (historyInside) {
-      axisStart = startOfDay(first);
-      const coversAll = !last || range.end.getTime() >= startOfDay(last).getTime();
-      note = coversAll
-        ? 'The record starts ' + formatDate(first) + ', so this ' + PRESETS[state.preset] + ' view is the whole book.'
-        : 'The record starts ' + formatDate(first) + ', so the line starts at the first bet.';
-    } else if (state.preset === 'all' && first) {
-      note = formatDate(first) + (last ? ' – ' + formatDate(last) : '') + '. Dollar path uses sample stakes on the real results.';
-    } else {
-      note = 'Dollar path uses sample stakes on the real results.';
+    const range = requestedRange(new Date());
+    const focused = state.focus === 'all' ? book.settled : book.settled.filter(function (b) { return b.sport === state.focus; });
+    const mode = state.focus === 'all' ? 'combined' : 'model';
+    const built = seriesFor(focused, range, mode);
+    const daily = built.daily;
+    let plotted = useWeekly() ? toWeekly(daily) : daily;
+    const atStart = mode === 'combined' ? equityBefore(book.settled, built.start) : modelEquityBefore(focused, built.start);
+    if (plotted.length && Math.abs(plotted[0].y - atStart) > 0.5) {
+      plotted = [{ x: built.start.getTime(), y: atStart, pnl: 0, bets: [], anchor: true, weekly: useWeekly() }].concat(plotted);
     }
-
-    const carried = equityBefore(settled, axisStart);
-    let points;
-    if (!windowSettled.length) {
-      const y = equityBefore(settled, range.start || axisStart);
-      const startX = (range.start || axisStart).getTime();
-      const endX = Math.max(range.end.getTime(), startX + 1);
-      points = [{ x: startX, y: y, bet: null }, { x: endX, y: y, bet: null }];
-    } else {
-      points = [{ x: axisStart.getTime(), y: carried, bet: null }];
-      windowSettled.forEach(function (b) {
-        b.pickLabel = pickLabel(b);
-        points.push({ x: (b.placedAt || b.gameDate).getTime(), y: b.runningEquity, bet: b });
-      });
-      const endX = range.end.getTime();
-      if (endX > points[points.length - 1].x) {
-        points.push({ x: endX, y: points[points.length - 1].y, bet: null });
-      }
-    }
-
-    const bookNow = settled.length ? settled[settled.length - 1].runningEquity : book.policy.startingBankroll;
-    const atStart = equityBefore(settled, range.start);
-    const endLevel = windowSettled.length ? windowSettled[windowSettled.length - 1].runningEquity : atStart;
+    plotted = withMa(plotted, daily);
+    const endLevel = daily.length ? daily[daily.length - 1].y : atStart;
     const periodChange = endLevel - atStart;
-    const periodPct = atStart ? (periodChange / atStart) * 100 : null;
+    const windowBets = book.bets.filter(function (b) { return inRange(b.gameDate, range.start, range.end); });
+    const grain = useWeekly() ? 'Weekly close' : 'Daily close';
+    let note = grain + '. ' + (useWeekly() ? 'Empty weeks stay flat.' : 'Empty days stay flat.') + ' The line is not curved.';
+    if (!built.inWindow.length) note = 'No settled bets in this window. The line is the book carried forward. ' + note;
+    else if (built.clipped) note = 'Record starts ' + formatDate(built.start) + ', so this ' + PRESETS[state.preset] + ' view begins there. ' + note;
+    if (state.ma) note += ' The dashed line is the 7-day average of the daily closes.';
+    if (state.focus !== 'all') note += ' ' + state.focus + ' is tracked as its own book from the same starting bankroll.';
+    const bookNow = state.focus === 'all'
+      ? (book.settled.length ? book.settled[book.settled.length - 1].runningEquity : book.policy.startingBankroll)
+      : book.policy.startingBankroll + focused.reduce(function (s, b) { return s + (b.pnlDollars || 0); }, 0);
 
     return {
       range: range,
-      windowSettled: windowSettled,
+      windowSettled: built.inWindow,
       windowBets: windowBets,
-      points: points,
+      daily: daily,
+      points: plotted,
       note: note,
       bookNow: bookNow,
       periodChange: periodChange,
-      periodPct: periodPct,
-      drawdown: maxDrawdown(points.map(function (p) { return p.y; })),
-      summary: modelSummary(windowSettled)
+      periodPct: atStart ? (periodChange / atStart) * 100 : null,
+      drawdown: maxDrawdown(daily.map(function (p) { return p.y; })),
+      summary: modelSummary(built.inWindow),
+      color: state.focus === 'all' ? '#9A29E9' : (MODELS.find(function (m) { return m.id === state.focus; }) || MODELS[0]).color
     };
   }
 
-  function drawChart(host, points) {
+  function pathFrom(points, sx, sy, read) {
+    let d = '';
+    let started = false;
+    points.forEach(function (p) {
+      const v = read(p);
+      if (v == null || !Number.isFinite(v)) { started = false; return; }
+      d += (started ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(v).toFixed(1) + ' ';
+      started = true;
+    });
+    return d.trim();
+  }
+
+  function drawChart(host, points, color) {
+    if (!points || !points.length) return;
     const dark = document.body.classList.contains('dark');
     const W = Math.max(320, host.clientWidth || 640);
     state.chartW = W;
@@ -322,7 +430,7 @@
     const grid = dark ? 'rgba(255,255,255,0.08)' : 'rgba(28,31,36,0.08)';
     const mute = dark ? '#A1A1AA' : '#6B7280';
     const ink = dark ? '#E4E4E7' : '#1C1F24';
-    const accent = '#9A29E9';
+    const accent = color || '#9A29E9';
     const spanDays = (x1 - x0) / 86400000;
     let g = '';
     niceTicks(lo, hi, 4).forEach(function (v) {
@@ -339,11 +447,12 @@
       const text = spanDays > 120 ? formatMonth(new Date(t)) : formatDate(new Date(t)).replace(/, \d{4}$/, '');
       g += '<text x="' + sx(t).toFixed(1) + '" y="' + (H - 8) + '" fill="' + mute + '" font-size="12" text-anchor="' + anchor + '">' + esc(text) + '</text>';
     }
-    let d = '';
-    points.forEach(function (p, i) {
-      d += (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1) + ' ';
-    });
-    g += '<path d="' + d.trim() + '" fill="none" stroke="' + accent + '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (state.ma) {
+      const ma = pathFrom(points, sx, sy, function (p) { return p.ma; });
+      if (ma) g += '<path d="' + ma + '" fill="none" stroke="' + mute + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    const d = pathFrom(points, sx, sy, function (p) { return p.y; });
+    g += '<path d="' + d + '" fill="none" stroke="' + accent + '" stroke-width="2.25" stroke-linejoin="miter" stroke-linecap="round"/>';
     const last = points[points.length - 1];
     g += '<circle cx="' + sx(last.x).toFixed(1) + '" cy="' + sy(last.y).toFixed(1) + '" r="3.5" fill="' + accent + '"/>';
     g += '<line id="xh" y1="' + pad.t + '" y2="' + (H - pad.b) + '" stroke="' + ink + '" stroke-dasharray="3 3" visibility="hidden"/>';
@@ -381,11 +490,12 @@
       dot.setAttribute('cx', x);
       dot.setAttribute('cy', y);
       dot.setAttribute('visibility', 'visible');
-      let extra = '';
-      if (p.bet && p.bet.pnlDollars != null) {
-        extra = '<div class="tr"><span>' + esc(p.bet.pickLabel) + '</span><span class="' + tone(p.bet.pnlDollars) + '">' + esc(formatMoney(p.bet.pnlDollars, true)) + '</span></div>';
-      }
-      tip.innerHTML = '<div class="td">' + esc(formatDate(new Date(p.x))) + '</div><div class="tv">' + esc(formatMoney(p.y)) + '</div>' + extra;
+      const n = (p.bets || []).length;
+      const when = p.weekly ? 'Week ending ' + formatDate(new Date(p.x)) : formatDate(new Date(p.x));
+      const move = (p.weekly ? 'Week ' : 'Day ') + formatMoney(p.pnl || 0, true) + ' · ' + n + (n === 1 ? ' bet' : ' bets');
+      let extra = '<div class="tr"><span>' + esc(move) + '</span></div>';
+      if (state.ma && p.ma != null) extra += '<div class="tr"><span>7-day avg</span><span>' + esc(formatMoney(p.ma)) + '</span></div>';
+      tip.innerHTML = '<div class="td">' + esc(when) + '</div><div class="tv">' + esc(formatMoney(p.y)) + '</div>' + extra;
       tip.hidden = false;
       const rect = svg.getBoundingClientRect();
       const hostRect = host.getBoundingClientRect();
@@ -435,9 +545,127 @@
     });
     const pct = view.periodPct == null ? '' : ' <span class="' + tone(view.periodPct) + '">' + esc(formatPct(view.periodPct, 1)) + '</span>';
     $('range-chg').innerHTML = pct;
+    $('chart-name').textContent = state.focus === 'all' ? 'Book value' : state.focus + ' book';
     $('chart-note').textContent = view.note;
     state.points = view.points;
-    drawChart($('chart'), view.points);
+    state.color = view.color;
+    document.querySelectorAll('#focus button').forEach(function (btn) {
+      const on = btn.dataset.focus === state.focus;
+      btn.classList.toggle('on', on);
+    });
+    const maBtn = $('ma-toggle');
+    maBtn.classList.toggle('on', state.ma);
+    maBtn.setAttribute('aria-pressed', state.ma ? 'true' : 'false');
+    drawChart($('chart'), view.points, view.color);
+  }
+
+  function sparkline(points, color) {
+    if (!points.length) return '';
+    const W = 320;
+    const H = 56;
+    const pad = 4;
+    const ys = points.map(function (p) { return p.y; });
+    let lo = Math.min.apply(null, ys);
+    let hi = Math.max.apply(null, ys);
+    if (hi - lo < 1) { lo -= 1; hi += 1; }
+    const x0 = points[0].x;
+    const x1 = points[points.length - 1].x || (x0 + 1);
+    const sx = function (t) { return pad + ((t - x0) / (x1 - x0)) * (W - pad * 2); };
+    const sy = function (v) { return pad + ((hi - v) / (hi - lo)) * (H - pad * 2); };
+    const d = pathFrom(points, sx, sy, function (p) { return p.y; });
+    const last = points[points.length - 1];
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.75" stroke-linejoin="miter" stroke-linecap="round"/><circle cx="' + sx(last.x).toFixed(1) + '" cy="' + sy(last.y).toFixed(1) + '" r="2.4" fill="' + color + '"/></svg>';
+  }
+
+  function renderModels(range) {
+    $('models').innerHTML = MODELS.map(function (model) {
+      const bets = state.book.settled.filter(function (b) { return b.sport === model.id; });
+      const built = seriesFor(bets, range, 'model');
+      const plotted = useWeekly() ? toWeekly(built.daily) : built.daily;
+      const summary = modelSummary(built.inWindow);
+      const dd = maxDrawdown(built.daily.map(function (p) { return p.y; }));
+      const roi = summary.roi == null ? '—' : formatPct(summary.roi, 2);
+      const units = (summary.units > 0 ? '+' : '') + Number(summary.units).toFixed(2) + 'u';
+      const wr = summary.winRate == null ? '—' : summary.winRate.toFixed(1) + '%';
+      return '<button type="button" class="model' + (state.focus === model.id ? ' on' : '') + '" data-focus="' + model.id + '">' +
+        '<div class="mh"><b>' + model.id + '</b><span class="' + tone(summary.roi) + '">' + esc(roi) + '</span></div>' +
+        '<div class="spark">' + sparkline(plotted, model.color) + '</div>' +
+        '<div class="mstats">' +
+        '<div><div class="k">Units</div><div class="v ' + tone(summary.units) + '">' + esc(units) + '</div></div>' +
+        '<div><div class="k">Record</div><div class="v">' + summary.wins + '-' + summary.losses + '-' + summary.pushes + '</div></div>' +
+        '<div><div class="k">Win rate</div><div class="v">' + esc(wr) + '</div></div>' +
+        '<div><div class="k">Drawdown</div><div class="v dn">' + (dd.pct * 100).toFixed(1) + '%</div></div>' +
+        '</div></button>';
+    }).join('');
+  }
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return null;
+    if (sorted.length === 1) return sorted[0];
+    const idx = (sorted.length - 1) * p;
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
+  }
+
+  function renderDetail(view) {
+    const timed = view.windowBets.map(function (b) { return b.latencyMs; }).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; });
+    const med = percentile(timed, 0.5);
+    const p90 = percentile(timed, 0.9);
+    $('latency').innerHTML = timed.length
+      ? '<div class="big">' + esc(formatLatency(med)) + '<span class="sample-mark">*</span></div><p class="cap">Median of ' + timed.length + ' placements. 90th is ' + esc(formatLatency(p90)) + '.</p>'
+      : '<p class="cap">No placements in this window.</p>';
+    const spread = view.windowSettled.filter(function (b) { return b.market === 'Spread' && b.clvPts != null; });
+    const prices = view.windowSettled.filter(function (b) { return b.market !== 'Spread' && b.clvPricePct != null; });
+    let primary = '—';
+    let sub = 'No closing number in this window.';
+    let good = null;
+    if (spread.length) {
+      const avg = spread.reduce(function (s, b) { return s + b.clvPts; }, 0) / spread.length;
+      primary = (avg > 0 ? '+' : '') + avg.toFixed(2) + ' pts';
+      sub = spread.length + ' spread picks';
+      if (prices.length) {
+        const pavg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
+        sub += ' · ML ' + formatPct(pavg, 2);
+      }
+      good = avg;
+    } else if (prices.length) {
+      const avg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
+      primary = formatPct(avg, 2);
+      sub = prices.length + ' moneylines, implied price';
+      good = avg;
+    }
+    $('clv').innerHTML = '<div class="big ' + tone(good) + '">' + esc(primary) + '<span class="sample-mark">*</span></div><p class="cap">' + esc(sub) + '</p>';
+  }
+
+  function chipRow(label, key, options) {
+    return '<div class="chips"><span class="lbl">' + esc(label) + '</span>' + options.map(function (opt) {
+      return '<button type="button" class="chip' + (state[key] === opt.id ? ' on' : '') + '" data-filter="' + key + '" data-value="' + esc(opt.id) + '">' + esc(opt.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderFilters() {
+    const models = [];
+    state.book.bets.forEach(function (b) { if (models.indexOf(b.model) === -1) models.push(b.model); });
+    $('filters').innerHTML = [
+      chipRow('Sport', 'sport', [{ id: 'all', label: 'All' }].concat(['NFL', 'NBA', 'MLB'].map(function (s) { return { id: s, label: s }; }))),
+      chipRow('Model', 'model', [{ id: 'all', label: 'All' }].concat(models.map(function (s) { return { id: s, label: s }; }))),
+      chipRow('Result', 'result', [
+        { id: 'all', label: 'All' },
+        { id: 'Win', label: 'Win' },
+        { id: 'Loss', label: 'Loss' },
+        { id: 'Push', label: 'Push' },
+        { id: 'Pending', label: 'Pending' }
+      ])
+    ].join('');
+  }
+
+  function passesLog(bet) {
+    if (state.sport !== 'all' && bet.sport !== state.sport) return false;
+    if (state.model !== 'all' && bet.model !== state.model) return false;
+    if (state.result !== 'all' && bet.result !== state.result) return false;
+    return true;
   }
 
   function sortValue(bet, key) {
@@ -533,13 +761,19 @@
   }
 
   function renderOpen() {
-    const rows = state.book.pending.slice().sort(function (a, b) { return b.placedAt - a.placedAt; });
+    const rows = state.book.pending.filter(function (b) {
+      if (state.sport !== 'all' && b.sport !== state.sport) return false;
+      if (state.model !== 'all' && b.model !== state.model) return false;
+      return true;
+    }).sort(function (a, b) { return b.placedAt - a.placedAt; });
     const card = $('open-card');
     if (!rows.length) {
       card.hidden = true;
+      $('split').classList.add('solo');
       return;
     }
     card.hidden = false;
+    $('split').classList.remove('solo');
     const risk = rows.reduce(function (sum, b) { return sum + (b.stakeDollars || 0); }, 0);
     $('open-count').innerHTML = rows.length + ' open · ' + mark(true, esc(formatMoney(risk))) + ' at risk';
     const body = rows.map(function (bet) {
@@ -555,10 +789,14 @@
 
   function render() {
     const view = buildView();
+    state.windowBets = view.windowBets;
     renderRange(view);
     renderKpis(view);
+    renderModels(view.range);
+    renderDetail(view);
+    renderFilters();
     renderOpen();
-    renderLog(view.windowBets);
+    renderLog(view.windowBets.filter(passesLog));
   }
 
   function preferredDark() {
@@ -578,7 +816,7 @@
     const btn = $('theme-toggle');
     btn.textContent = dark ? '☀️' : '🌙';
     btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    if (state.points) drawChart($('chart'), state.points);
+    if (state.points) drawChart($('chart'), state.points, state.color);
   }
 
   function toggleRow(id) {
@@ -591,6 +829,31 @@
       const btn = event.target.closest('[data-preset]');
       if (!btn) return;
       state.preset = btn.dataset.preset;
+      state.openId = null;
+      render();
+    });
+    $('focus').addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-focus]');
+      if (!btn) return;
+      state.focus = btn.dataset.focus;
+      state.openId = null;
+      render();
+    });
+    $('models').addEventListener('click', function (event) {
+      const card = event.target.closest('[data-focus]');
+      if (!card) return;
+      state.focus = state.focus === card.dataset.focus ? 'all' : card.dataset.focus;
+      state.openId = null;
+      render();
+    });
+    $('ma-toggle').addEventListener('click', function () {
+      state.ma = !state.ma;
+      render();
+    });
+    $('filters').addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-filter]');
+      if (!btn) return;
+      state[btn.dataset.filter] = btn.dataset.value;
       state.openId = null;
       render();
     });
@@ -627,7 +890,7 @@
         const host = $('chart');
         if (!host || !state.points) return;
         if (Math.abs(host.clientWidth - state.chartW) < 2) return;
-        drawChart(host, state.points);
+        drawChart(host, state.points, state.color);
       }).observe($('chart'));
     }
     if (window.matchMedia) {

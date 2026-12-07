@@ -1,16 +1,15 @@
 # Model book — later
 
-v1 is the book-value chart, six tiles, a short bet log, and the open bets.
-The rest can wait until the book is in daily use.
+The page now has daily or weekly closes, six tiles in two rows, a card per model, filter chips, a latency median, and a sample CLV figure.
 
-- Per-model and per-sport breakdown (ROI, units, bet count)
-- Average CLV tile, once closing lines are actually in the files
-- Latency summary (median and 90th percentile from signal to placement)
-- Sport, model, and result filters, plus a custom date range
-- Win rate as its own tile (v1 keeps it as a line under Record)
-- Units drawdown next to the dollar drawdown
-- A full blotter on by default (model probability, edge, closing line, CLV, full Kelly, running book). v1 keeps those on the row expand.
-- Firebase Auth gate, so the page is staff-only. A static file with `noindex` is not private.
+Still waiting:
+
+- A custom date range beside the presets
+- Win rate and units drawdown as their own tiles (win rate is a line under Record)
+- The full blotter on by default. Model line, edge, close, CLV, full Kelly, and running book stay on the row expand
+- Latency broken out by sport
+- CLV from real closing lines. The figure on the page is sample until `clv` is in the files
+- Firebase Auth gate, so the page is staff-only. A static file with `noindex` is not private
 - Live Novig fill import, replacing the sample stakes in `tracker-data.js`
 - Real signal and placement timestamps
 
