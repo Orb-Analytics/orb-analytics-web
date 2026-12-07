@@ -1,6 +1,7 @@
 /* Orb internal book tracker — data adapter
    -----------------------------------------
    Read-only. This file never writes to data/.
+   The page shows a short v1. Later pieces are listed in internal/ROADMAP.md.
 
    HOW TO EDIT
    1. SAMPLE_POLICY — starting bankroll and the Kelly fraction the book uses.

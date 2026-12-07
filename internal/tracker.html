@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- Not linked from the public nav. noindex is a request to crawlers, not a lock. -->
   <meta name="robots" content="noindex, nofollow" />
   <title>Book tracker · Orb Analytics (internal)</title>
   <link rel="icon" type="image/png" href="../assets/logo.png" />
@@ -24,154 +23,84 @@
     if (document.documentElement.getAttribute('data-theme') === 'dark') document.body.classList.add('dark');
   </script>
 
-  <!--
-    Internal model book. Do not add this URL to SIDEBAR_LINKS in js/nav.js.
-    Dollar fills, Kelly, and clocks are edited in tracker-data.js.
-  -->
-  <div class="book-page">
-    <header class="book-top">
-      <a class="book-brand" href="../index.html">
-        <img src="../assets/logo.png" width="44" height="44" alt="" />
+  <!-- Internal. Do not add this URL to SIDEBAR_LINKS in js/nav.js. -->
+  <div class="book">
+    <header class="top">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logo.png" width="40" height="40" alt="" />
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
       <span class="internal-pill">Internal</span>
-      <div class="book-top-spacer"></div>
+      <span class="grow"></span>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
     </header>
 
-    <p class="section-label">Automated pick trader</p>
-    <h1 class="section-title">Model book</h1>
-    <p class="page-lead">Enterprise book value of the NFL, NBA, and MLB models when the picks are bet on Novig. Graded results come from the model files. Fills, stakes, and clocks that those files do not have yet are sample, and marked.</p>
-
-    <section class="notice notice-privacy" aria-label="Privacy">
-      <div class="notice-head"><span class="notice-kicker">Not on the public nav</span></div>
-      <p>This page is a static file. It is not linked from the site navigation, and the noindex tag asks search engines to skip it. That does not make it private. Anyone with the URL can open it.</p>
-      <p>When this should be staff-only, put a Firebase Auth gate in front of it — the same sign-in the hidden Bet Tracker already uses — or host it off the public bucket. Auth is not wired up here.</p>
-    </section>
-
-    <section class="notice notice-sample" aria-label="Sample data">
-      <div class="notice-head">
-        <span class="sample-pill">Sample data</span>
-        <span class="notice-kicker">Gold asterisks</span>
-      </div>
-      <p>Results, units, model lines, probabilities, and edges are read from <code>data/</code>. Novig fill price, closing line, CLV, signal time, placement time, Kelly, and dollar stake are not in those files yet. A gold <span class="sample-mark">*</span> marks a sample value. Edit <code>SAMPLE_POLICY</code> and <code>EXECUTION_OVERRIDES</code> in <code>internal/tracker-data.js</code>.</p>
-      <p class="load-summary" id="load-summary">Loading graded picks…</p>
-      <p class="load-error" id="load-error" hidden></p>
-    </section>
+    <div class="ph">
+      <h1>Model book</h1>
+      <p class="cap" id="asof">Loading graded picks…</p>
+    </div>
+    <p class="cap note" id="load-error" hidden></p>
 
     <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
 
     <div id="app" hidden>
-      <div class="control-bar">
-        <div class="tab-bar book-tabs" id="presets" role="tablist" aria-label="Timeframe">
-          <button type="button" class="tab-btn" data-preset="1m" role="tab">1M</button>
-          <button type="button" class="tab-btn" data-preset="6m" role="tab">6M</button>
-          <button type="button" class="tab-btn" data-preset="ytd" role="tab">YTD</button>
-          <button type="button" class="tab-btn" data-preset="1y" role="tab">1Y</button>
-          <button type="button" class="tab-btn" data-preset="5y" role="tab">5Y</button>
-          <button type="button" class="tab-btn" data-preset="10y" role="tab">10Y</button>
-          <button type="button" class="tab-btn active" data-preset="all" role="tab" aria-selected="true">All</button>
-        </div>
-        <div class="control-dates">
-          <label class="control-field">From
-            <input class="book-input" id="date-from" type="date" />
-          </label>
-          <label class="control-field">To
-            <input class="book-input" id="date-to" type="date" />
-          </label>
-        </div>
-        <div class="control-selects">
-          <label class="control-field">Sport
-            <select class="book-select" id="filter-sport">
-              <option value="all">All sports</option>
-            </select>
-          </label>
-          <label class="control-field">Model
-            <select class="book-select" id="filter-model">
-              <option value="all">All models</option>
-            </select>
-          </label>
-        </div>
-      </div>
-
-      <div class="kpi-grid" id="kpis" aria-live="polite"></div>
-      <p class="filter-note" id="filter-note" hidden></p>
-
-      <section class="chart-card" aria-labelledby="chart-title">
-        <div class="chart-card-header">
-          <div>
-            <div class="chart-card-title" id="chart-title">Book value <span class="sample-pill">Sample</span></div>
-            <p class="chart-sub" id="chart-sub"></p>
+      <section class="card" aria-labelledby="chart-title">
+        <div class="card-h">
+          <h2 id="chart-title">Book value <span id="range-chg"></span></h2>
+          <div class="seg" id="presets" role="tablist" aria-label="Timeframe">
+            <button type="button" data-preset="1m" role="tab">1M</button>
+            <button type="button" data-preset="6m" role="tab">6M</button>
+            <button type="button" data-preset="ytd" role="tab">YTD</button>
+            <button type="button" data-preset="1y" role="tab">1Y</button>
+            <button type="button" data-preset="5y" role="tab">5Y</button>
+            <button type="button" data-preset="10y" role="tab">10Y</button>
+            <button type="button" class="on" data-preset="all" role="tab" aria-selected="true">All</button>
           </div>
         </div>
-        <div class="chart-wrap">
-          <canvas id="book-chart" aria-label="Book value over the selected timeframe"></canvas>
-        </div>
-        <p class="chart-note" id="chart-note"></p>
+        <div class="chart" id="chart"></div>
+        <p class="cap chart-note" id="chart-note"></p>
       </section>
 
-      <div class="splits-grid">
-        <section class="split-card" aria-labelledby="split-title">
-          <div class="split-card-title" id="split-title">By model</div>
-          <div id="splits"></div>
-        </section>
-        <section class="latency-card" aria-labelledby="latency-title">
-          <div class="panel-head">
-            <h2 id="latency-title">Signal to bet</h2>
-            <span class="sample-pill">Sample</span>
-          </div>
-          <div class="latency-body" id="latency"></div>
-        </section>
-      </div>
+      <div class="kpis" id="kpis" aria-live="polite"></div>
 
-      <section class="open-card" aria-labelledby="open-title">
-        <div class="panel-head">
-          <h2 id="open-title">Open bets</h2>
-          <span id="open-count" class="notice-kicker"></span>
+      <section class="card" id="open-card" hidden aria-labelledby="open-title">
+        <div class="card-h">
+          <h2 id="open-title">Open</h2>
+          <span class="cap" id="open-count"></span>
         </div>
-        <div class="blotter-scroll" id="open-wrap"></div>
+        <div class="tw"><table class="log" id="open-table"></table></div>
       </section>
 
-      <section class="blotter-card" aria-labelledby="blotter-title">
-        <div class="panel-head">
-          <h2 id="blotter-title">Bet log</h2>
-          <div class="blotter-tools">
-            <label class="control-field">Result
-              <select class="book-select" id="filter-result">
-                <option value="all">All</option>
-                <option value="Win">Win</option>
-                <option value="Loss">Loss</option>
-                <option value="Push">Push</option>
-                <option value="Pending">Pending</option>
-              </select>
-            </label>
-            <span class="notice-kicker" id="blotter-count"></span>
-          </div>
+      <section class="card" aria-labelledby="log-title">
+        <div class="card-h">
+          <h2 id="log-title">Bet log</h2>
+          <span class="cap" id="log-count"></span>
         </div>
-        <div class="blotter-scroll">
-          <table class="data-table book-table" id="blotter">
-            <thead>
-              <tr id="blotter-head"></tr>
-            </thead>
-            <tbody id="blotter-body"></tbody>
+        <div class="tw">
+          <table class="log" id="log">
+            <thead><tr id="log-head"></tr></thead>
+            <tbody id="log-body"></tbody>
           </table>
-          <div class="empty-state" id="blotter-empty" hidden>
-            <p>No picks in this filter.</p>
-          </div>
+          <p class="empty" id="log-empty" hidden>No bets in this window.</p>
         </div>
+        <p class="cap">Click a row for the model line, edge, close, CLV, and the rest. A gold <span class="sample-mark">*</span> is sample data.</p>
       </section>
 
-      <details class="file-meta">
-        <summary>Data files</summary>
-        <ul id="file-list"></ul>
-      </details>
-
-      <p class="book-footer">For internal use. Not financial advice. 21+. Past performance does not predict future results. Dollar P&amp;L uses the sample staking policy on real graded results until Novig fills are logged. Model ROI uses the same units formula as the public history tile (<code>js/model-roi.js</code>).</p>
+      <section class="card road" aria-labelledby="road-title">
+        <h2 id="road-title">Later</h2>
+        <ul>
+          <li>Per-model breakdown, once we want ROI and units side by side.</li>
+          <li>CLV as a tile, when closing lines are in the files.</li>
+          <li>Latency median and 90th percentile.</li>
+          <li>Sport, model, and result filters.</li>
+          <li>A Firebase Auth gate. This page is unlisted, not private.</li>
+          <li>Live Novig fills, in place of the sample stakes in <code>tracker-data.js</code>.</li>
+        </ul>
+        <p class="cap">The longer list is in <code>internal/ROADMAP.md</code>.</p>
+      </section>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <script src="../js/model-roi.js"></script>
   <script src="tracker-data.js"></script>
   <script src="tracker.js"></script>
