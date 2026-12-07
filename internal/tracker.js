@@ -2,8 +2,9 @@
    Chart treatment is the Benites Capital performance chart: an SVG line,
    range pills in the card header, labels on the right, a hairline grid,
    and a hover readout. Gains are Orb purple. Losses are graphite.
-   Dollar fills, Kelly, and clocks stay sample until tracker-data.js has
-   real executions. Later work is listed in ROADMAP.md.
+   Stakes are 1.5% of the book and P&L uses the posted American line.
+   Novig fills, closing numbers, and clocks stay sample. Later work is
+   listed in ROADMAP.md.
 */
 (function () {
   const PRESETS = {
@@ -20,10 +21,10 @@
     { key: 'placedAt', label: 'Date', align: 'left' },
     { key: 'sport', label: 'Sport', align: 'left' },
     { key: 'pick', label: 'Pick', align: 'left' },
-    { key: 'novig', label: 'Novig', sample: true },
-    { key: 'stakePct', label: 'Kelly staked', sample: true },
+    { key: 'odds', label: 'Odds' },
+    { key: 'stakePct', label: 'Stake' },
     { key: 'result', label: 'Result' },
-    { key: 'pnlDollars', label: 'P&L', sample: true },
+    { key: 'pnlDollars', label: 'P&L' },
     { key: 'latencyMs', label: 'Signal to bet', sample: true }
   ];
 
@@ -182,6 +183,12 @@
   function pickLabel(bet) {
     if (bet.modelSpread != null) return bet.pick + ' ' + formatSpread(bet.modelSpread);
     return bet.pick + ' ML';
+  }
+
+  function postedText(bet) {
+    const price = formatAmerican(bet.modelAmerican);
+    if (bet.modelSpread == null) return 'ML ' + price;
+    return formatSpread(bet.modelSpread) + ' · ' + price;
   }
 
   function novigText(bet) {
@@ -364,7 +371,9 @@
   }
 
   function seriesFor(bets, range, mode) {
-    const sorted = bets.slice().sort(function (a, b) { return a.gameDate - b.gameDate || a.placedAt - b.placedAt; });
+    const sorted = bets.slice().sort(function (a, b) {
+      return a.gameDate - b.gameDate || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    });
     const first = sorted.length ? startOfDay(sorted[0].gameDate) : null;
     let start = range.start ? startOfDay(range.start) : (first || startOfDay(new Date()));
     const end = startOfDay(range.end);
@@ -399,6 +408,7 @@
     if (!built.inWindow.length) note = 'No settled bets in this window. The line is the book carried forward. ' + note;
     else if (built.clipped) note = 'Record starts ' + formatDate(built.start) + ', so this ' + PRESETS[state.preset] + ' view begins there. ' + note;
     if (state.ma) note += ' The dashed line is the 7-day average of the daily closes.';
+    note += ' Each pick stakes 1.5% of the book on its game date. Dollar P&L uses the posted line.';
     if (state.focus !== 'all') note += ' ' + state.focus + ' is tracked as its own book from the same starting bankroll.';
     const bookNow = state.focus === 'all'
       ? (book.settled.length ? book.settled[book.settled.length - 1].runningEquity : book.policy.startingBankroll)
@@ -557,11 +567,11 @@
     const wr = s.winRate == null ? 'No graded picks' : s.winRate.toFixed(1) + '% win rate';
     $('kpis').innerHTML = [
       kpi('Book value', esc(formatMoney(view.bookNow)), esc(formatMoney(view.periodChange, true)) + ' in ' + label, state.book.equityIsSample, ''),
-      kpi('P&L · ' + label, esc(formatMoney(view.periodChange, true)), 'Sample stakes on real results', true, tone(view.periodChange)),
+      kpi('P&L · ' + label, esc(formatMoney(view.periodChange, true)), 'Posted line, 1.5% of bankroll', state.book.equityIsSample, tone(view.periodChange)),
       kpi('ROI', esc(roiText), esc((s.units > 0 ? '+' : '') + Number(s.units).toFixed(2) + ' units, real'), false, tone(s.roi)),
       kpi('Record', esc(s.wins + '-' + s.losses + '-' + s.pushes), esc(wr), false, ''),
       kpi('Max drawdown', esc((view.drawdown.pct * 100).toFixed(1) + '%'), esc(formatMoney(view.drawdown.dollars)) + ' from peak', state.book.equityIsSample, view.drawdown.pct > 0 ? 'dn' : ''),
-      kpi('Kelly fraction', esc(state.book.policy.kellyFraction.toFixed(2) + '×'), 'Of full Kelly, sample policy', true, '')
+      kpi('Stake', (state.book.policy.stakePct * 100).toFixed(1) + '%', 'Of the bankroll when the pick is placed', false, '')
     ].join('');
   }
 
@@ -613,11 +623,14 @@
       const plotted = useWeekly() ? toWeekly(built.daily) : built.daily;
       const summary = modelSummary(built.inWindow);
       const dd = maxDrawdown(built.daily.map(function (p) { return p.y; }));
-      const roi = summary.roi == null ? '—' : formatPct(summary.roi, 2);
+      const atStart = modelEquityBefore(bets, built.start);
+      const endY = built.daily.length ? built.daily[built.daily.length - 1].y : atStart;
+      const bookPct = atStart ? ((endY - atStart) / atStart) * 100 : null;
+      const perf = bookPct == null ? '—' : formatPct(bookPct, 2);
       const units = (summary.units > 0 ? '+' : '') + Number(summary.units).toFixed(2) + 'u';
       const wr = summary.winRate == null ? '—' : summary.winRate.toFixed(1) + '%';
       return '<button type="button" class="model' + (state.focus === model.id ? ' on' : '') + '" data-focus="' + model.id + '">' +
-        '<div class="mh"><span class="mh-name">' + leagueHTML(model.id) + '<b>' + model.id + '</b></span><span class="' + tone(summary.roi) + '">' + esc(roi) + '</span></div>' +
+        '<div class="mh"><span class="mh-name">' + leagueHTML(model.id) + '<b>' + model.id + '</b></span><span class="' + tone(bookPct) + '">' + esc(perf) + '</span></div>' +
         '<div class="spark">' + sparkline(plotted, model.color) + '</div>' +
         '<div class="mstats">' +
         '<div><div class="k">Units</div><div class="v ' + tone(summary.units) + '">' + esc(units) + '</div></div>' +
@@ -695,9 +708,9 @@
   }
 
   function sortValue(bet, key) {
-    if (key === 'placedAt') return bet.placedAt ? bet.placedAt.getTime() : 0;
+    if (key === 'placedAt') return bet.gameDate ? bet.gameDate.getTime() : 0;
     if (key === 'pick') return pickLabel(bet);
-    if (key === 'novig') return bet.novigAmerican;
+    if (key === 'odds') return bet.modelAmerican;
     if (key === 'result') return bet.result || '';
     const v = bet[key];
     return v == null ? null : v;
@@ -748,8 +761,8 @@
         '<td>' + esc(bet.sport) + '</td>' +
         '<td><span class="pick-with">' + exposureLogo(bet, 22) +
           '<span class="stack"><span class="tk">' + esc(label) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
-        '<td class="num">' + mark(bet.sample.novigPrice, esc(novigText(bet))) + '</td>' +
-        '<td class="num">' + mark(bet.sample.stake, esc(formatPct(bet.stakePct * 100, 2))) + '</td>' +
+        '<td class="num">' + esc(postedText(bet)) + '</td>' +
+        '<td class="num">' + esc((bet.stakePct * 100).toFixed(2) + '%') + '</td>' +
         '<td class="' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
         '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
         '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
@@ -762,11 +775,13 @@
 
   function detailRow(bet) {
     const fields = [
-      ['Model line', bet.modelSpread == null ? 'ML ' + formatAmerican(bet.modelAmerican) : formatSpread(bet.modelSpread) + ' · ' + formatAmerican(bet.modelAmerican), false],
+      ['Model line', postedText(bet), false],
       ['Model %', formatProb(bet.modelProb), false],
       ['Edge', bet.edgePct == null ? '—' : '+' + bet.edgePct.toFixed(2) + '%', false],
-      ['Close', (bet.closeSpread == null ? 'ML' : formatSpread(bet.closeSpread)) + ' · ' + formatAmerican(bet.closeAmerican), bet.sample.closePrice],
+      ['Novig fill', novigText(bet), bet.sample.novigPrice || bet.sample.novigLine],
+      ['Close', (bet.closeSpread == null ? 'ML' : formatSpread(bet.closeSpread)) + ' · ' + formatAmerican(bet.closeAmerican), bet.sample.closePrice || bet.sample.closeLine],
       ['CLV', clvText(bet), bet.market === 'Spread' ? bet.sample.clv : bet.sample.clvPrice],
+      ['Stake %', (bet.stakePct * 100).toFixed(2) + '%', false],
       ['Full Kelly', bet.kellyFull == null ? '—' : formatPct(bet.kellyFull * 100, 2), bet.sample.kelly],
       ['Stake', formatMoney(bet.stakeDollars), bet.sample.stake],
       ['Units', bet.units == null ? '—' : (bet.units > 0 ? '+' : '') + Number(bet.units).toFixed(2) + 'u', false],
@@ -793,7 +808,7 @@
       if (state.sport !== 'all' && b.sport !== state.sport) return false;
       if (state.model !== 'all' && b.model !== state.model) return false;
       return true;
-    }).sort(function (a, b) { return b.placedAt - a.placedAt; });
+    }).sort(function (a, b) { return b.gameDate - a.gameDate || (a.id < b.id ? -1 : 1); });
     const card = $('open-card');
     const mid = $('mid');
     if (!rows.length) {
@@ -804,14 +819,14 @@
     card.hidden = false;
     mid.classList.remove('solo');
     const risk = rows.reduce(function (sum, b) { return sum + (b.stakeDollars || 0); }, 0);
-    $('open-count').innerHTML = rows.length + ' open · ' + mark(true, esc(formatMoney(risk))) + ' at risk';
+    $('open-count').innerHTML = rows.length + ' open · ' + esc(formatMoney(risk)) + ' at risk';
     $('open-list').innerHTML = rows.map(function (bet) {
       return '<article class="open-bet">' +
         '<div class="ob-logos">' + exposureLogo(bet, 40) + '</div>' +
         '<div class="ob-main"><div class="ob-pick">' + esc(pickLabel(bet)) + '</div>' +
         '<div class="cap">' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
-        '<div class="ob-px"><div class="ob-price">' + mark(bet.sample.novigPrice, esc(formatAmerican(bet.novigAmerican))) + '</div>' +
-        '<div class="cap">' + mark(bet.sample.stake, esc(formatMoney(bet.stakeDollars))) + '</div></div>' +
+        '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.modelAmerican)) + '</div>' +
+        '<div class="cap">' + esc(formatMoney(bet.stakeDollars)) + '</div></div>' +
         '</article>';
     }).join('');
   }
@@ -851,7 +866,7 @@
       state.book = await OrbBook.loadBook();
       const n = state.book.settled.length;
       const open = state.book.pending.length;
-      $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Gold * is sample (Novig, Kelly, clocks). Results and units are from the model files. This page is unlisted, not private.';
+      $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Stakes are 1.5% of bankroll and P&L uses the posted line. Gold * is sample (Novig fill, closing line, signal-to-bet). This page is unlisted, not private.';
       $('loading').hidden = true;
       $('app').hidden = false;
       render();

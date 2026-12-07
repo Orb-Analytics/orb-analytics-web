@@ -4,26 +4,29 @@
    The page shows a short v1. Later pieces are listed in internal/ROADMAP.md.
 
    HOW TO EDIT
-   1. SAMPLE_POLICY — starting bankroll and the Kelly fraction the book uses.
+   1. STAKE_POLICY — starting bankroll and the stake taken on each pick.
    2. EXECUTION_OVERRIDES — paste real Novig fills, keyed by bet id.
       Hover a matchup in the blotter to see that row's id.
    3. Leave data/ alone. Graded picks are fetched from the JSON files below.
 
    WHAT IS REAL
-   From data/{nfl,nba,mlb}/predictions_history.json and predictions.json:
-     date, sport, model, matchup, pick, spread, American line, model
-     probability (confidence), edge, result, units, scores, and — when a
-     pick actually has them — clv / closing line / fill / timestamps / stake.
-   Those execution fields are not in the files today. The adapter still
-   looks for them, so a future export will light up as real with no UI change.
+   From data/{nfl,nba,mlb}/predictions_history.json and predictions.json,
+   read the same way the public pages do:
+     date, sport, model, matchup, pick, spread, American line (`line`),
+     model probability (confidence), edge, result, units, and scores.
+   Dollar stake, P&L, and book value are computed from those results.
+   Each pick stakes STAKE_POLICY.stakePct of the bankroll at its game
+   date (compounding, same-day order is bet id). A win pays the posted
+   American `line`. A loss costs the stake. A push is flat. Open picks
+   from predictions.json are staked and do not move the book until graded.
 
    WHAT IS SAMPLE
    Anything the files (and EXECUTION_OVERRIDES) don't provide:
      Novig fill line and price, closing line and price, CLV, signal time,
-     placement time, latency, full Kelly, Kelly fraction, dollar stake,
-     dollar P&L, and the running book.
+     placement time, latency, and full Kelly.
    Sample numbers are deterministic (a hash of the bet id) so a refresh
-   does not reshuffle the book. They are marked in the UI.
+   does not reshuffle them. They are marked in the UI. They are not used
+   to size the stake or to compute P&L.
 
    EXECUTION_OVERRIDES schema — any field may be omitted:
    {
@@ -44,13 +47,10 @@
    when the pick has a game_id (today's open NFL slate uses game ids).
 */
 (function (global) {
-  // Dollar sizing until the trader logs real Novig stakes.
-  // kellyFraction is the "current Kelly fraction" headline: 0.25 = quarter Kelly.
-  const SAMPLE_POLICY = {
+  // Stated staking rule. 1.5% of the bankroll at the time the pick is placed.
+  const STAKE_POLICY = {
     startingBankroll: 100000,
-    kellyFraction: 0.25,
-    maxStakePct: 0.05,
-    flatStakePct: 0.01
+    stakePct: 0.015
   };
 
   // Real executions. Empty on purpose — sample fills stand in until these exist.
@@ -321,7 +321,7 @@
         stake: firstNum(pick, FILE_STAKE_KEYS)
       },
       sample: blankSample(),
-      sizing: 'kelly'
+      sizing: 'fixed'
     };
   }
 
@@ -424,18 +424,22 @@
   }
 
   function priceBook(bets) {
+    // Game date, then id. Placement clocks are sample, so they must not
+    // decide compounding order. Pending picks on a shared day are last.
     const ordered = bets.slice().sort(function (a, b) {
-      const dt = a.placedAt - b.placedAt;
+      const dt = a.gameDate - b.gameDate;
       if (dt) return dt;
       if (a.result === 'Pending' && b.result !== 'Pending') return 1;
       if (b.result === 'Pending' && a.result !== 'Pending') return -1;
-      return a.id < b.id ? -1 : 1;
+      if (a.id < b.id) return -1;
+      if (a.id > b.id) return 1;
+      return 0;
     });
 
-    let equity = cents(SAMPLE_POLICY.startingBankroll);
+    let equity = cents(STAKE_POLICY.startingBankroll);
     ordered.forEach(function (bet) {
       const over = EXECUTION_OVERRIDES[bet.id] || {};
-      let kelly = fullKelly(bet.modelProb, bet.novigAmerican);
+      let kelly = fullKelly(bet.modelProb, bet.modelAmerican);
       if (over.kelly_full != null && num(over.kelly_full) != null) {
         kelly = num(over.kelly_full);
         bet.sample.kelly = false;
@@ -446,53 +450,39 @@
         bet.sample.kelly = true;
       }
       bet.kellyFull = kelly;
-
-      if (over.kelly_fraction != null && num(over.kelly_fraction) != null) {
-        bet.kellyFractionUsed = num(over.kelly_fraction);
-        bet.sample.kellyFraction = false;
-      } else if (bet.file.kellyFraction != null) {
-        bet.kellyFractionUsed = bet.file.kellyFraction;
-        bet.sample.kellyFraction = false;
-      } else {
-        bet.kellyFractionUsed = SAMPLE_POLICY.kellyFraction;
-        bet.sample.kellyFraction = true;
-      }
+      bet.kellyFractionUsed = STAKE_POLICY.stakePct;
+      bet.sample.kellyFraction = false;
 
       bet.bankrollBefore = equity;
       let stake;
       if (over.stake_dollars != null && num(over.stake_dollars) != null) {
         stake = cents(over.stake_dollars);
         bet.sizing = 'logged';
-        bet.sample.stake = false;
       } else if (bet.file.stake != null) {
         stake = cents(bet.file.stake);
         bet.sizing = 'logged';
-        bet.sample.stake = false;
-      } else if (kelly != null && kelly > 0) {
-        const pct = Math.min(kelly * bet.kellyFractionUsed, SAMPLE_POLICY.maxStakePct);
-        stake = cents(equity * pct);
-        bet.sizing = 'kelly';
-        bet.sample.stake = true;
       } else {
-        stake = cents(equity * SAMPLE_POLICY.flatStakePct);
-        bet.sizing = 'flat';
-        bet.sample.stake = true;
+        stake = cents(equity * STAKE_POLICY.stakePct);
+        bet.sizing = 'fixed';
       }
       if (stake < 0) stake = 0;
       bet.stakeDollars = stake;
       bet.stakePct = equity > 0 ? stake / equity : 0;
+      bet.sample.stake = false;
 
+      // P&L uses the posted site American line, not the sample Novig fill.
+      const price = netOdds(bet.modelAmerican);
+      const priced = price != null;
       if (bet.result === 'Win') {
-        const b = netOdds(bet.novigAmerican);
-        const profit = b == null ? 0 : cents(stake * b);
+        const profit = priced ? cents(stake * price) : null;
         bet.pnlDollars = profit;
-        bet.sample.pnl = bet.sample.stake || bet.sample.novigPrice;
-        equity = cents(equity + profit);
+        bet.sample.pnl = !priced;
+        if (priced) equity = cents(equity + profit);
         bet.runningEquity = equity;
       } else if (bet.result === 'Loss') {
-        bet.pnlDollars = cents(-stake);
-        bet.sample.pnl = bet.sample.stake;
-        equity = cents(equity - stake);
+        bet.pnlDollars = priced ? cents(-stake) : null;
+        bet.sample.pnl = !priced;
+        if (priced) equity = cents(equity - stake);
         bet.runningEquity = equity;
       } else if (bet.result === 'Push') {
         bet.pnlDollars = 0;
@@ -631,7 +621,7 @@
     const equityIsSample = settled.some(function (b) { return b.sample.pnl || b.sample.stake; }) || !settled.length;
 
     return {
-      policy: SAMPLE_POLICY,
+      policy: STAKE_POLICY,
       bets: bets,
       settled: settled,
       pending: open,
@@ -644,7 +634,7 @@
   }
 
   global.OrbBook = {
-    policy: SAMPLE_POLICY,
+    policy: STAKE_POLICY,
     overrides: EXECUTION_OVERRIDES,
     loadBook: loadBook
   };
