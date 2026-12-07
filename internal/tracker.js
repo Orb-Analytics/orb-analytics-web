@@ -557,21 +557,21 @@
   }
 
   function renderRange(view) {
-    document.querySelectorAll('#presets button').forEach(function (btn) {
+    document.querySelectorAll('#presets .main-tab').forEach(function (btn) {
       const on = btn.dataset.preset === state.preset;
-      btn.classList.toggle('on', on);
+      btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    const pctText = view.periodPct == null ? '—' : formatPct(view.periodPct, 1);
-    const who = state.focus === 'all' ? 'Book' : state.focus;
-    $('chart-sum').innerHTML = '<span class="' + tone(view.periodPct) + '">' + esc(who) + ' ' + esc(pctText) + '</span><span class="cap">' + esc(formatMoney(view.periodChange, true)) + ' this range</span>';
-    $('chart-name').textContent = state.focus === 'all' ? 'Book value' : state.focus + ' book';
+    const pctText = view.periodPct == null ? '' : formatPct(view.periodPct, 1);
+    $('range-chg').innerHTML = pctText ? '<span class="' + tone(view.periodPct) + '">' + esc(pctText) + '</span>' : '';
+    $('chart-name').textContent = 'Book value';
     $('chart-note').textContent = view.note;
     state.points = view.points;
     state.color = view.color;
-    document.querySelectorAll('#focus button').forEach(function (btn) {
+    document.querySelectorAll('#focus .main-tab').forEach(function (btn) {
       const on = btn.dataset.focus === state.focus;
-      btn.classList.toggle('on', on);
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     const maBtn = $('ma-toggle');
     maBtn.classList.toggle('on', state.ma);
@@ -666,11 +666,7 @@
   }
 
   function renderFilters() {
-    const models = [];
-    state.book.bets.forEach(function (b) { if (models.indexOf(b.model) === -1) models.push(b.model); });
     $('filters').innerHTML = [
-      chipRow('Sport', 'sport', [{ id: 'all', label: 'All' }].concat(['NFL', 'NBA', 'MLB'].map(function (s) { return { id: s, label: s }; }))),
-      chipRow('Model', 'model', [{ id: 'all', label: 'All' }].concat(models.map(function (s) { return { id: s, label: s }; }))),
       chipRow('Result', 'result', [
         { id: 'all', label: 'All' },
         { id: 'Win', label: 'Win' },
@@ -682,6 +678,7 @@
   }
 
   function passesLog(bet) {
+    if (state.focus !== 'all' && bet.sport !== state.focus) return false;
     if (state.sport !== 'all' && bet.sport !== state.sport) return false;
     if (state.model !== 'all' && bet.model !== state.model) return false;
     if (state.result !== 'all' && bet.result !== state.result) return false;
@@ -783,6 +780,7 @@
 
   function renderOpen() {
     const rows = state.book.pending.filter(function (b) {
+      if (state.focus !== 'all' && b.sport !== state.focus) return false;
       if (state.sport !== 'all' && b.sport !== state.sport) return false;
       if (state.model !== 'all' && b.model !== state.model) return false;
       return true;
@@ -821,24 +819,30 @@
     renderLog(view.windowBets.filter(passesLog));
   }
 
-  function preferredDark() {
-    try {
-      const stored = localStorage.getItem('orb-theme');
-      if (stored === 'dark') return true;
-      if (stored === 'light') return false;
-      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    } catch (e) {
-      return false;
-    }
+  function formatLongDate(d) {
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   }
 
-  function applyTheme(dark) {
-    document.body.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    const btn = $('theme-toggle');
-    btn.textContent = dark ? '☀️' : '🌙';
-    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    if (state.points) drawChart($('chart'), state.points, state.color);
+  async function refreshBook() {
+    const btn = $('refresh-btn');
+    if (btn) btn.classList.add('spinning');
+    try {
+      state.book = await OrbBook.loadBook();
+      const n = state.book.settled.length;
+      const open = state.book.pending.length;
+      $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Gold * is sample (Novig, Kelly, clocks). Results and units are from the model files. This page is unlisted, not private.';
+      $('loading').hidden = true;
+      $('app').hidden = false;
+      render();
+    } catch (err) {
+      $('loading').hidden = true;
+      $('asof').textContent = 'The book did not load.';
+      const el = $('load-error');
+      el.hidden = false;
+      el.textContent = err && err.message ? err.message : String(err);
+    } finally {
+      if (btn) btn.classList.remove('spinning');
+    }
   }
 
   function toggleRow(id) {
@@ -902,11 +906,7 @@
       event.preventDefault();
       toggleRow(row.dataset.id);
     });
-    $('theme-toggle').addEventListener('click', function () {
-      const dark = !document.body.classList.contains('dark');
-      try { localStorage.setItem('orb-theme', dark ? 'dark' : 'light'); } catch (e) {}
-      applyTheme(dark);
-    });
+    $('refresh-btn').addEventListener('click', function () { refreshBook(); });
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
         const host = $('chart');
@@ -915,37 +915,13 @@
         drawChart(host, state.points, state.color);
       }).observe($('chart'));
     }
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
-        try { if (localStorage.getItem('orb-theme')) return; } catch (e) { return; }
-        applyTheme(preferredDark());
-      });
-    }
   }
 
-  async function start() {
-    applyTheme(preferredDark());
+  function start() {
+    document.body.classList.add('dark');
+    $('book-date').textContent = formatLongDate(new Date());
     bind();
-    try {
-      state.book = await OrbBook.loadBook();
-      const n = state.book.settled.length;
-      const open = state.book.pending.length;
-      $('asof').textContent = n.toLocaleString('en-US') + ' graded picks, ' + open + ' open. Gold * is sample (Novig, Kelly, clocks). Results and units are from the model files. This page is unlisted, not private.';
-      const err = $('load-error');
-      if (state.book.errors.length) {
-        err.hidden = false;
-        err.textContent = state.book.errors.map(function (e) { return e.message; }).join('; ');
-      }
-      $('loading').hidden = true;
-      $('app').hidden = false;
-      render();
-    } catch (err) {
-      $('loading').hidden = true;
-      $('asof').textContent = 'The book did not load.';
-      const el = $('load-error');
-      el.hidden = false;
-      el.textContent = err && err.message ? err.message : String(err);
-    }
+    refreshBook();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

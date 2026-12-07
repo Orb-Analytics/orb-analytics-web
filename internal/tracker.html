@@ -8,20 +8,9 @@
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261203g" />
   <link rel="stylesheet" href="tracker.css" />
-  <script>
-    (function () {
-      try {
-        var stored = localStorage.getItem('orb-theme');
-        var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-      } catch (e) {}
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
-<body>
-  <script>
-    if (document.documentElement.getAttribute('data-theme') === 'dark') document.body.classList.add('dark');
-  </script>
+<body class="dark">
 
   <!-- Internal. Do not add this URL to SIDEBAR_LINKS in js/nav.js. -->
   <div class="book">
@@ -30,16 +19,45 @@
         <img src="../assets/logo.png" width="40" height="40" alt="" />
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
-      <span class="internal-pill">Internal</span>
       <span class="grow"></span>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
     </header>
 
-    <div class="ph">
-      <h1>Model book</h1>
-      <p class="cap" id="asof">Loading graded picks…</p>
-    </div>
+    <section class="predictions-header" aria-labelledby="book-title">
+      <div class="predictions-header-top page-header-top">
+        <div class="page-header-lead">
+          <div class="section-label">Internal · Model book</div>
+        </div>
+        <button class="refresh-btn" id="refresh-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div class="predictions-header-inner">
+        <h1 class="section-title" id="book-title">Model Book</h1>
+        <p class="header-date" id="book-date"></p>
+        <div class="partner-label-row"><span class="partner-label">Paid partner: Novig</span></div>
+        <p class="header-note" id="asof">Loading graded picks…</p>
+      </div>
+    </section>
     <p class="cap note" id="load-error" hidden></p>
+
+    <div class="page-controls">
+      <div class="main-tabs" id="presets" role="tablist" aria-label="Timeframe">
+        <button type="button" class="main-tab" data-preset="1m" role="tab">1M</button>
+        <button type="button" class="main-tab" data-preset="6m" role="tab">6M</button>
+        <button type="button" class="main-tab" data-preset="ytd" role="tab">YTD</button>
+        <button type="button" class="main-tab" data-preset="1y" role="tab">1Y</button>
+        <button type="button" class="main-tab" data-preset="5y" role="tab">5Y</button>
+        <button type="button" class="main-tab" data-preset="10y" role="tab">10Y</button>
+        <button type="button" class="main-tab active" data-preset="all" role="tab" aria-selected="true">All</button>
+      </div>
+      <div class="main-tabs" id="focus" role="tablist" aria-label="Model">
+        <button type="button" class="main-tab active" data-focus="all" role="tab">All</button>
+        <button type="button" class="main-tab" data-focus="NFL" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt="" width="16" height="16"> NFL</button>
+        <button type="button" class="main-tab" data-focus="NBA" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="" width="16" height="16"> NBA</button>
+        <button type="button" class="main-tab" data-focus="MLB" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" alt="" width="16" height="16"> MLB</button>
+      </div>
+    </div>
 
     <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
 
@@ -49,28 +67,10 @@
       <div class="hero">
         <section class="card chart-card" aria-labelledby="chart-title">
           <div class="card-h">
-            <h2 id="chart-title"><span id="chart-name">Book value</span></h2>
-            <div class="seg" id="presets" role="tablist" aria-label="Timeframe">
-              <button type="button" data-preset="1m" role="tab">1M</button>
-              <button type="button" data-preset="6m" role="tab">6M</button>
-              <button type="button" data-preset="ytd" role="tab">YTD</button>
-              <button type="button" data-preset="1y" role="tab">1Y</button>
-              <button type="button" data-preset="5y" role="tab">5Y</button>
-              <button type="button" data-preset="10y" role="tab">10Y</button>
-              <button type="button" class="on" data-preset="all" role="tab" aria-selected="true">All</button>
-            </div>
-          </div>
-          <div class="legend-row">
-            <div class="seg" id="focus" role="tablist" aria-label="Model">
-              <button type="button" class="on" data-focus="all"><i class="dot all"></i>All</button>
-              <button type="button" data-focus="NFL"><i class="dot nfl"></i>NFL</button>
-              <button type="button" data-focus="NBA"><i class="dot nba"></i>NBA</button>
-              <button type="button" data-focus="MLB"><i class="dot mlb"></i>MLB</button>
-            </div>
+            <h2 id="chart-title"><span id="chart-name">Book value</span> <span id="range-chg"></span></h2>
             <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
           </div>
           <div class="chart" id="chart"></div>
-          <p class="chart-sum" id="chart-sum"></p>
           <p class="cap chart-note" id="chart-note"></p>
         </section>
         <div class="kpis" id="kpis" aria-live="polite"></div>
