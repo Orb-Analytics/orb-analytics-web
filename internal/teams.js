@@ -14,49 +14,49 @@
     WAS: 'wsh', WSH: 'wsh'
   };
 
-  // Same map as the public MLB cards, including the White Sox and Nationals aliases.
+  // Live MLB files use abbreviations. ESPN's file for San Diego is sd, not sdp.
+  // Athletics is oak. White Sox is cws. Nationals is wsh.
   const MLB = {
-    ARI: 'ari', ATL: 'atl', BAL: 'bal', BOS: 'bos', CHC: 'chc', CIN: 'cin', CLE: 'cle', COL: 'col',
-    CWS: 'cws', CHW: 'cws', DET: 'det', HOU: 'hou', KC: 'kc', LAA: 'laa', LAD: 'lad', MIA: 'mia',
-    MIL: 'mil', MIN: 'min', NYM: 'nym', NYY: 'nyy', OAK: 'oak', ATH: 'oak', PHI: 'phi', PIT: 'pit',
-    SD: 'sd', SEA: 'sea', SF: 'sf', STL: 'stl', TB: 'tb', TEX: 'tex', TOR: 'tor', WSH: 'wsh', WAS: 'wsh'
+    ARI: 'ari', ATL: 'atl', BAL: 'bal', BOS: 'bos', CHC: 'chc', CIN: 'cin', CLE: 'cle',
+    GUARDIANS: 'cle', COL: 'col', CWS: 'cws', CHW: 'cws', DET: 'det', HOU: 'hou', KC: 'kc',
+    LAA: 'laa', LAD: 'lad', MIA: 'mia', MIL: 'mil', MIN: 'min', NYM: 'nym', NYY: 'nyy',
+    OAK: 'oak', ATH: 'oak', ATHLETICS: 'oak', PHI: 'phi', PIT: 'pit', SD: 'sd', SDP: 'sd',
+    SEA: 'sea', SF: 'sf', STL: 'stl', TB: 'tb', TEX: 'tex', TOR: 'tor', WSH: 'wsh', WAS: 'wsh'
   };
 
-  // NBA history stores city names, not abbreviations.
+  // Live NBA files mix city names and abbreviations. Values are ESPN's file names:
+  // gs, no, ny, sa, utah, and wsh. nop, uta, and a bare "LA" are not ESPN files.
   const NBA = {
-    'atlanta': 'atl',
-    'boston': 'bos',
-    'brooklyn': 'bkn',
-    'charlotte': 'cha',
-    'chicago': 'chi',
-    'cleveland': 'cle',
-    'dallas': 'dal',
-    'denver': 'den',
-    'detroit': 'det',
-    'golden state': 'gs',
-    'houston': 'hou',
-    'indiana': 'ind',
-    'la clippers': 'lac',
-    'los angeles clippers': 'lac',
-    'la lakers': 'lal',
-    'los angeles lakers': 'lal',
-    'memphis': 'mem',
-    'miami': 'mia',
-    'milwaukee': 'mil',
-    'minnesota': 'min',
-    'new orleans': 'no',
-    'new york': 'ny',
-    'okla city': 'okc',
-    'oklahoma city': 'okc',
-    'orlando': 'orl',
-    'philadelphia': 'phi',
-    'phoenix': 'phx',
-    'portland': 'por',
-    'sacramento': 'sac',
-    'san antonio': 'sa',
-    'toronto': 'tor',
-    'utah': 'utah',
-    'washington': 'wsh'
+    atl: 'atl', atlanta: 'atl',
+    bos: 'bos', boston: 'bos',
+    bkn: 'bkn', brooklyn: 'bkn',
+    cha: 'cha', charlotte: 'cha',
+    chi: 'chi', chicago: 'chi',
+    cle: 'cle', cleveland: 'cle',
+    dal: 'dal', dallas: 'dal',
+    den: 'den', denver: 'den',
+    det: 'det', detroit: 'det',
+    gs: 'gs', gsw: 'gs', 'golden state': 'gs',
+    hou: 'hou', houston: 'hou',
+    ind: 'ind', indiana: 'ind',
+    lac: 'lac', 'la clippers': 'lac', 'los angeles clippers': 'lac',
+    lal: 'lal', 'la lakers': 'lal', 'los angeles lakers': 'lal',
+    mem: 'mem', memphis: 'mem',
+    mia: 'mia', miami: 'mia',
+    mil: 'mil', milwaukee: 'mil',
+    min: 'min', minnesota: 'min',
+    no: 'no', nop: 'no', 'new orleans': 'no',
+    ny: 'ny', nyk: 'ny', 'new york': 'ny',
+    okc: 'okc', 'okla city': 'okc', 'oklahoma city': 'okc',
+    orl: 'orl', orlando: 'orl',
+    phi: 'phi', philadelphia: 'phi',
+    phx: 'phx', phoenix: 'phx',
+    por: 'por', portland: 'por',
+    sac: 'sac', sacramento: 'sac',
+    sa: 'sa', sas: 'sa', 'san antonio': 'sa',
+    tor: 'tor', toronto: 'tor',
+    uta: 'utah', utah: 'utah',
+    was: 'wsh', wsh: 'wsh', washington: 'wsh'
   };
 
   function espn(sport, name) {

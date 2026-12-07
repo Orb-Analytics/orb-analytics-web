@@ -156,12 +156,15 @@
   function logoHTML(sport, name, size) {
     const teams = window.OrbTeams;
     const url = teams ? teams.url(sport, name) : null;
-    const label = teams ? teams.short(name) : String(name || '').slice(0, 3);
     const cls = size >= 32 ? 'logo-lg' : 'logo-sm';
-    const fb = '<span class="logo-fallback">' + esc(label || '?') + '</span>';
-    if (!url) return '<span class="logo-tile ' + cls + '">' + fb + '</span>';
+    if (!url) return leagueHTML(sport, cls);
+    const league = teams.leagueUrl(sport);
+    const label = teams.short(name) || '?';
+    const leagueImg = league
+      ? '<img src="' + esc(league) + '" alt="" loading="lazy" decoding="async" hidden onerror="this.hidden=true;this.nextElementSibling.hidden=false">'
+      : '';
     return '<span class="logo-tile ' + cls + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
-      '<span class="logo-fallback" hidden>' + esc(label || '?') + '</span></span>';
+      leagueImg + '<span class="logo-fallback" hidden>' + esc(label) + '</span></span>';
   }
 
   function leagueHTML(sport, sizeClass) {
