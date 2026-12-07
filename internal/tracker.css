@@ -347,43 +347,114 @@ body.dark .sample-pill { color: #FBBF24; background: rgba(217, 119, 6, 0.2); }
 body.dark .sample-mark { color: #FBBF24; }
 
 .tw { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
-.log { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 13px; }
+.log { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--font-body); font-size: 13px; }
+.log .c-date { width: 11%; }
+.log .c-sport { width: 7%; }
+.log .c-pick { width: 18%; }
+.log .c-type { width: 8%; }
+.log .c-result { width: 8%; }
+.log .c-num { width: 8%; }
 .log th {
+  position: relative;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 600;
   color: #6B7280;
   text-align: right;
-  padding: 0 8px 8px;
+  padding: 0 12px 8px;
   border-bottom: 1px solid rgba(28, 31, 36, 0.08);
   white-space: nowrap;
 }
 body.dark .log th { border-bottom-color: var(--border); color: #A1A1AA; }
-.log th:nth-child(-n+4), .log td:nth-child(-n+4),
-.log th:nth-child(8), .log td:nth-child(8) { text-align: left; }
+.log th.col-text, .log td.col-text { text-align: left; }
 .dash { color: #6B7280; font-weight: 500; }
 body.dark .dash { color: #A1A1AA; }
-.log th:first-child, .log td:first-child { padding-left: 4px; }
-.log th:last-child, .log td:last-child { padding-right: 4px; }
-.log th button {
+.th-in { display: flex; align-items: center; gap: 2px; width: 100%; min-width: 0; }
+.th-in.right { justify-content: flex-end; }
+.log th button.sort-btn {
   all: unset;
   cursor: pointer;
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  min-width: 0;
+  max-width: 100%;
 }
-.log th.on { color: var(--purple-600); }
+.log th button.caret {
+  all: unset;
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: inherit;
+}
+.log th button.caret:hover, .log th button.caret[aria-expanded="true"] { background: rgba(154, 41, 233, 0.12); color: var(--purple-600); }
+.log th button.caret svg { width: 10px; height: 10px; fill: currentColor; }
+.log th.on .sort-btn, .log th.filtered .sort-btn { color: var(--purple-600); }
+.fdot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple-600); display: none; }
+.log th.filtered .fdot { display: inline-block; }
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 132px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid rgba(28, 31, 36, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(28, 31, 36, 0.12);
+}
+.log th.col-text .filter-menu { left: 8px; }
+.log th:not(.col-text) .filter-menu { right: 8px; }
+body.dark .filter-menu { background: #1C1C1F; border-color: var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.filter-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.filter-menu button:hover, .filter-menu button:focus-visible { background: rgba(154, 41, 233, 0.1); outline: none; }
+.filter-menu button[aria-selected="true"] { color: var(--purple-600); }
+.log-meta { display: flex; align-items: center; gap: 12px; }
+.clear-filters {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--purple-600);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .log td {
-  padding: 10px 8px;
+  padding: 10px 12px;
   border-bottom: 1px solid #F3F4F6;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 body.dark .log td { border-bottom-color: rgba(255, 255, 255, 0.06); }
 .log tbody tr.bet { cursor: pointer; }

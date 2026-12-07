@@ -108,11 +108,26 @@
       <section class="card log-card" aria-labelledby="log-title">
         <div class="card-h">
           <h2 id="log-title">Bet log</h2>
-          <span class="cap" id="log-count"></span>
+          <div class="log-meta">
+            <button type="button" id="clear-filters" hidden>Clear filters</button>
+            <span class="cap" id="log-count"></span>
+          </div>
         </div>
-        <div class="filters" id="filters"></div>
         <div class="tw log-scroll">
           <table class="log" id="log">
+            <colgroup>
+              <col class="c-date">
+              <col class="c-sport">
+              <col class="c-pick">
+              <col class="c-type">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-result">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+            </colgroup>
             <thead><tr id="log-head"></tr></thead>
             <tbody id="log-body"></tbody>
           </table>

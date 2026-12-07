@@ -19,13 +19,13 @@
 
   const COLS = [
     { key: 'placedAt', label: 'Date', align: 'left' },
-    { key: 'sport', label: 'Sport', align: 'left' },
+    { key: 'sport', label: 'Sport', align: 'left', filter: 'focus' },
     { key: 'pick', label: 'Pick', align: 'left' },
-    { key: 'type', label: 'Type', align: 'left' },
+    { key: 'type', label: 'Type', align: 'left', filter: 'type' },
     { key: 'line', label: 'Line' },
     { key: 'odds', label: 'Odds' },
     { key: 'stakePct', label: 'Stake' },
-    { key: 'result', label: 'Result', align: 'left' },
+    { key: 'result', label: 'Result', align: 'left', filter: 'result' },
     { key: 'clv', label: 'CLV' },
     { key: 'pnlDollars', label: 'P&L' },
     { key: 'latencyMs', label: 'Signal to bet', sample: true }
@@ -49,6 +49,7 @@
     sortKey: 'placedAt',
     sortDir: 'desc',
     openId: null,
+    menu: null,
     points: null,
     color: '#9A29E9',
     chartW: 0,
@@ -720,28 +721,42 @@
     return sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
   }
 
-  function chipRow(label, key, options) {
-    return '<div class="chips"><span class="lbl">' + esc(label) + '</span>' + options.map(function (opt) {
-      return '<button type="button" class="chip' + (state[key] === opt.id ? ' on' : '') + '" data-filter="' + key + '" data-value="' + esc(opt.id) + '">' + esc(opt.label) + '</button>';
-    }).join('') + '</div>';
+  const HEADER_FILTERS = {
+    focus: [
+      { id: 'all', label: 'All' },
+      { id: 'NFL', label: 'NFL' },
+      { id: 'NBA', label: 'NBA' },
+      { id: 'MLB', label: 'MLB' }
+    ],
+    type: [
+      { id: 'all', label: 'All' },
+      { id: 'Spread', label: 'Spread' },
+      { id: 'ML', label: 'ML' },
+      { id: 'Total', label: 'Total' }
+    ],
+    result: [
+      { id: 'all', label: 'All' },
+      { id: 'Win', label: 'Win' },
+      { id: 'Loss', label: 'Loss' },
+      { id: 'Push', label: 'Push' },
+      { id: 'Pending', label: 'Pending' }
+    ]
+  };
+
+  function filtersActive() {
+    return state.focus !== 'all' || state.type !== 'all' || state.result !== 'all';
   }
 
-  function renderFilters() {
-    $('filters').innerHTML = [
-      chipRow('Result', 'result', [
-        { id: 'all', label: 'All' },
-        { id: 'Win', label: 'Win' },
-        { id: 'Loss', label: 'Loss' },
-        { id: 'Push', label: 'Push' },
-        { id: 'Pending', label: 'Pending' }
-      ]),
-      chipRow('Type', 'type', [
-        { id: 'all', label: 'All' },
-        { id: 'Spread', label: 'Spread' },
-        { id: 'ML', label: 'ML' },
-        { id: 'Total', label: 'Total' }
-      ])
-    ].join('');
+  function filterState(name) {
+    if (name === 'focus') return state.focus;
+    return state[name];
+  }
+
+  function closeMenu(which) {
+    state.menu = null;
+    render();
+    const btn = document.querySelector('[data-filter-menu="' + which + '"]');
+    if (btn) btn.focus();
   }
 
   function passesLog(bet) {
@@ -765,16 +780,38 @@
     return v == null ? null : v;
   }
 
-  function renderLog(rows) {
-    $('log-head').innerHTML = COLS.map(function (col) {
-      const on = state.sortKey === col.key;
-      const arrow = on ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
-      const sample = col.sample ? '<span class="sample-mark" title="Sample">*</span>' : '';
-      return '<th scope="col" class="' + (on ? 'on' : '') + '"><button type="button" data-sort="' + col.key + '">' +
-        esc(col.label) + sample + '<span>' + arrow + '</span></button></th>';
-    }).join('');
+  function headerCell(col) {
+    const on = state.sortKey === col.key;
+    const arrow = on ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
+    const sample = col.sample ? '<span class="sample-mark" title="Sample">*</span>' : '';
+    const text = col.align === 'left';
+    const filtered = col.filter && filterState(col.filter) !== 'all';
+    const open = col.filter && state.menu === col.filter;
+    let caret = '';
+    let menu = '';
+    if (col.filter) {
+      caret = '<button type="button" class="caret" data-filter-menu="' + col.filter + '" aria-haspopup="listbox" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="menu-' + col.filter + '" aria-label="Filter ' + esc(col.label) + '">' +
+        '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></button>' +
+        (filtered ? '<span class="fdot" aria-hidden="true"></span>' : '');
+      if (open) {
+        menu = '<div class="filter-menu" id="menu-' + col.filter + '" role="listbox" aria-label="' + esc(col.label) + '">' +
+          HEADER_FILTERS[col.filter].map(function (opt) {
+            const selected = filterState(col.filter) === opt.id;
+            return '<button type="button" role="option" data-filter="' + col.filter + '" data-value="' + esc(opt.id) + '" aria-selected="' + (selected ? 'true' : 'false') + '">' + esc(opt.label) + '</button>';
+          }).join('') + '</div>';
+      }
+    }
+    return '<th scope="col" class="' + (text ? 'col-text' : '') + (on ? ' on' : '') + (filtered ? ' filtered' : '') + '">' +
+      '<div class="th-in' + (text ? '' : ' right') + '">' +
+      '<button type="button" class="sort-btn" data-sort="' + col.key + '">' + esc(col.label) + sample + '<span>' + arrow + '</span></button>' +
+      caret + '</div>' + menu + '</th>';
+  }
 
-    const sorted = rows.slice().sort(function (a, b) {
+  function renderLog(rows) {
+    $('log-head').innerHTML = COLS.map(headerCell).join('');
+
+    const matched = rows.filter(passesLog);
+    const sorted = matched.slice().sort(function (a, b) {
       const av = sortValue(a, state.sortKey);
       const bv = sortValue(b, state.sortKey);
       const dir = state.sortDir === 'asc' ? 1 : -1;
@@ -785,17 +822,23 @@
       return (av - bv) * dir;
     });
 
-    $('log-count').textContent = sorted.length ? sorted.length.toLocaleString('en-US') + ' bets' : '';
+    const total = rows.length;
+    const shown = matched.length;
+    const active = filtersActive();
+    $('log-count').textContent = total
+      ? (active ? shown.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + ' bets' : shown.toLocaleString('en-US') + ' bets')
+      : '';
+    const clear = $('clear-filters');
+    if (clear) clear.hidden = !active;
     const empty = $('log-empty');
     const table = $('log');
+    table.hidden = false;
     if (!sorted.length) {
       empty.hidden = false;
-      table.hidden = true;
       $('log-body').innerHTML = '';
       return;
     }
     empty.hidden = true;
-    table.hidden = false;
 
     const html = [];
     sorted.forEach(function (bet) {
@@ -810,15 +853,15 @@
         : '<span class="' + tone(clv) + '">' + esc(formatClv(clv, 1)) + '</span>';
       html.push(
         '<tr class="bet' + (open ? ' open' : '') + '" data-id="' + esc(bet.id) + '" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-        '<td>' + esc(formatDate(bet.gameDate)) + '</td>' +
-        '<td>' + esc(bet.sport) + '</td>' +
-        '<td><span class="pick-with">' + exposureLogo(bet) +
+        '<td class="col-text">' + esc(formatDate(bet.gameDate)) + '</td>' +
+        '<td class="col-text">' + esc(bet.sport) + '</td>' +
+        '<td class="col-text"><span class="pick-with">' + exposureLogo(bet) +
           '<span class="stack"><span class="tk">' + esc(bet.pick) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
-        '<td>' + esc(betType(bet)) + '</td>' +
+        '<td class="col-text">' + esc(betType(bet)) + '</td>' +
         '<td class="num">' + (line ? esc(line) : '<span class="dash">—</span>') + '</td>' +
         '<td class="num">' + esc(formatAmerican(bet.modelAmerican)) + '</td>' +
         '<td class="num">' + esc((bet.stakePct * 100).toFixed(2) + '%') + '</td>' +
-        '<td class="' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
+        '<td class="col-text ' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
         '<td class="num">' + clvCell + '</td>' +
         '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
         '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
@@ -891,9 +934,8 @@
     renderRange(view);
     renderKpis(view);
     renderModels(view.range);
-    renderFilters();
     renderOpen();
-    renderLog(view.windowBets.filter(passesLog));
+    renderLog(view.windowBets);
   }
 
   function applyTheme(dark) {
@@ -979,16 +1021,39 @@
       state.ma = !state.ma;
       render();
     });
-    $('filters').addEventListener('click', function (event) {
-      const btn = event.target.closest('[data-filter]');
-      if (!btn) return;
-      state[btn.dataset.filter] = btn.dataset.value;
+    $('clear-filters').addEventListener('click', function () {
+      state.focus = 'all';
+      state.type = 'all';
+      state.result = 'all';
+      state.menu = null;
       state.openId = null;
       render();
     });
     $('log-head').addEventListener('click', function (event) {
+      const caret = event.target.closest('[data-filter-menu]');
+      if (caret) {
+        event.stopPropagation();
+        const which = caret.dataset.filterMenu;
+        state.menu = state.menu === which ? null : which;
+        render();
+        if (state.menu) {
+          const current = document.querySelector('#menu-' + state.menu + ' [aria-selected="true"]');
+          if (current) current.focus();
+        }
+        return;
+      }
+      const option = event.target.closest('[data-filter]');
+      if (option) {
+        event.stopPropagation();
+        state[option.dataset.filter] = option.dataset.value;
+        state.menu = null;
+        state.openId = null;
+        render();
+        return;
+      }
       const btn = event.target.closest('[data-sort]');
       if (!btn) return;
+      state.menu = null;
       const key = btn.dataset.sort;
       if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
       else {
@@ -996,6 +1061,42 @@
         state.sortDir = (key === 'sport' || key === 'pick' || key === 'result' || key === 'type') ? 'asc' : 'desc';
       }
       render();
+    });
+    $('log-head').addEventListener('keydown', function (event) {
+      const menu = event.target.closest('.filter-menu');
+      if (!menu) {
+        if (event.key === 'Escape' && state.menu) closeMenu(state.menu);
+        return;
+      }
+      const opts = Array.prototype.slice.call(menu.querySelectorAll('[role="option"]'));
+      const i = opts.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        opts[Math.min(opts.length - 1, i + 1)].focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        opts[Math.max(0, i < 0 ? 0 : i - 1)].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        opts[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        opts[opts.length - 1].focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(menu.id.replace('menu-', ''));
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!state.menu) return;
+      if (event.target.closest('.filter-menu') || event.target.closest('[data-filter-menu]')) return;
+      state.menu = null;
+      render();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !state.menu) return;
+      if (event.target.closest && event.target.closest('.filter-menu')) return;
+      closeMenu(state.menu);
     });
     $('log-body').addEventListener('click', function (event) {
       const row = event.target.closest('tr.bet');
