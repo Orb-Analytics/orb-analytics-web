@@ -574,7 +574,43 @@
       kpi('ROI', esc(roiText), esc((s.units > 0 ? '+' : '') + Number(s.units).toFixed(2) + ' units, real'), false, tone(s.roi)),
       kpi('Record', esc(s.wins + '-' + s.losses + '-' + s.pushes), esc(wr), false, ''),
       kpi('Max drawdown', esc((view.drawdown.pct * 100).toFixed(1) + '%'), esc(formatMoney(view.drawdown.dollars)) + ' from peak', state.book.equityIsSample, view.drawdown.pct > 0 ? 'dn' : ''),
-      kpi('Stake', (state.book.policy.stakePct * 100).toFixed(1) + '%', 'Of the bankroll when the pick is placed', false, '')
+      kpi('Stake', (state.book.policy.stakePct * 100).toFixed(1) + '%', 'Of the bankroll when the pick is placed', false, ''),
+      sampleTiles(view)
+    ].join('');
+  }
+
+  function sampleTiles(view) {
+    const timed = view.windowBets.map(function (b) { return b.latencyMs; }).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; });
+    const med = percentile(timed, 0.5);
+    const p90 = percentile(timed, 0.9);
+    const latValue = timed.length ? esc(formatLatency(med)) + '<span class="sample-mark">*</span>' : '—';
+    const latSub = timed.length
+      ? 'Median of ' + timed.length + ' placements. 90th is ' + formatLatency(p90) + '.'
+      : 'No placements in this window.';
+    const spread = view.windowSettled.filter(function (b) { return b.market === 'Spread' && b.clvPts != null; });
+    const prices = view.windowSettled.filter(function (b) { return b.market !== 'Spread' && b.clvPricePct != null; });
+    let primary = '—';
+    let sub = 'No closing number in this window.';
+    let good = null;
+    if (spread.length) {
+      const avg = spread.reduce(function (s, b) { return s + b.clvPts; }, 0) / spread.length;
+      primary = (avg > 0 ? '+' : '') + avg.toFixed(2) + ' pts';
+      sub = spread.length + ' spread picks';
+      if (prices.length) {
+        const pavg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
+        sub += ' · ML ' + formatPct(pavg, 2);
+      }
+      good = avg;
+    } else if (prices.length) {
+      const avg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
+      primary = formatPct(avg, 2);
+      sub = prices.length + ' moneylines, implied price';
+      good = avg;
+    }
+    const clvValue = esc(primary) + '<span class="sample-mark">*</span>';
+    return [
+      kpi('Signal to bet', latValue, esc(latSub), true, ''),
+      kpi('Avg CLV', clvValue, esc(sub), true, tone(good))
     ].join('');
   }
 
@@ -652,36 +688,6 @@
     const hi = Math.ceil(idx);
     if (lo === hi) return sorted[lo];
     return sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
-  }
-
-  function renderDetail(view) {
-    const timed = view.windowBets.map(function (b) { return b.latencyMs; }).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; });
-    const med = percentile(timed, 0.5);
-    const p90 = percentile(timed, 0.9);
-    $('latency').innerHTML = timed.length
-      ? '<div class="big">' + esc(formatLatency(med)) + '<span class="sample-mark">*</span></div><p class="cap">Median of ' + timed.length + ' placements. 90th is ' + esc(formatLatency(p90)) + '.</p>'
-      : '<p class="cap">No placements in this window.</p>';
-    const spread = view.windowSettled.filter(function (b) { return b.market === 'Spread' && b.clvPts != null; });
-    const prices = view.windowSettled.filter(function (b) { return b.market !== 'Spread' && b.clvPricePct != null; });
-    let primary = '—';
-    let sub = 'No closing number in this window.';
-    let good = null;
-    if (spread.length) {
-      const avg = spread.reduce(function (s, b) { return s + b.clvPts; }, 0) / spread.length;
-      primary = (avg > 0 ? '+' : '') + avg.toFixed(2) + ' pts';
-      sub = spread.length + ' spread picks';
-      if (prices.length) {
-        const pavg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
-        sub += ' · ML ' + formatPct(pavg, 2);
-      }
-      good = avg;
-    } else if (prices.length) {
-      const avg = prices.reduce(function (s, b) { return s + b.clvPricePct; }, 0) / prices.length;
-      primary = formatPct(avg, 2);
-      sub = prices.length + ' moneylines, implied price';
-      good = avg;
-    }
-    $('clv').innerHTML = '<div class="big ' + tone(good) + '">' + esc(primary) + '<span class="sample-mark">*</span></div><p class="cap">' + esc(sub) + '</p>';
   }
 
   function chipRow(label, key, options) {
@@ -813,14 +819,11 @@
       return true;
     }).sort(function (a, b) { return b.gameDate - a.gameDate || (a.id < b.id ? -1 : 1); });
     const card = $('open-card');
-    const mid = $('mid');
     if (!rows.length) {
       card.hidden = true;
-      mid.classList.add('solo');
       return;
     }
     card.hidden = false;
-    mid.classList.remove('solo');
     const risk = rows.reduce(function (sum, b) { return sum + (b.stakeDollars || 0); }, 0);
     $('open-count').innerHTML = rows.length + ' open · ' + esc(formatMoney(risk)) + ' at risk';
     $('open-list').innerHTML = rows.map(function (bet) {
@@ -840,7 +843,6 @@
     renderRange(view);
     renderKpis(view);
     renderModels(view.range);
-    renderDetail(view);
     renderFilters();
     renderOpen();
     renderLog(view.windowBets.filter(passesLog));
