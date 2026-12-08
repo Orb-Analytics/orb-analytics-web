@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Snapshot Analysis · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261102d" />
+  <link rel="stylesheet" href="css/style.css?v=20261208a" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     .snap-header {
@@ -153,10 +153,17 @@
       border-radius: var(--radius-lg);
     }
 
+    @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+      .snap-controls { flex-direction: column; align-items: stretch; }
+      .snap-control-group { flex: 0 0 auto; width: 100%; min-width: 0; max-width: 100%; }
+      .snap-control-label, .snap-compare-sub { font-size: 0.75rem; }
+      .snap-swap-btn { width: 44px; height: 44px; }
+      .snap-tab-bar .main-tabs { max-width: 100%; }
+    }
     @media (max-width: 640px) {
       .snap-stats-grid { grid-template-columns: repeat(2, 1fr); }
       .snap-controls { flex-direction: column; align-items: stretch; }
-      .snap-control-group { min-width: 0; }
+      .snap-control-group { flex: 0 0 auto; width: 100%; min-width: 0; max-width: 100%; }
       .snap-cmp-header,
       .snap-cmp-row-main { grid-template-columns: 74px 1fr 74px; gap: 0.4rem; }
       .snap-cmp-header-team { font-size: 0.75rem; gap: 0.35rem; }
@@ -192,13 +199,13 @@
           </div>
 
           <div class="snap-tab-bar page-controls">
-            <div class="main-tabs" id="snap-view-tabs" style="margin:0">
+            <div class="main-tabs scroll-hint" id="snap-view-tabs" style="margin:0">
               <button class="main-tab sm active" onclick="switchSnapView('quadrant')" id="snap-view-tab-quadrant">Landscape</button>
               <button class="main-tab sm" onclick="switchSnapView('trend')" id="snap-view-tab-trend">Recent Form</button>
               <button class="main-tab sm" onclick="switchSnapView('weektrend')" id="snap-view-tab-weektrend">Trend</button>
               <button class="main-tab sm" onclick="switchSnapView('compare')" id="snap-view-tab-compare">Compare</button>
             </div>
-            <div class="main-tabs" style="margin:0">
+            <div class="main-tabs scroll-hint" style="margin:0">
               <button class="main-tab active" onclick="switchSnapSport('nfl')" id="snap-tab-nfl" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" height="16" style="border-radius:2px"> NFL</button>
               <button class="main-tab" onclick="switchSnapSport('nba')" id="snap-tab-nba" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" height="16" style="border-radius:2px"> NBA</button>
               <button class="main-tab" onclick="switchSnapSport('mlb')" id="snap-tab-mlb" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" height="16" style="border-radius:2px"> MLB</button>
@@ -375,7 +382,7 @@
     </div>
   </div>
 
-  <script src="js/nav.js?v=20261102d"></script>
+  <script src="js/nav.js?v=20261208a"></script>
   <script>
     buildNav('snapshot.html');
 

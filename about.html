@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>About Us · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261102d" />
+  <link rel="stylesheet" href="css/style.css?v=20261208a" />
   <style>
     /* ── Page layout ─────────────────────────────────────────────── */
     .about-page {
@@ -91,7 +91,10 @@
       gap: var(--stack-gap);
       margin: 0 0 2.75rem;
     }
-    @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stats-row > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -573,7 +576,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261102d"></script>
+  <script src="js/nav.js?v=20261208a"></script>
   <script>buildNav('about.html');</script>
 
   <!-- Firebase auth so the sidebar reflects the signed-in state here too -->

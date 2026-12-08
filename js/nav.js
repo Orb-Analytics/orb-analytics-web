@@ -39,7 +39,10 @@ function syncThemeButtons() {
   var side = document.getElementById('theme-toggle');
   if (side) side.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
   var mobile = document.getElementById('theme-toggle-mobile');
-  if (mobile) mobile.textContent = icon;
+  if (mobile) {
+    mobile.textContent = icon;
+    mobile.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
   var landing = document.getElementById('landing-theme-toggle');
   if (landing) {
     landing.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
@@ -99,7 +102,7 @@ function googleButtonHTML(tab) {
     </button>
     <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem">
       <div style="flex:1;height:1px;background:var(--border)"></div>
-      <span style="font-size:0.72rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em">or</span>
+      <span style="font-size:0.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em">or</span>
       <div style="flex:1;height:1px;background:var(--border)"></div>
     </div>
   `;
@@ -296,6 +299,80 @@ function friendlyError(code) {
   return map[code] || 'Something went wrong. Please try again.';
 }
 
+// Mobile menu is position:fixed, so a sticky nav pushed down by the dev
+// banner (or sitting at the top on the live site) has to be measured.
+function syncHeaderOffset() {
+  var nav = document.getElementById('main-nav');
+  if (!nav) return;
+  var bottom = nav.getBoundingClientRect().bottom;
+  if (!isFinite(bottom)) return;
+  document.documentElement.style.setProperty('--header-bottom', Math.max(0, Math.round(bottom)) + 'px');
+}
+
+function initHeaderOffset() {
+  if (window.__orbHeaderOffset) {
+    syncHeaderOffset();
+    return;
+  }
+  window.__orbHeaderOffset = true;
+  var raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      syncHeaderOffset();
+    });
+  }
+  syncHeaderOffset();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(schedule);
+    var nav = document.getElementById('main-nav');
+    if (nav) ro.observe(nav);
+    var banner = document.querySelector('.orb-dev-banner');
+    if (banner) ro.observe(banner);
+  }
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(schedule).observe(document.body, { childList: true });
+  }
+}
+
+// Right-edge fade on rows that can still scroll. Class lives in the markup;
+// the fade itself is mobile-only CSS.
+function initScrollHints() {
+  if (window.__orbScrollHints) return;
+  window.__orbScrollHints = true;
+  var raf = 0;
+  function update(el) {
+    if (!el || !el.isConnected) return;
+    var overflow = el.scrollWidth > el.clientWidth + 1;
+    var atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    el.classList.toggle('can-scroll', overflow && !atEnd);
+  }
+  function scan() {
+    document.querySelectorAll('.scroll-hint').forEach(update);
+  }
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      scan();
+    });
+  }
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('scroll-hint')) update(t);
+  }, true);
+  document.addEventListener('click', schedule);
+  window.addEventListener('resize', schedule);
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  schedule();
+}
+
 // ── Build nav ─────────────────────────────────────────────────────
 function buildNav(activePage = '') {
   applyPreferredTheme();
@@ -310,9 +387,10 @@ function buildNav(activePage = '') {
         <img class="nav-logo-mark" src="assets/logo.png" srcset="assets/logo.png 1x, assets/landing/logo-original.png 2x" width="400" height="400" alt="" decoding="async" />
       </a>
       <div class="nav-end">
-        <div class="nav-social">
+        <div class="nav-social scroll-hint">
           ${socialLinksHTML()}
         </div>
+        <button type="button" class="theme-toggle nav-theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">${document.body.classList.contains('dark') ? '☀️' : '🌙'}</button>
       </div>
     `;
   }
@@ -368,10 +446,13 @@ function buildNav(activePage = '') {
   buildDisclaimer();
   buildPartnerLabels();
   syncThemeButtons();
+  initHeaderOffset();
+  initScrollHints();
 
   const toggle = document.getElementById('sidebar-toggle');
   if (toggle) {
     toggle.addEventListener('click', () => {
+      syncHeaderOffset();
       document.getElementById('sidebar').classList.toggle('open');
       document.getElementById('sidebar-overlay').classList.toggle('open');
     });

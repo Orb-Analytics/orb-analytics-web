@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Scoreboard · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261203g" />
+  <link rel="stylesheet" href="css/style.css?v=20261208a" />
   <style>
     .scoreboard-header {
       padding: 1.5rem 1.75rem;
@@ -61,6 +61,33 @@
       -webkit-overflow-scrolling: touch;
     }
     .league-tabs::-webkit-scrollbar { display: none; }
+    @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+      .league-tabs {
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        row-gap: 0.35rem;
+        overflow-x: auto;
+      }
+      .league-tab { min-height: 44px; }
+      .team-rank { font-size: 0.75rem; }
+      .tennis-board { table-layout: fixed; width: 100%; }
+      .tennis-player { min-width: 0; }
+      .tennis-player-cell { overflow: hidden; }
+      .tennis-name {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tennis-board .tennis-set {
+        width: 1.7rem;
+        padding-left: 0.15rem !important;
+        padding-right: 0.15rem !important;
+      }
+    }
     @media (min-width: 769px) {
       /* fit-content, but never wider than the page: extra tabs scroll inside the row */
       .league-tabs { width: fit-content; max-width: 100%; }
@@ -312,7 +339,7 @@
           <div class="partner-label-row"><span data-partner-label></span></div>
         </div>
       </div>
-      <div class="league-tabs" id="league-tabs"></div>
+      <div class="league-tabs scroll-hint" id="league-tabs"></div>
       <div id="scoreboard-output"><div class="loading-state"><div class="spinner"></div> Loading games...</div></div>
     </div>
   </main>
@@ -343,7 +370,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261203e"></script>
+  <script src="js/nav.js?v=20261208a"></script>
   <script>
     buildNav('scoreboard.html');
 
@@ -799,7 +826,7 @@
       const numSets    = Math.max(awayScores.length, homeScores.length, 1);
 
       const setHeaders = Array.from({length: numSets}, (_, i) =>
-        `<th style="font-family:var(--font-mono);font-size:0.75rem;color:var(--gray-600);letter-spacing:0.08em;text-align:center;padding:0 0.75rem 0.5rem;font-weight:600">S${i+1}</th>`
+        `<th class="tennis-set" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--gray-600);letter-spacing:0.08em;text-align:center;padding:0 0.75rem 0.5rem;font-weight:600">S${i+1}</th>`
       ).join('');
 
       function playerRow(p, myScores, oppScores, isLast) {
@@ -816,17 +843,17 @@
           const my  = myScores[i];
           const opp = oppScores[i];
           const wonSet = my != null && opp != null && my > opp;
-          return `<td style="text-align:center;padding:0.75rem 0.75rem;font-family:var(--font-mono);font-size:1.125rem;font-weight:${wonSet ? '800' : '500'};color:${wonSet ? 'var(--purple-600)' : 'var(--gray-400)'}">
+          return `<td class="tennis-set" style="text-align:center;padding:0.75rem 0.75rem;font-family:var(--font-mono);font-size:1.125rem;font-weight:${wonSet ? '800' : '500'};color:${wonSet ? 'var(--purple-600)' : 'var(--gray-400)'}">
             ${my != null ? my : '—'}
           </td>`;
         }).join('');
 
         return `<tr style="${isLast ? '' : 'border-bottom:1px solid var(--border)'}">
-          <td style="padding:0.75rem 0">
-            <div style="display:flex;align-items:center;gap:0.55rem">
+          <td class="tennis-player-cell" style="padding:0.75rem 0">
+            <div class="tennis-player" style="display:flex;align-items:center;gap:0.55rem">
               ${flag ? `<img src="${flag}" alt="" style="width:24px;height:16px;border-radius:2px;object-fit:cover;flex-shrink:0">` : ''}
               ${seed ? `<span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--purple-600);flex-shrink:0;background:var(--purple-100);border-radius:3px;padding:0.05rem 0.3rem">${seed}</span>` : ''}
-              <span style="font-size:1rem;font-weight:${won ? '700' : seed ? '600' : '500'};color:${lost ? 'var(--gray-400)' : 'var(--text)'}">${name}</span>
+              <span class="tennis-name" style="font-size:1rem;font-weight:${won ? '700' : seed ? '600' : '500'};color:${lost ? 'var(--gray-400)' : 'var(--text)'}">${name}</span>
               ${!seed && rank ? `<span class="team-rank">${rank}</span>` : ''}
             </div>
           </td>
@@ -871,7 +898,7 @@
               ? `<span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--purple-300);font-weight:700">${tennisBroadcast}</span>`
               : '<span></span>'}
           </div>
-          <table style="width:100%;border-collapse:collapse">
+          <table class="tennis-board" style="width:100%;border-collapse:collapse">
             <thead><tr>
               <th style="width:100%"></th>
               ${setHeaders}
