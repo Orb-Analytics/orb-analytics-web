@@ -1,14 +1,14 @@
 {
   "model": "NFL",
-  "generated_at": "2026-12-01T20:50:15.793003+00:00",
+  "generated_at": "2026-12-08T22:14:07.557568+00:00",
   "version": "v1.0-3way-consensus-low-edge-favorite",
   "summary": {
     "wins": 172,
-    "losses": 154,
+    "losses": 156,
     "pushes": 7,
-    "win_rate": 52.8,
-    "total_units": 9.06,
-    "total_picks": 333
+    "win_rate": 52.4,
+    "total_units": 7.06,
+    "total_picks": 335
   },
   "picks": [
     {
@@ -5671,6 +5671,40 @@
       "units": 1.13,
       "home_score": 20,
       "away_score": 38
+    },
+    {
+      "date": "12/6/2026",
+      "season": 2026,
+      "week": 13,
+      "home_team": "MIN",
+      "away_team": "CAR",
+      "pick": "CAR",
+      "spread": 6.5,
+      "confidence": 0.5484,
+      "line": -108,
+      "edge": 2.92,
+      "is_favorite": false,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 30,
+      "away_score": 17
+    },
+    {
+      "date": "12/7/2026",
+      "season": 2026,
+      "week": 13,
+      "home_team": "SEA",
+      "away_team": "DAL",
+      "pick": "DAL",
+      "spread": 6.5,
+      "confidence": 0.5316,
+      "line": -104,
+      "edge": 2.18,
+      "is_favorite": false,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 36,
+      "away_score": 10
     }
   ]
 }
