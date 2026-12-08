@@ -869,7 +869,8 @@
         '<td class="num">' + (line ? esc(line) : '<span class="dash">—</span>') + '</td>' +
         '<td class="num">' + esc(formatAmerican(bet.modelAmerican)) + '</td>' +
         '<td class="num">' + esc((bet.stakePct * 100).toFixed(2) + '%') + '</td>' +
-        '<td class="col-text ' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
+        '<td class="col-text ' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) +
+          (bet.manual ? '<span class="manual-mark" title="' + esc(bet.manual.note || '') + '">' + esc(bet.manual.source === 'live-score' ? 'live score' : 'manual') + '</span>' : '') + '</td>' +
         '<td class="num">' + clvCell + '</td>' +
         '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
         '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
@@ -903,6 +904,7 @@
     }
     const clv = realClv(bet);
     if (clv != null) fields.splice(5, 0, ['CLV', formatClv(clv, 1), false]);
+    if (bet.manual) fields.push(['Grade', bet.manual.note || 'Manual', false]);
     const cells = fields.map(function (f) {
       return '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + mark(f[2], esc(f[1])) + '</div></div>';
     }).join('');

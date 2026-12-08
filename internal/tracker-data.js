@@ -67,6 +67,22 @@
     // "NFL|2026-10-18|SF|ATL|SF": { novig_fill_american: -108, stake_dollars: 850 }
   };
 
+  // Last resort if the ESPN scoreboard cannot be read. Keyed by bet id
+  // ("SPORT|game_id|PICK"). Ignored once predictions_history.json has a
+  // graded result, and ignored when the scoreboard already graded the game.
+  const RESULT_OVERRIDES = {
+    'NFL|2026_13_CAR_MIN|CAR': {
+      result: 'Loss',
+      source: 'manual',
+      note: 'Graded by Andres 12/8; site not yet graded'
+    },
+    'NFL|2026_13_DAL_SEA|DAL': {
+      result: 'Loss',
+      source: 'manual',
+      note: 'Graded by Andres 12/8; site not yet graded'
+    }
+  };
+
   const LIVE_ORIGIN = 'https://orbanalytics.limited';
   const LEAGUES = [
     { sport: 'NFL', slug: 'nfl' },
@@ -638,6 +654,9 @@
       throw new Error('Could not read graded picks. ' + detail);
     }
 
+    const scoreboards = await gradeOpenFromLiveScores(pending, graded);
+    applyResultOverrides(pending, graded);
+
     const bets = priceBook(graded.concat(pending));
     const settled = bets.filter(function (b) { return b.result === 'Win' || b.result === 'Loss' || b.result === 'Push'; });
     const open = bets.filter(function (b) { return b.result === 'Pending'; });
@@ -659,8 +678,121 @@
       clvRealCount: clvRealCount,
       equityIsSample: equityIsSample,
       source: source,
-      latestPickDate: latestPickDate
+      latestPickDate: latestPickDate,
+      scoreboards: scoreboards
     };
+  }
+
+  // Same cover rule as js/nfl-picks.js gradeSpreadPick: pick.spread is the
+  // picked side's number. ESPN scoreboard status.type.state "post" is final.
+  function gradeSpreadPick(pickTeam, homeTeam, homeScore, awayScore, spread) {
+    const pickScore = pickTeam === homeTeam ? homeScore : awayScore;
+    const oppScore = pickTeam === homeTeam ? awayScore : homeScore;
+    const adjusted = pickScore + (spread == null ? 0 : Number(spread));
+    if (adjusted === oppScore) return 'Push';
+    return adjusted > oppScore ? 'Win' : 'Loss';
+  }
+
+  function espnAbbrNFL(name) {
+    const raw = String(name || '').toUpperCase();
+    if (raw === 'WAS') return 'WSH';
+    if (raw === 'LA') return 'LAR';
+    return raw;
+  }
+
+  function nflScoreboardUrl(gameId) {
+    const parts = String(gameId || '').split('_');
+    const season = parseInt(parts[0], 10);
+    const rawWeek = parseInt(parts[1], 10);
+    if (!Number.isFinite(season) || !Number.isFinite(rawWeek)) return null;
+    const seasontype = rawWeek > 18 ? 3 : 2;
+    const week = rawWeek > 18 ? rawWeek - 18 : rawWeek;
+    return 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?year=' +
+      season + '&seasontype=' + seasontype + '&week=' + week;
+  }
+
+  function matchScoreboardEvent(events, bet) {
+    const wantAway = espnAbbrNFL(bet.away);
+    const wantHome = espnAbbrNFL(bet.home);
+    for (let i = 0; i < events.length; i++) {
+      const comp = events[i].competitions && events[i].competitions[0];
+      if (!comp || !comp.competitors) continue;
+      const away = comp.competitors.find(function (c) { return c.homeAway === 'away'; });
+      const home = comp.competitors.find(function (c) { return c.homeAway === 'home'; });
+      const awayAbbr = away && away.team ? String(away.team.abbreviation || '').toUpperCase() : '';
+      const homeAbbr = home && home.team ? String(home.team.abbreviation || '').toUpperCase() : '';
+      if (awayAbbr === wantAway && homeAbbr === wantHome) return events[i];
+    }
+    return null;
+  }
+
+  function isSettledResult(result) {
+    return result === 'Win' || result === 'Loss' || result === 'Push';
+  }
+
+  async function loadScoreboard(liveUrl) {
+    try {
+      return { data: await fetchJson(liveUrl), from: 'live', url: liveUrl };
+    } catch (err) {
+      const fallback = '../data/nfl/espn_scoreboard.json';
+      try {
+        return { data: await fetchJson(fallback), from: 'local', url: fallback, liveError: err && err.message ? err.message : String(err) };
+      } catch (err2) {
+        return { data: null, from: 'none', url: liveUrl, fallback: fallback, liveError: err && err.message ? err.message : String(err) };
+      }
+    }
+  }
+
+  async function gradeOpenFromLiveScores(pending, graded) {
+    const notes = [];
+    const groups = {};
+    pending.forEach(function (bet) {
+      if (bet.sport !== 'NFL' || bet.result !== 'Pending' || !bet.gameId) return;
+      if (graded.some(function (g) { return sameSlate(g, bet) && isSettledResult(g.result); })) return;
+      const url = nflScoreboardUrl(bet.gameId);
+      if (!url) return;
+      if (!groups[url]) groups[url] = [];
+      groups[url].push(bet);
+    });
+    const urls = Object.keys(groups);
+    for (let i = 0; i < urls.length; i++) {
+      const loaded = await loadScoreboard(urls[i]);
+      notes.push({ url: urls[i], from: loaded.from, fallback: loaded.fallback || null });
+      const events = loaded.data && loaded.data.events ? loaded.data.events : [];
+      groups[urls[i]].forEach(function (bet) {
+        const ev = matchScoreboardEvent(events, bet);
+        const stateName = ev && ev.status && ev.status.type ? ev.status.type.state : '';
+        if (!ev || stateName !== 'post') return;
+        const comp = ev.competitions[0];
+        const away = comp.competitors.find(function (c) { return c.homeAway === 'away'; });
+        const home = comp.competitors.find(function (c) { return c.homeAway === 'home'; });
+        const awayScore = parseInt(away && away.score, 10);
+        const homeScore = parseInt(home && home.score, 10);
+        if (!Number.isFinite(awayScore) || !Number.isFinite(homeScore)) return;
+        const result = gradeSpreadPick(bet.pick, bet.home, homeScore, awayScore, bet.modelSpread);
+        if (!isSettledResult(result)) return;
+        bet.result = result;
+        bet.homeScore = homeScore;
+        bet.awayScore = awayScore;
+        bet.manual = { source: 'live-score', note: 'graded from live score, pending history' };
+        if (bet.units == null) bet.units = 0;
+      });
+    }
+    return notes;
+  }
+
+  function applyResultOverrides(pending, graded) {
+    pending.forEach(function (bet) {
+      if (bet.result !== 'Pending') return;
+      if (graded.some(function (g) { return sameSlate(g, bet) && isSettledResult(g.result); })) return;
+      const grade = RESULT_OVERRIDES[bet.id];
+      if (!grade) return;
+      const result = normalizeResult(grade.result);
+      if (!isSettledResult(result)) return;
+      bet.result = result;
+      bet.manual = { source: grade.source || 'manual', note: grade.note || '' };
+      if (bet.units == null) bet.units = 0;
+    });
   }
 
   // ---- Live trader records (internal/firebase-internal.js) --------------

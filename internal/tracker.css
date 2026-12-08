@@ -346,6 +346,16 @@ body.dark .dn { color: #E4E4E7; }
 body.dark .sample-pill { color: #FBBF24; background: rgba(217, 119, 6, 0.2); }
 .sample-mark { color: #B45309; font-weight: 800; margin-left: 1px; }
 body.dark .sample-mark { color: #FBBF24; }
+.manual-mark {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B7280;
+}
+body.dark .manual-mark { color: #A1A1AA; }
 
 .tw { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
 .log { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--font-body); font-size: 13px; }
