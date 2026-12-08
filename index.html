@@ -1594,10 +1594,18 @@
       const s = String(d).trim();
       const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
       const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-      const dt = iso ? new Date(+iso[1], +iso[2] - 1, +iso[3])
-        : us ? new Date(+us[3], +us[1] - 1, +us[2])
-        : new Date(s);
-      return isNaN(dt) ? s : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      let month, day, year;
+      if (iso) { year = +iso[1]; month = +iso[2]; day = +iso[3]; }
+      else if (us) { month = +us[1]; day = +us[2]; year = +us[3]; }
+      else {
+        const dt = new Date(s);
+        if (isNaN(dt)) return s;
+        month = dt.getMonth() + 1;
+        day = dt.getDate();
+        year = dt.getFullYear();
+      }
+      if (!month || !day || !year) return s;
+      return `${month}/${day}/${year}`;
     }
 
     // Shared builder for both history curves -- Units and ROI render
