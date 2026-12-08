@@ -58,7 +58,7 @@
 (function (global) {
   // Stated staking rule. 1.5% of the bankroll at the time the pick is placed.
   const STAKE_POLICY = {
-    startingBankroll: 100000,
+    startingBankroll: 20000,
     stakePct: 0.015
   };
 
