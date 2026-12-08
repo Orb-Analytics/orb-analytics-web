@@ -3,7 +3,9 @@
    range pills in the card header, labels on the right, a hairline grid,
    and a hover readout. Gains are Orb purple. Losses are graphite.
    Stakes are 1.5% of the book and P&L uses the posted American line.
-   Novig fills, closing numbers, and clocks stay sample. Later work is
+   Novig fills, closing numbers, and clocks stay sample unless a staff
+   member is signed in and the trading bot has a matching record
+   (internal/firebase-internal.js, see renderLive). Later work is
    listed in ROADMAP.md.
 */
 (function () {
@@ -53,7 +55,8 @@
     points: null,
     color: '#9A29E9',
     chartW: 0,
-    windowBets: []
+    windowBets: [],
+    live: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -620,10 +623,12 @@
   }
 
   function sampleTiles(view) {
-    const timed = view.windowBets.map(function (b) { return b.latencyMs; }).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; });
+    const timedBets = view.windowBets.filter(function (b) { return b.latencyMs != null; });
+    const latSample = !timedBets.length || timedBets.some(function (b) { return b.sample.latency; });
+    const timed = timedBets.map(function (b) { return b.latencyMs; }).sort(function (a, b) { return a - b; });
     const med = percentile(timed, 0.5);
     const p90 = percentile(timed, 0.9);
-    const latValue = timed.length ? esc(formatLatency(med)) + '<span class="sample-mark">*</span>' : '—';
+    const latValue = timed.length ? esc(formatLatency(med)) + (latSample ? '<span class="sample-mark">*</span>' : '') : '—';
     const latSub = timed.length
       ? 'Median of ' + timed.length + ' placements. 90th is ' + formatLatency(p90) + '.'
       : 'No placements in this window.';
@@ -640,7 +645,7 @@
       }
     }
     return [
-      kpi('Signal to bet', latValue, esc(latSub), true, ''),
+      kpi('Signal to bet', latValue, esc(latSub), latSample, ''),
       kpi('Avg CLV', clvValue, esc(clvSub), false, clvTone)
     ].join('');
   }
@@ -783,7 +788,10 @@
   function headerCell(col) {
     const on = state.sortKey === col.key;
     const arrow = on ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
-    const sample = col.sample ? '<span class="sample-mark" title="Sample">*</span>' : '';
+    const stillSample = col.key === 'latencyMs'
+      ? !state.windowBets.length || state.windowBets.some(function (b) { return b.sample.latency; })
+      : col.sample;
+    const sample = stillSample ? '<span class="sample-mark" title="Sample">*</span>' : '';
     const text = col.align === 'left';
     const filtered = col.filter && filterState(col.filter) !== 'all';
     const open = col.filter && state.menu === col.filter;
@@ -887,6 +895,12 @@
       ['Signal', formatDateTime(bet.signalAt), bet.sample.signal],
       ['Placed', formatDateTime(bet.placedAt), bet.sample.placed]
     ];
+    if (bet.live) {
+      const o = bet.live;
+      fields.push(['Trader', liveStatusText(o) + ' · ' + (o.filled_qty || 0) + '/' + (o.qty || 0) + ' filled', false]);
+      fields.push(['Filled', formatDateTime(parseTs(o.first_fill_at)), false]);
+      fields.push(['Trader stake', formatMoney(o.stake_usd), false]);
+    }
     const clv = realClv(bet);
     if (clv != null) fields.splice(5, 0, ['CLV', formatClv(clv, 1), false]);
     const cells = fields.map(function (f) {
@@ -936,6 +950,176 @@
     renderModels(view.range);
     renderOpen();
     renderLog(view.windowBets);
+    renderLive();
+  }
+
+  // ---- Live trading (internal/firebase-internal.js) ----------------------
+  const LIVE_STALE_MS = 10 * 60 * 1000;
+  const LIVE_STATUS = {
+    NEW: 'Queued', SENDING: 'Sending', OPEN: 'Resting', FILLED: 'Filled', CANCELED: 'Canceled',
+    CANCEL_REQUESTED: 'Canceling', REJECTED: 'Rejected', UNKNOWN: 'Unknown', LOST: 'Not at Novig'
+  };
+
+  function parseTs(v) {
+    if (!v) return null;
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function liveStatusText(o) {
+    if (o.status === 'OPEN' && o.filled_qty > 0) return 'Partly filled';
+    if (o.status === 'CANCELED' && o.filled_qty > 0) return 'Partly filled';
+    return LIVE_STATUS[o.status] || o.status || '—';
+  }
+
+  function liveTone(o) {
+    if (o.filled_qty > 0) return 'up';
+    if (o.status === 'REJECTED' || o.status === 'UNKNOWN' || o.status === 'LOST') return 'warn';
+    return '';
+  }
+
+  function liveOrders() {
+    const live = state.live;
+    if (!live || live.status !== 'live') return [];
+    return (live.orders || []).filter(function (o) {
+      if (o.mode === 'dry-run') return false;
+      if (state.focus !== 'all' && o.league !== state.focus) return false;
+      return true;
+    });
+  }
+
+  function clock(d) {
+    if (!d) return '<span class="dash">—</span>';
+    const today = new Date();
+    const sameDay = d.toDateString() === today.toDateString();
+    return esc(sameDay ? formatTime(d) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + formatTime(d));
+  }
+
+  function ago(ms) {
+    if (ms == null) return '';
+    if (ms < 60000) return 'just now';
+    return formatLatency(ms) + ' ago';
+  }
+
+  function liveTiles(orders, statusDoc) {
+    const now = Date.now();
+    const lat = function (key) {
+      return orders.map(function (o) { return o[key]; }).filter(function (n) { return n != null && n >= 0; }).sort(function (a, b) { return a - b; });
+    };
+    const placed = lat('latency_signal_to_placed_ms');
+    const filled = lat('latency_signal_to_filled_ms');
+    const confirmed = orders.filter(function (o) { return o.acked_at; });
+    const withFill = confirmed.filter(function (o) { return o.filled_qty > 0; });
+    const rejected = orders.filter(function (o) { return o.status === 'REJECTED'; }).length;
+    const notOver = function (o) {
+      const s = parseTs(o.starts_at);
+      return !s || s.getTime() > now - 4 * 3600 * 1000;  // game not yet final
+    };
+    const resting = orders.reduce(function (s, o) { return s + (o.resting_usd || 0); }, 0);
+    const worst = orders.filter(notOver).reduce(function (s, o) { return s + (o.worst_case_loss_usd || 0); }, 0);
+    const todayKey = new Date().toDateString();
+    const stakedToday = statusDoc && statusDoc.staked_today_usd != null && state.focus === 'all'
+      ? statusDoc.staked_today_usd
+      : orders.filter(function (o) {
+        const c = parseTs(o.order_created_at);
+        return c && c.toDateString() === todayKey && o.status !== 'REJECTED';
+      }).reduce(function (s, o) { return s + (o.stake_usd || 0); }, 0);
+    const pct = function (arr, p) { return arr.length ? formatLatency(percentile(arr, p)) : '—'; };
+    return [
+      kpi('Signal to placed', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), false, ''),
+      kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + ' · p90 ' + pct(filled, 0.9) : 'No fills yet'), false, ''),
+      kpi('Fill rate', confirmed.length ? esc((withFill.length / confirmed.length * 100).toFixed(0) + '%') : '—',
+        esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? ' · ' + rejected + ' rejected' : '')), false, ''),
+      kpi('Open exposure', esc(formatMoney(resting)), 'Resting on the Novig book', false, ''),
+      kpi('Staked today', esc(formatMoney(stakedToday)), 'Orders sent today', false, ''),
+      kpi('Worst case', esc(formatMoney(worst)), 'Filled cost plus resting, games not final', false, worst > 0 ? 'dn' : '')
+    ].join('');
+  }
+
+  function renderLive() {
+    const card = $('live-card');
+    if (!card) return;
+    const live = state.live;
+    if (!live || live.status !== 'live') {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    const statusDoc = live.statusDoc;
+    const last = statusDoc ? parseTs(statusDoc.last_cycle_at) : null;
+    const age = last ? Date.now() - last.getTime() : null;
+    const fresh = age != null && age < LIVE_STALE_MS;
+    const dot = '<span class="hb ' + (fresh ? 'ok' : 'stale') + '" aria-hidden="true"></span>';
+    let beat = last ? 'Bot checked in ' + ago(age) : 'No heartbeat yet';
+    if (statusDoc && statusDoc.mode) beat += ' · ' + statusDoc.mode;
+    if (statusDoc && statusDoc.ok === false && statusDoc.last_error) beat += ' · last error: ' + statusDoc.last_error;
+    $('live-beat').innerHTML = dot + '<span>' + esc(beat) + '</span>';
+    $('live-beat').title = fresh ? 'Heartbeat under 10 minutes old' : 'No heartbeat in the last 10 minutes';
+
+    const orders = liveOrders();
+    $('live-tiles').innerHTML = liveTiles(orders, statusDoc);
+    const rows = orders.slice().sort(function (a, b) {
+      return String(b.sent_at || b.order_created_at || b.updated_at || '').localeCompare(String(a.sent_at || a.order_created_at || a.updated_at || ''));
+    }).slice(0, 25);
+    $('live-count').textContent = orders.length ? orders.length + ' orders' + (orders.length > 25 ? ' · latest 25' : '') : '';
+    $('live-empty').hidden = rows.length > 0;
+    $('live-table').hidden = !rows.length;
+    $('live-body').innerHTML = rows.map(function (o) {
+      const bet = { sport: o.league, pick: o.pick_team };
+      const line = o.line == null ? '' : (o.line > 0 ? '+' : '') + o.line;
+      const lat = o.latency_signal_to_placed_ms != null ? o.latency_signal_to_placed_ms : o.latency_signal_to_sent_ms;
+      const why = o.reject_reason ? ' title="' + esc(o.reject_reason) + '"' : '';
+      return '<tr>' +
+        '<td class="col-text">' + esc(o.league || '') + '</td>' +
+        '<td class="col-text"><span class="pick-with">' + exposureLogo(bet) +
+          '<span class="stack"><span class="tk">' + esc((o.pick_team || '') + (line ? ' ' + line : '')) + '</span><span class="nm">' + esc((o.away || '?') + ' @ ' + (o.home || '?')) + '</span></span></span></td>' +
+        '<td class="col-text ' + liveTone(o) + '"' + why + '>' + esc(liveStatusText(o)) + (o.reject_reason ? '<span class="nm">' + esc(o.reject_reason) + '</span>' : '') + '</td>' +
+        '<td class="num">' + clock(parseTs(o.signal_at)) + '</td>' +
+        '<td class="num">' + clock(parseTs(o.sent_at)) + '</td>' +
+        '<td class="num">' + clock(parseTs(o.acked_at)) + '</td>' +
+        '<td class="num">' + clock(parseTs(o.first_fill_at)) + '</td>' +
+        '<td class="num">' + esc(formatLatency(lat)) + '</td>' +
+        '<td class="num">' + esc(formatMoney(o.stake_usd)) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderLiveControl() {
+    const btn = $('live-btn');
+    if (!btn) return;
+    const live = state.live;
+    const label = btn.querySelector('span:last-child');
+    const dot = btn.querySelector('.hb');
+    btn.disabled = false;
+    let text = 'Sign in to see live trades';
+    let dotClass = 'off';
+    if (!window.OrbLive && !live) {
+      text = 'Live trades unavailable';
+      btn.disabled = true;
+    } else if (!live || live.status === 'loading') {
+      text = live && live.user ? 'Checking access…' : 'Sign in to see live trades';
+    } else if (live.status === 'live') {
+      text = 'Live · Sign out';
+      dotClass = 'ok';
+    } else if (live.status === 'not-staff') {
+      text = 'No live access · Sign out';
+    } else if (live.status === 'error') {
+      text = 'Live feed error · Sign out';
+      dotClass = 'stale';
+    }
+    label.textContent = text;
+    dot.className = 'hb ' + dotClass;
+    btn.dataset.action = live && live.user ? 'out' : 'in';
+    btn.title = live && live.user ? 'Signed in as ' + (live.user.email || live.user.name || 'user') : 'Staff only. Google sign-in.';
+  }
+
+  function onLive(detail) {
+    state.live = detail;
+    if (state.book && window.OrbBook && OrbBook.applyLive) {
+      OrbBook.applyLive(state.book, detail && detail.status === 'live' ? detail.orders : []);
+      if (!$('app').hidden) render();
+    }
+    renderLiveControl();
   }
 
   function applyTheme(dark) {
@@ -976,6 +1160,7 @@
           src.textContent = 'local copy';
         }
       }
+      if (state.live && state.live.status === 'live' && OrbBook.applyLive) OrbBook.applyLive(state.book, state.live.orders);
       $('loading').hidden = true;
       $('app').hidden = false;
       render();
@@ -1111,6 +1296,17 @@
       toggleRow(row.dataset.id);
     });
     $('refresh-btn').addEventListener('click', function () { refreshBook(); });
+    const liveBtn = $('live-btn');
+    if (liveBtn) {
+      liveBtn.addEventListener('click', function () {
+        if (!window.OrbLive) return;
+        if (liveBtn.dataset.action === 'out') window.OrbLive.signOut();
+        else window.OrbLive.signIn();
+      });
+    }
+    window.addEventListener('orb-live', function (event) { onLive(event.detail); });
+    // heartbeat age changes with time even when no new data arrives
+    setInterval(function () { if (state.live && state.live.status === 'live' && !$('app').hidden) renderLive(); }, 30000);
     $('theme-toggle').addEventListener('click', function () {
       applyTheme(!document.body.classList.contains('dark'));
     });
@@ -1128,6 +1324,8 @@
     applyTheme(document.documentElement.getAttribute('data-theme') !== 'light');
     $('book-date').textContent = formatLongDate(new Date());
     bind();
+    if (window.OrbLive) state.live = window.OrbLive.state;
+    renderLiveControl();
     refreshBook();
   }
 

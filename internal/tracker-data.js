@@ -31,6 +31,12 @@
    does not reshuffle them. They are marked in the UI. They are not used
    to size the stake or to compute P&L.
 
+   LIVE TRADES
+   When a staff member is signed in, internal/firebase-internal.js reads the
+   trading bot's records from Firestore (trader_orders). applyLive() below
+   swaps in the real signal, placement, latency and Novig fill for matching
+   bets. Signed out, everything stays as described above.
+
    EXECUTION_OVERRIDES schema — any field may be omitted:
    {
      "NFL|2026-10-18|SF|ATL|SF": {
@@ -657,9 +663,84 @@
     };
   }
 
+  // ---- Live trader records (internal/firebase-internal.js) --------------
+  // Each trader_orders doc carries book_bet_id ("SPORT|game_id|PICK", same as
+  // betId above) and book_bet_key ("SPORT|YYYY-MM-DD|AWAY|HOME|PICK") for
+  // graded rows that have no game_id (NFL history). Where a bet matches, the
+  // real signal, placement, latency and Novig fill replace the sample ones
+  // and the gold asterisk goes away. Stakes and P&L still follow STAKE_POLICY.
+  const LIVE_FIELDS = ['signalAt', 'placedAt', 'latencyMs', 'novigAmerican', 'novigSpread', 'sample', 'live'];
+
+  function probToAmerican(p) {
+    const n = Number(p);
+    if (!Number.isFinite(n) || n <= 0 || n >= 1) return null;
+    return n >= 0.5 ? Math.round(-100 * n / (1 - n)) : Math.round(100 * (1 - n) / n);
+  }
+
+  function liveKey(sport, date, away, home, pick) {
+    return [sport, date, normTeam(away), normTeam(home), normTeam(pick)].join('|');
+  }
+
+  function liveRank(o) {
+    // Prefer the record that got furthest: filled, then open, then anything else.
+    if (o.filled_qty > 0) return 3;
+    if (o.status === 'OPEN' || o.status === 'FILLED') return 2;
+    return 1;
+  }
+
+  function applyLive(book, orders) {
+    if (!book || !book.bets) return 0;
+    const byId = {};
+    const byKey = {};
+    (orders || []).forEach(function (o) {
+      if (!o || o.mode === 'dry-run') return;
+      if (o.book_bet_id && (!byId[o.book_bet_id] || liveRank(o) > liveRank(byId[o.book_bet_id]))) byId[o.book_bet_id] = o;
+      if (o.league && o.game_date) {
+        const k = liveKey(o.league, o.game_date, o.away, o.home, o.pick_team);
+        if (!byKey[k] || liveRank(o) > liveRank(byKey[k])) byKey[k] = o;
+      }
+    });
+    let matched = 0;
+    book.bets.forEach(function (bet) {
+      if (bet._sampleClock) {
+        // restore the sample values first, so sign-out or a removed record falls back cleanly
+        LIVE_FIELDS.forEach(function (f) { bet[f] = bet._sampleClock[f]; });
+        bet.sample = Object.assign({}, bet._sampleClock.sample);
+      }
+      const o = byId[bet.id] || (bet.gameDate ? byKey[liveKey(bet.sport, isoDate(bet.gameDate), bet.away, bet.home, bet.pick)] : null);
+      if (!o) return;
+      if (!bet._sampleClock) {
+        bet._sampleClock = {};
+        LIVE_FIELDS.forEach(function (f) { bet._sampleClock[f] = bet[f]; });
+        bet._sampleClock.sample = Object.assign({}, bet.sample);
+      }
+      bet.sample = Object.assign({}, bet.sample);
+      bet.live = o;
+      matched += 1;
+      const signal = parseTimestamp(o.signal_at);
+      // "Placed" = Novig confirmed the order. A rejected or unconfirmed order shows no placement time.
+      const placed = parseTimestamp(o.acked_at);
+      if (signal) { bet.signalAt = signal; bet.sample.signal = false; }
+      bet.placedAt = placed;
+      bet.sample.placed = false;
+      const lat = o.latency_signal_to_placed_ms;
+      bet.latencyMs = placed && lat != null && lat >= 0 ? lat : null;
+      bet.sample.latency = false;
+      if (o.filled_qty > 0 && o.avg_fill_price != null) {
+        const am = probToAmerican(o.avg_fill_price);
+        if (am != null) { bet.novigAmerican = am; bet.sample.novigPrice = false; }
+        if (bet.modelSpread != null && o.line != null) { bet.novigSpread = Number(o.line); bet.sample.novigLine = false; }
+      }
+    });
+    book.liveMatched = matched;
+    return matched;
+  }
+
   global.OrbBook = {
     policy: STAKE_POLICY,
     overrides: EXECUTION_OVERRIDES,
-    loadBook: loadBook
+    loadBook: loadBook,
+    applyLive: applyLive,
+    probToAmerican: probToAmerican
   };
 })(window);

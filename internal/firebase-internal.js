@@ -1,0 +1,105 @@
+/* Orb internal: live trader feed for the Model Book.
+   ------------------------------------------------
+   Loads the Firebase SDK directly, so the dev site's js/firebase.js stub
+   (which turns Auth/Firestore off on dev) does not apply to this page.
+   The web config below is the public client config from js/firebase.js
+   (not a secret). What keeps trades private is the Firestore rules:
+   trader_* is readable only by signed-in users listed in staff/{uid},
+   and no browser can write it. The trading bot writes with the Admin SDK.
+
+   Publishes window.OrbLive and fires a window 'orb-live' event with
+   { status, user, orders, statusDoc, events, error } whenever anything changes.
+   status: 'loading' | 'signed-out' | 'not-staff' | 'live' | 'error'
+*/
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCvtE91aea6sACryP_sBEKF1mD7zNBlaBs",
+  authDomain: "orb-analytics-7d212.firebaseapp.com",
+  projectId: "orb-analytics-7d212",
+  storageBucket: "orb-analytics-7d212.firebasestorage.app",
+  messagingSenderId: "1035099165596",
+  appId: "1:1035099165596:web:11ab9349e5cc661aa16e59",
+  measurementId: "G-FHRKJ4YP4K"
+};
+
+const APP_NAME = 'orb-internal';
+const app = getApps().find((a) => a.name === APP_NAME) || initializeApp(firebaseConfig, APP_NAME);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const state = { status: 'loading', user: null, orders: [], statusDoc: null, events: [], error: null };
+let unsubs = [];
+
+function emit() {
+  window.dispatchEvent(new CustomEvent('orb-live', { detail: Object.assign({}, state) }));
+}
+
+function stopListening() {
+  unsubs.forEach((u) => { try { u(); } catch (e) {} });
+  unsubs = [];
+}
+
+function fail(err) {
+  state.status = 'error';
+  state.error = err && err.code ? err.code : String(err && err.message ? err.message : err);
+  emit();
+}
+
+function listen() {
+  unsubs.push(onSnapshot(
+    query(collection(db, 'trader_orders'), orderBy('updated_at', 'desc'), limit(500)),
+    (snap) => { state.orders = snap.docs.map((d) => d.data()); state.status = 'live'; emit(); },
+    fail
+  ));
+  unsubs.push(onSnapshot(
+    doc(db, 'trader_status', 'bot'),
+    (snap) => { state.statusDoc = snap.exists() ? snap.data() : null; emit(); },
+    fail
+  ));
+  unsubs.push(onSnapshot(
+    query(collection(db, 'trader_events'), orderBy('at', 'desc'), limit(50)),
+    (snap) => { state.events = snap.docs.map((d) => d.data()); emit(); },
+    fail
+  ));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  stopListening();
+  state.user = user ? { uid: user.uid, email: user.email || '', name: user.displayName || '' } : null;
+  state.orders = []; state.statusDoc = null; state.events = []; state.error = null;
+  if (!user) {
+    state.status = 'signed-out';
+    emit();
+    return;
+  }
+  state.status = 'loading';
+  emit();
+  try {
+    const staff = await getDoc(doc(db, 'staff', user.uid));
+    if (!staff.exists()) {
+      state.status = 'not-staff';
+      emit();
+      return;
+    }
+    listen();
+  } catch (err) {
+    // permission-denied here means the rules are not deployed yet, or this user is not staff
+    state.status = err && err.code === 'permission-denied' ? 'not-staff' : 'error';
+    state.error = err && err.code ? err.code : String(err);
+    emit();
+  }
+});
+
+window.OrbLive = {
+  get state() { return Object.assign({}, state); },
+  signIn() {
+    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => fail(err));
+  },
+  signOut() {
+    return signOut(auth);
+  }
+};
+emit();

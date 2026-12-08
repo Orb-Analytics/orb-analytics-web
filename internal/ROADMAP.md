@@ -9,8 +9,7 @@ Still waiting:
 - The full blotter on by default. Model line, edge, close, CLV, full Kelly, and running book stay on the row expand
 - Latency broken out by sport
 - CLV for NFL and MLB. NBA uses the live `clv` field, in spread points
-- Firebase Auth gate, so the page is staff-only. A static file with `noindex` is not private
-- Live Novig fill import, replacing the sample fills in `tracker-data.js`
-- Real signal and placement timestamps
+- Live trades: built in `firebase-internal.js` (Google sign-in, staff only via `staff/{uid}`, reads `trader_orders`, `trader_status`, `trader_events` written by the trading bot). Goes live once the Firestore rules are deployed and the bot runs the monitor branch. The book data itself is still public; only the trade records are gated
+- Hide the whole page behind the login (today only the live trade section is gated)
 
 Stakes and P&L already follow `STAKE_POLICY` (1.5% of bankroll, posted American line). Until the Novig import exists, paste real fills in `EXECUTION_OVERRIDES` in `tracker-data.js`. Do not write into `data/`.

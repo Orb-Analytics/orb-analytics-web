@@ -38,6 +38,7 @@
           <div class="section-label">Internal · Model book</div>
         </div>
         <div class="header-actions">
+        <button class="refresh-btn live-btn" id="live-btn" type="button" data-action="in"><span class="hb off" aria-hidden="true"></span><span>Sign in to see live trades</span></button>
         <button class="refresh-btn" id="theme-toggle" type="button">Light</button>
         <button class="refresh-btn" id="refresh-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
@@ -55,7 +56,7 @@
           <div><dt>P&amp;L basis</dt><dd>Posted line</dd></div>
           <div><dt>Source</dt><dd id="hero-source">—</dd></div>
         </dl>
-        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, signal-to-bet, non-NBA CLV) · Unlisted, not private.</p>
+        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, signal-to-bet, non-NBA CLV) · Staff sign-in swaps in live trader data where it exists.</p>
       </div>
     </section>
     <p class="cap note" id="load-error" hidden></p>
@@ -96,6 +97,45 @@
       </div>
 
       <div class="mid" id="mid">
+        <section class="card" id="live-card" hidden aria-labelledby="live-title">
+          <div class="card-h">
+            <h2 id="live-title">Live trading</h2>
+            <div class="log-meta">
+              <span class="cap live-beat" id="live-beat"></span>
+              <span class="cap" id="live-count"></span>
+            </div>
+          </div>
+          <div class="live-tiles" id="live-tiles"></div>
+          <div class="tw">
+            <table class="log live-log" id="live-table">
+              <colgroup>
+                <col class="c-sport">
+                <col class="c-pick">
+                <col class="c-status">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+              </colgroup>
+              <thead><tr>
+                <th scope="col" class="col-text">Sport</th>
+                <th scope="col" class="col-text">Pick</th>
+                <th scope="col" class="col-text">Status</th>
+                <th scope="col">Signal</th>
+                <th scope="col">Sent</th>
+                <th scope="col">Confirmed</th>
+                <th scope="col">Filled</th>
+                <th scope="col">Signal to placed</th>
+                <th scope="col">Stake</th>
+              </tr></thead>
+              <tbody id="live-body"></tbody>
+            </table>
+            <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
+          </div>
+          <p class="cap">From the trading bot, live. Real $1 orders on Novig. Times are your local time.</p>
+        </section>
         <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">
             <h2 id="open-title">Open</h2>
@@ -154,5 +194,6 @@
   <script src="teams.js"></script>
   <script src="tracker-data.js"></script>
   <script src="tracker.js"></script>
+  <script type="module" src="firebase-internal.js"></script>
 </body>
 </html>
