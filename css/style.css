@@ -864,6 +864,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   .nav-logo-mark { width: 40px; height: 40px; }
   .nav-theme-toggle { display: flex; }
   #theme-toggle { display: none; }
+  .nav .nav-social { display: none; }
   .email-signup-form { flex-direction: column; }
   .email-signup-input { width: 100%; }
 
@@ -930,14 +931,33 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     height: 44px;
     transform: translate(-50%, -50%);
   }
-  .nav-theme-toggle {
+  .nav-theme-toggle,
+  .nav .nav-menu-toggle {
     width: 44px;
     height: 44px;
     min-width: 44px;
     min-height: 44px;
     flex: 0 0 44px;
-    font-size: 1.15rem;
   }
+  .nav-theme-toggle { font-size: 1.15rem; }
+  /* Header cards stack on their own. The menu lives in the top bar. */
+  .page-header-top { margin-bottom: 0.45rem; }
+  .page-header-lead .section-label,
+  .page-header-lead .about-eyebrow,
+  .predictions-header-top .section-label,
+  .scoreboard-header-top .section-label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: left;
+  }
+  .predictions-header-inner,
+  .scoreboard-header-inner,
+  .snap-header-inner,
+  .tracker-header > div {
+    text-align: left;
+  }
+  .tracker-toggle-btn { display: none; }
   .sidebar-btn,
   .sidebar-link,
   .main-tab,

@@ -390,6 +390,9 @@ function buildNav(activePage = '') {
         <div class="nav-social scroll-hint">
           ${socialLinksHTML()}
         </div>
+        <button type="button" class="sidebar-toggle nav-menu-toggle" id="sidebar-toggle" aria-label="Open menu" title="Menu">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
         <button type="button" class="theme-toggle nav-theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">${document.body.classList.contains('dark') ? '☀️' : '🌙'}</button>
       </div>
     `;

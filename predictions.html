@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261208a" />
+  <link rel="stylesheet" href="css/style.css?v=20261208b" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -238,6 +238,9 @@
     .tracker-toggle-btn svg { width: 13px; height: 13px; }
 
     @media (hover: none) and (pointer: coarse) {
+      .tracker-toggle-btn { display: none; }
+    }
+    @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
       .tracker-toggle-btn { display: none; }
     }
 
@@ -502,9 +505,6 @@
           <div class="predictions-header">
             <div class="predictions-header-top page-header-top">
               <div class="page-header-lead">
-                <button class="sidebar-toggle" id="sidebar-toggle">
-                  <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                </button>
                 <div class="section-label">Model vs. Market</div>
               </div>
               <button class="tracker-toggle-btn" id="tracker-toggle-btn" onclick="toggleTracker()" aria-expanded="false" aria-controls="tracker-col">
@@ -751,7 +751,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261208a"></script>
+  <script src="js/nav.js?v=20261208b"></script>
   <script src="js/odds-source.js?v=20261014"></script>
   <script src="js/nfl-picks.js?v=20261014"></script>
   <script src="js/nba-picks.js?v=20261110b"></script>
