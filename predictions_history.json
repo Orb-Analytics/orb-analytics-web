@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-07T14:05:52+00:00",
+  "generated_at": "2026-12-08T14:05:25+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 161,
-    "losses": 133,
-    "win_rate": 54.8,
-    "total_units": 23.92,
-    "total_picks": 294,
-    "mean_clv": 0.337,
+    "wins": 162,
+    "losses": 134,
+    "win_rate": 54.7,
+    "total_units": 23.85,
+    "total_picks": 296,
+    "mean_clv": 0.32,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 54,
-        "losses": 41,
-        "win_rate": 56.8,
-        "total_units": 11.78,
-        "total_picks": 95,
-        "mean_clv": 0.337
+        "wins": 55,
+        "losses": 42,
+        "win_rate": 56.7,
+        "total_units": 11.71,
+        "total_picks": 97,
+        "mean_clv": 0.32
       }
     }
   },
@@ -5612,6 +5612,44 @@
       "home_score": 107,
       "away_score": 98,
       "clv": 0.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975413,
+      "date": "2026-12-07",
+      "season": "2026-27",
+      "home_team": "IND",
+      "away_team": "MIA",
+      "pick": "MIA",
+      "line": -102.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.012,
+      "edge_points": 1.231,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 138,
+      "away_score": 110,
+      "clv": -2.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975414,
+      "date": "2026-12-07",
+      "season": "2026-27",
+      "home_team": "TOR",
+      "away_team": "CHA",
+      "pick": "CHA",
+      "line": -108.0,
+      "spread": 6.5,
+      "is_favorite": false,
+      "edge": 0.0215,
+      "edge_points": 2.548,
+      "result": "Win",
+      "units": 0.9259,
+      "home_score": 117,
+      "away_score": 111,
+      "clv": 1.0,
       "model": "nba-m1-open-v1"
     }
   ]
