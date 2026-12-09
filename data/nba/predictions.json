@@ -1,46 +1,7 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-08T14:05:31+00:00",
+  "generated_at": "2026-12-09T14:04:56+00:00",
   "version": "nba-m1-open-v1",
-  "date": "2026-12-08",
-  "picks": [
-    {
-      "game_id": 25173183,
-      "date": "2026-12-08",
-      "home_team": "ATL",
-      "away_team": "BOS",
-      "pick": null,
-      "has_pick": false,
-      "confidence": null,
-      "home_odds": -104.0,
-      "away_odds": 102.0,
-      "line": null,
-      "spread": null,
-      "is_favorite": null,
-      "home_spread": 5.5,
-      "edge": null,
-      "edge_points": 0.626,
-      "odds_source": "novig",
-      "notes": "edge < 1"
-    },
-    {
-      "game_id": 25175305,
-      "date": "2026-12-08",
-      "home_team": "MEM",
-      "away_team": "SAS",
-      "pick": null,
-      "has_pick": false,
-      "confidence": null,
-      "home_odds": -102.0,
-      "away_odds": -104.0,
-      "line": null,
-      "spread": null,
-      "is_favorite": null,
-      "home_spread": 8.5,
-      "edge": null,
-      "edge_points": 0.661,
-      "odds_source": "novig",
-      "notes": "edge < 1"
-    }
-  ]
+  "date": "2026-12-09",
+  "picks": []
 }
