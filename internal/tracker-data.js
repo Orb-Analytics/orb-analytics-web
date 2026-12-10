@@ -559,16 +559,36 @@
     return [];
   }
 
+  function sameOriginDataMode() {
+    let host = '';
+    try { host = String(location.hostname || '').toLowerCase(); } catch (err) { host = ''; }
+    if (host === 'orb-analytics-dev.web.app') return 'dev';
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return 'local';
+    return '';
+  }
+
   async function loadBook() {
-    let historyEntries = fileEntries('history', LIVE_ORIGIN);
-    let openEntries = fileEntries('open', LIVE_ORIGIN);
-    let loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
-    let source = 'live';
-    if (loaded.some(function (row) { return row.error; })) {
-      source = 'local';
+    const sameOrigin = sameOriginDataMode();
+    let historyEntries;
+    let openEntries;
+    let loaded;
+    let source;
+    if (sameOrigin) {
+      source = sameOrigin;
       historyEntries = fileEntries('history', '');
       openEntries = fileEntries('open', '');
       loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
+    } else {
+      historyEntries = fileEntries('history', LIVE_ORIGIN);
+      openEntries = fileEntries('open', LIVE_ORIGIN);
+      loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
+      source = 'live';
+      if (loaded.some(function (row) { return row.error; })) {
+        source = 'local';
+        historyEntries = fileEntries('history', '');
+        openEntries = fileEntries('open', '');
+        loaded = await Promise.all(historyEntries.concat(openEntries).map(loadOne));
+      }
     }
 
     const errors = [];

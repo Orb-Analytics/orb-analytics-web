@@ -1128,7 +1128,7 @@
     document.body.classList.toggle('dark', dark);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     try { localStorage.setItem('orb-theme', dark ? 'dark' : 'light'); } catch (e) {}
-    const btn = $('theme-toggle');
+    const btn = $('book-theme-toggle');
     if (btn) {
       btn.textContent = dark ? 'Light' : 'Dark';
       btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -1158,6 +1158,8 @@
           src.textContent = 'orbanalytics.limited · synced ' + updated;
         } else if (state.book.source === 'live') {
           src.textContent = 'orbanalytics.limited';
+        } else if (state.book.source === 'dev') {
+          src.textContent = 'dev copy';
         } else {
           src.textContent = 'local copy';
         }
@@ -1309,9 +1311,25 @@
     window.addEventListener('orb-live', function (event) { onLive(event.detail); });
     // heartbeat age changes with time even when no new data arrives
     setInterval(function () { if (state.live && state.live.status === 'live' && !$('app').hidden) renderLive(); }, 30000);
-    $('theme-toggle').addEventListener('click', function () {
+    $('book-theme-toggle').addEventListener('click', function () {
       applyTheme(!document.body.classList.contains('dark'));
+      if (window.syncThemeButtons) syncThemeButtons();
     });
+    if (window.toggleTheme && !window.__bookThemeWrapped) {
+      const navToggle = window.toggleTheme;
+      window.toggleTheme = function () {
+        navToggle();
+        const dark = document.body.classList.contains('dark');
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        const bookBtn = $('book-theme-toggle');
+        if (bookBtn) {
+          bookBtn.textContent = dark ? 'Light' : 'Dark';
+          bookBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (state.points) drawChart($('chart'), state.points, state.color);
+      };
+      window.__bookThemeWrapped = true;
+    }
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
         const host = $('chart');
@@ -1323,7 +1341,8 @@
   }
 
   function start() {
-    applyTheme(document.documentElement.getAttribute('data-theme') !== 'light');
+    applyTheme(document.body.classList.contains('dark'));
+    if (window.syncThemeButtons) syncThemeButtons();
     $('book-date').textContent = formatLongDate(new Date());
     bind();
     if (window.OrbLive) state.live = window.OrbLive.state;
