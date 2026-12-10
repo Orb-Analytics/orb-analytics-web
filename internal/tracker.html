@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Book tracker · Orb Analytics (internal)</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="stylesheet" href="../css/style.css?v=20261205b" />
+  <link rel="stylesheet" href="tracker.css" />
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        var stored = localStorage.getItem('orb-theme');
+        if (stored === 'light' || stored === 'dark') theme = stored;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <script>document.body.classList.toggle('dark', document.documentElement.getAttribute('data-theme') !== 'light');</script>
+
+  <!-- Internal. Do not add this URL to SIDEBAR_LINKS in js/nav.js. -->
+  <div class="book">
+    <header class="top">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logo.png" width="40" height="40" alt="" />
+        <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
+      </a>
+      <span class="grow"></span>
+    </header>
+
+    <section class="predictions-header" aria-labelledby="book-title">
+      <div class="predictions-header-top page-header-top">
+        <div class="page-header-lead">
+          <div class="section-label">Internal · Model book</div>
+        </div>
+        <div class="header-actions">
+        <button class="refresh-btn live-btn" id="live-btn" type="button" data-action="in"><span class="hb off" aria-hidden="true"></span><span>Sign in to see live trades</span></button>
+        <button class="refresh-btn" id="theme-toggle" type="button">Light</button>
+        <button class="refresh-btn" id="refresh-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Refresh
+        </button>
+        </div>
+      </div>
+      <div class="predictions-header-inner">
+        <h1 class="section-title" id="book-title">Model Book</h1>
+        <p class="header-date" id="book-date"></p>
+        <dl class="hero-stats" id="hero-stats">
+          <div><dt>Picks</dt><dd id="hero-picks">—</dd></div>
+          <div><dt>Stake</dt><dd id="hero-stake">—</dd></div>
+          <div><dt>Start</dt><dd id="hero-start">—</dd></div>
+          <div><dt>P&amp;L basis</dt><dd>Posted line</dd></div>
+          <div><dt>Source</dt><dd id="hero-source">—</dd></div>
+        </dl>
+        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, signal-to-bet, non-NBA CLV) · live score = graded from live score, pending history · Staff sign-in swaps in live trader data where it exists.</p>
+      </div>
+    </section>
+    <p class="cap note" id="load-error" hidden></p>
+
+    <div class="page-controls">
+      <div class="main-tabs" id="focus" role="tablist" aria-label="Model">
+        <button type="button" class="main-tab active" data-focus="all" role="tab">All</button>
+        <button type="button" class="main-tab" data-focus="NFL" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt="" width="16" height="16"> NFL</button>
+        <button type="button" class="main-tab" data-focus="NBA" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="" width="16" height="16"> NBA</button>
+        <button type="button" class="main-tab" data-focus="MLB" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" alt="" width="16" height="16"> MLB</button>
+      </div>
+      <div class="main-tabs" id="presets" role="tablist" aria-label="Timeframe">
+        <button type="button" class="main-tab" data-preset="1m" role="tab">1M</button>
+        <button type="button" class="main-tab" data-preset="6m" role="tab">6M</button>
+        <button type="button" class="main-tab" data-preset="ytd" role="tab">YTD</button>
+        <button type="button" class="main-tab" data-preset="1y" role="tab">1Y</button>
+        <button type="button" class="main-tab" data-preset="5y" role="tab">5Y</button>
+        <button type="button" class="main-tab" data-preset="10y" role="tab">10Y</button>
+        <button type="button" class="main-tab active" data-preset="all" role="tab" aria-selected="true">All</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
+
+    <div id="app" hidden>
+      <div class="models" id="models"></div>
+
+      <div class="hero">
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <div class="card-h">
+            <h2 id="chart-title"><span id="chart-name">Book value</span> <span id="range-chg"></span></h2>
+            <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
+          </div>
+          <div class="chart" id="chart"></div>
+          <p class="cap chart-note" id="chart-note"></p>
+        </section>
+        <div class="kpis" id="kpis" aria-live="polite"></div>
+      </div>
+
+      <div class="mid" id="mid">
+        <section class="card" id="live-card" hidden aria-labelledby="live-title">
+          <div class="card-h">
+            <h2 id="live-title">Live trading</h2>
+            <div class="log-meta">
+              <span class="cap live-beat" id="live-beat"></span>
+              <span class="cap" id="live-count"></span>
+            </div>
+          </div>
+          <div class="live-tiles" id="live-tiles"></div>
+          <div class="tw">
+            <table class="log live-log" id="live-table">
+              <colgroup>
+                <col class="c-sport">
+                <col class="c-pick">
+                <col class="c-status">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+              </colgroup>
+              <thead><tr>
+                <th scope="col" class="col-text">Sport</th>
+                <th scope="col" class="col-text">Pick</th>
+                <th scope="col" class="col-text">Status</th>
+                <th scope="col">Signal</th>
+                <th scope="col">Sent</th>
+                <th scope="col">Confirmed</th>
+                <th scope="col">Filled</th>
+                <th scope="col">Signal to placed</th>
+                <th scope="col">Stake</th>
+              </tr></thead>
+              <tbody id="live-body"></tbody>
+            </table>
+            <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
+          </div>
+          <p class="cap">From the trading bot, live. Real $1 orders on Novig. Times are your local time.</p>
+        </section>
+        <section class="card" id="open-card" hidden aria-labelledby="open-title">
+          <div class="card-h">
+            <h2 id="open-title">Open</h2>
+            <span class="cap" id="open-count"></span>
+          </div>
+          <div class="open-cards" id="open-list"></div>
+        </section>
+      </div>
+
+      <section class="card log-card" aria-labelledby="log-title">
+        <div class="card-h">
+          <h2 id="log-title">Bet log</h2>
+          <div class="log-meta">
+            <button type="button" id="clear-filters" hidden>Clear filters</button>
+            <span class="cap" id="log-count"></span>
+          </div>
+        </div>
+        <div class="tw log-scroll">
+          <table class="log" id="log">
+            <colgroup>
+              <col class="c-date">
+              <col class="c-sport">
+              <col class="c-pick">
+              <col class="c-type">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-result">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+            </colgroup>
+            <thead><tr id="log-head"></tr></thead>
+            <tbody id="log-body"></tbody>
+          </table>
+          <p class="empty" id="log-empty" hidden>No bets in this window.</p>
+        </div>
+        <p class="cap">Click a row for the model line, edge, close, and the rest.</p>
+      </section>
+
+      <section class="card road" aria-labelledby="road-title">
+        <h2 id="road-title">Later</h2>
+        <ul>
+          <li>A custom date range beside the presets.</li>
+          <li>Win rate and units drawdown as their own tiles.</li>
+          <li>The full blotter on by default. Row expand still holds those fields.</li>
+          <li>A Firebase Auth gate. This page is unlisted, not private.</li>
+          <li>Live Novig fills, in place of the sample prices in <code>tracker-data.js</code>.</li>
+        </ul>
+        <p class="cap">The longer list is in <code>internal/ROADMAP.md</code>.</p>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/model-roi.js"></script>
+  <script src="teams.js"></script>
+  <script src="tracker-data.js"></script>
+  <script src="tracker.js"></script>
+  <script type="module" src="firebase-internal.js"></script>
+</body>
+</html>
