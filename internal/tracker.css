@@ -122,7 +122,27 @@ body.dark { background: #121214; color: var(--text); }
   color: var(--text);
 }
 .hero-foot { max-width: none; margin-top: 0.85rem; }
-.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+@media (max-width: 720px) {
+  html, body { overflow-x: clip; }
+  .book { padding: 12px 12px 48px; min-width: 0; }
+  .predictions-header { padding: 1rem; }
+  .predictions-header-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .page-header-lead { max-width: 100%; }
+  .header-actions { width: 100%; justify-content: stretch; }
+  .header-actions .refresh-btn {
+    min-height: 44px;
+    min-width: 44px;
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .header-actions .live-btn { flex-basis: 100%; }
+  .page-controls, .main-tabs, .predictions-header, .hero-stats { max-width: 100%; }
+  .main-tabs { overflow-x: auto; }
+}
 .refresh-btn {
   display: flex;
   align-items: center;
