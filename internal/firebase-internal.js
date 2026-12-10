@@ -4,7 +4,8 @@
    (which turns Auth/Firestore off on dev) does not apply to this page.
    The web config below is the public client config from js/firebase.js
    (not a secret). What keeps trades private is the Firestore rules:
-   trader_* is readable only by signed-in users listed in staff/{uid},
+   trader_* is readable only by signed-in staff: users listed in staff/{uid}
+   or, with a verified email, in staff_emails/{lowercase email},
    and no browser can write it. The trading bot writes with the Admin SDK.
 
    Publishes window.OrbLive and fires a window 'orb-live' event with
@@ -66,6 +67,24 @@ function listen() {
   ));
 }
 
+// Staff = staff/{uid} exists, or staff_emails/{lowercase email} exists and the email is verified.
+// The rules only let a signed-in user read their own staff doc, so "exists" here means "I am staff".
+async function existsOrDenied(ref) {
+  try {
+    return (await getDoc(ref)).exists();
+  } catch (err) {
+    if (err && err.code === 'permission-denied') return false;
+    throw err;
+  }
+}
+
+async function isStaffUser(user) {
+  if (await existsOrDenied(doc(db, 'staff', user.uid))) return true;
+  const email = (user.email || '').trim().toLowerCase();
+  if (email && user.emailVerified) return existsOrDenied(doc(db, 'staff_emails', email));
+  return false;
+}
+
 onAuthStateChanged(auth, async (user) => {
   stopListening();
   state.user = user ? { uid: user.uid, email: user.email || '', name: user.displayName || '' } : null;
@@ -78,8 +97,8 @@ onAuthStateChanged(auth, async (user) => {
   state.status = 'loading';
   emit();
   try {
-    const staff = await getDoc(doc(db, 'staff', user.uid));
-    if (!staff.exists()) {
+    const staff = await isStaffUser(user);
+    if (!staff) {
       state.status = 'not-staff';
       emit();
       return;
