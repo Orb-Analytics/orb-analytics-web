@@ -47,6 +47,10 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
   --nav-height: 104px;
+  /* Live bottom of the sticky top bar. JS overwrites this from the nav's
+     real bottom so the mobile menu clears a dev banner when one is present
+     and stays flush under the bar when it is not. */
+  --header-bottom: var(--nav-height);
   --wordmark-size: 1.6rem;
   --wordmark-weight: 800;
   --wordmark-tracking: -0.01em;
@@ -847,7 +851,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   }
   .section-title { font-size: 1.5rem; }
   :root {
-    --wordmark-size: clamp(0.72rem, 3.1vw, 0.95rem);
+    --wordmark-size: clamp(0.75rem, 3.4vw, 0.95rem);
     --social-icon: 16px;
     --social-gap: 0.15rem;
     --social-pad: 0.15rem;
@@ -860,6 +864,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   .nav-logo-mark { width: 40px; height: 40px; }
   .nav-theme-toggle { display: flex; }
   #theme-toggle { display: none; }
+  .nav .nav-social { display: none; }
   .email-signup-form { flex-direction: column; }
   .email-signup-input { width: 100%; }
 
@@ -868,18 +873,115 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
      phones in landscape, same reasoning as .nav above. */
   .sidebar {
     position: fixed;
-    top: 68px;
+    top: var(--header-bottom, var(--nav-height));
     left: 0;
-    height: calc(100vh - 68px);
+    height: calc(100vh - var(--header-bottom, var(--nav-height)));
+    height: calc(100dvh - var(--header-bottom, var(--nav-height)));
     padding-left: env(safe-area-inset-left, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     transform: translateX(-100%);
     z-index: 150;
     box-shadow: 4px 0 20px rgba(0,0,0,0.15);
   }
 
   .sidebar.open { transform: translateX(0); }
-  .sidebar-toggle { display: flex; }
+  .sidebar-toggle {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
   .sidebar-content { width: 100%; }
+
+  html { scroll-padding-top: calc(var(--nav-height) + 8px); }
+  :where(a, button, input, select, textarea, summary, [id], h1, h2, h3, .section-title, .section-label) {
+    scroll-margin-top: calc(var(--nav-height) + 12px);
+  }
+
+  .nav {
+    min-width: 0;
+    /* Room for the 44px theme button beside the centered logo. */
+    --social-gap: 0.05rem;
+    --social-pad: 0.1rem;
+    --social-substack: 1.5rem;
+    --nav-tools-gap: 0.15rem;
+  }
+  .nav-wordmark { overflow: hidden; min-height: 44px; }
+  .nav-logo-text { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .nav-orb-center::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .nav-end { min-width: 0; }
+  /* Icons stay their visual size. The hit box grows to 44px without
+     widening the row into the centered logo. */
+  .nav-social a { position: relative; }
+  .nav-social a::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .nav-theme-toggle,
+  .nav .nav-menu-toggle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
+  }
+  .nav-theme-toggle { font-size: 1.15rem; }
+  /* Header cards stack on their own. The menu lives in the top bar. */
+  .page-header-top { margin-bottom: 0.45rem; }
+  .page-header-lead .section-label,
+  .page-header-lead .about-eyebrow,
+  .predictions-header-top .section-label,
+  .scoreboard-header-top .section-label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: left;
+  }
+  .predictions-header-inner,
+  .scoreboard-header-inner,
+  .snap-header-inner,
+  .tracker-header > div {
+    text-align: left;
+  }
+  .tracker-toggle-btn { display: none; }
+  .sidebar-btn,
+  .sidebar-link,
+  .main-tab,
+  .league-tab,
+  .tab-btn,
+  .chart-toggle-btn,
+  .mobile-page-tab,
+  .refresh-btn,
+  .filter-select,
+  .btn,
+  .landing-theme-btn {
+    min-height: 44px;
+  }
+  .sidebar-account-email { font-size: 0.75rem; }
+  .orb-roi-chip { min-height: 44px; }
+  .landing-layer .faq-a .orb-roi-chip { min-height: 0; }
+
+  .scroll-hint { scrollbar-width: thin; }
+  .scroll-hint::-webkit-scrollbar { display: block; height: 4px; }
+  .page-controls > .scroll-hint::-webkit-scrollbar { display: block; height: 4px; }
+  .scroll-hint.can-scroll {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent);
+  }
 }
 
 /* ── ORB ROI ticker chip ─────────────────────────────────────────── */
