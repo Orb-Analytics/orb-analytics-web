@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-10T14:08:20+00:00",
+  "generated_at": "2026-12-11T14:04:53+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 131,
-    "losses": 113,
-    "win_rate": 53.7,
-    "total_units": 14.87,
-    "total_picks": 244,
-    "mean_clv": 0.244,
+    "wins": 133,
+    "losses": 114,
+    "win_rate": 53.8,
+    "total_units": 15.76,
+    "total_picks": 247,
+    "mean_clv": 0.25,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 24,
-        "losses": 21,
-        "win_rate": 53.3,
-        "total_units": 2.73,
-        "total_picks": 45,
-        "mean_clv": 0.244
+        "wins": 26,
+        "losses": 22,
+        "win_rate": 54.2,
+        "total_units": 3.62,
+        "total_picks": 48,
+        "mean_clv": 0.25
       }
     }
   },
@@ -4662,6 +4662,63 @@
       "home_score": 117,
       "away_score": 111,
       "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975418,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "ORL",
+      "away_team": "CHI",
+      "pick": "ORL",
+      "line": 106.0,
+      "spread": -8.5,
+      "is_favorite": true,
+      "edge": 0.0174,
+      "edge_points": 1.105,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 101,
+      "away_score": 106,
+      "clv": 0.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975422,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "MIL",
+      "away_team": "TOR",
+      "pick": "TOR",
+      "line": -104.0,
+      "spread": -6.5,
+      "is_favorite": true,
+      "edge": 0.0081,
+      "edge_points": 1.035,
+      "result": "Win",
+      "units": 0.9615,
+      "home_score": 119,
+      "away_score": 130,
+      "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 25173195,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "PHI",
+      "away_team": "DET",
+      "pick": "DET",
+      "line": -108.0,
+      "spread": 4.5,
+      "is_favorite": false,
+      "edge": 0.0063,
+      "edge_points": 1.172,
+      "result": "Win",
+      "units": 0.9259,
+      "home_score": 93,
+      "away_score": 110,
+      "clv": -0.0,
       "model": "nba-m1-open-v1"
     }
   ]
