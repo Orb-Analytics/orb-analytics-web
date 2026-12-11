@@ -1,13 +1,13 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-10T14:08:14+00:00",
+  "generated_at": "2026-12-11T14:04:48+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 162,
-    "losses": 134,
-    "win_rate": 54.7,
-    "total_units": 23.85,
-    "total_picks": 296,
+    "wins": 164,
+    "losses": 135,
+    "win_rate": 54.8,
+    "total_units": 24.73,
+    "total_picks": 299,
     "mean_clv": 0.32,
     "by_model": {
       "nba-legacy-v1": {
@@ -18,11 +18,11 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 55,
-        "losses": 42,
-        "win_rate": 56.7,
-        "total_units": 11.71,
-        "total_picks": 97,
+        "wins": 57,
+        "losses": 43,
+        "win_rate": 57.0,
+        "total_units": 12.59,
+        "total_picks": 100,
         "mean_clv": 0.32
       }
     }
@@ -5650,6 +5650,63 @@
       "home_score": 117,
       "away_score": 111,
       "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975418,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "ORL",
+      "away_team": "CHI",
+      "pick": "ORL",
+      "line": 106.0,
+      "spread": -8.5,
+      "is_favorite": true,
+      "edge": 0.0174,
+      "edge_points": 1.105,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 101,
+      "away_score": 106,
+      "clv": 0.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 24975422,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "MIL",
+      "away_team": "TOR",
+      "pick": "TOR",
+      "line": -104.0,
+      "spread": -6.5,
+      "is_favorite": true,
+      "edge": 0.0081,
+      "edge_points": 1.035,
+      "result": "Win",
+      "units": 0.9615,
+      "home_score": 119,
+      "away_score": 130,
+      "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 25173195,
+      "date": "2026-12-10",
+      "season": "2026-27",
+      "home_team": "PHI",
+      "away_team": "DET",
+      "pick": "DET",
+      "line": -108.0,
+      "spread": 4.5,
+      "is_favorite": false,
+      "edge": 0.0063,
+      "edge_points": 1.172,
+      "result": "Win",
+      "units": 0.9259,
+      "home_score": 93,
+      "away_score": 110,
+      "clv": -0.0,
       "model": "nba-m1-open-v1"
     }
   ]
