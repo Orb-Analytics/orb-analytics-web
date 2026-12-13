@@ -19,6 +19,11 @@
     all: 'All'
   };
 
+  // Time to Trade = model finished (signal) to Novig confirmed the order (acked_at).
+  const TTT_TIP = 'Time to Trade: from the model finishing its picks to Novig confirming the order. Goal: 120 seconds.';
+  const TTT_GOAL_MS = 120 * 1000;
+  const ET_ZONE = 'America/New_York';
+
   const COLS = [
     { key: 'placedAt', label: 'Date', align: 'left' },
     { key: 'sport', label: 'Sport', align: 'left', filter: 'focus' },
@@ -30,7 +35,7 @@
     { key: 'result', label: 'Result', align: 'left', filter: 'result' },
     { key: 'clv', label: 'CLV' },
     { key: 'pnlDollars', label: 'P&L' },
-    { key: 'latencyMs', label: 'Signal to bet', sample: true }
+    { key: 'latencyMs', label: 'Time to Trade', sample: true, title: TTT_TIP }
   ];
 
   const MODELS = [
@@ -99,6 +104,26 @@
 
   function formatDateTime(d) {
     return d ? formatDate(d) + ' ' + formatTime(d) : '—';
+  }
+
+  // Time to Trade in seconds, e.g. 84.2 s
+  function formatSeconds(ms) {
+    if (ms == null || !Number.isFinite(Number(ms)) || Number(ms) < 0) return '—';
+    const s = Number(ms) / 1000;
+    if (s < 100) return s.toFixed(1) + ' s';
+    return Math.round(s).toLocaleString('en-US') + ' s';
+  }
+
+  // Trader timestamps are UTC ISO strings; show them in Eastern time.
+  function etDay(d) {
+    return d.toLocaleDateString('en-US', { timeZone: ET_ZONE });
+  }
+
+  function etClock(d, withDate) {
+    if (!d) return '—';
+    const opts = { timeZone: ET_ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit' };
+    if (withDate) { opts.month = 'short'; opts.day = 'numeric'; }
+    return d.toLocaleString('en-US', opts) + ' ET';
   }
 
   function formatMoney(n, signed) {
@@ -600,8 +625,8 @@
     svg.addEventListener('pointerleave', hide);
   }
 
-  function kpi(label, value, sub, sample, valueClass) {
-    return '<article class="kpi"><div class="n"><span>' + esc(label) + '</span>' +
+  function kpi(label, value, sub, sample, valueClass, title) {
+    return '<article class="kpi"' + (title ? ' title="' + esc(title) + '"' : '') + '><div class="n"><span>' + esc(label) + '</span>' +
       (sample ? '<span class="sample-pill">Sample</span>' : '') +
       '</div><div class="v ' + (valueClass || '') + '">' + value + '</div><div class="s">' + sub + '</div></article>';
   }
@@ -628,10 +653,10 @@
     const timed = timedBets.map(function (b) { return b.latencyMs; }).sort(function (a, b) { return a - b; });
     const med = percentile(timed, 0.5);
     const p90 = percentile(timed, 0.9);
-    const latValue = timed.length ? esc(formatLatency(med)) + (latSample ? '<span class="sample-mark">*</span>' : '') : '—';
+    const latValue = timed.length ? esc(formatSeconds(med)) + (latSample ? '<span class="sample-mark">*</span>' : '') : '—';
     const latSub = timed.length
-      ? 'Median of ' + timed.length + ' placements. 90th is ' + formatLatency(p90) + '.'
-      : 'No placements in this window.';
+      ? 'Median of ' + timed.length + ' · goal 120 s · 90th ' + formatSeconds(p90)
+      : 'No placements in this window. Goal 120 s.';
     let clvValue = '<span class="dash">—</span>';
     let clvSub = 'NBA only';
     let clvTone = '';
@@ -645,7 +670,7 @@
       }
     }
     return [
-      kpi('Signal to bet', latValue, esc(latSub), latSample, ''),
+      kpi('Time to Trade', latValue, esc(latSub), latSample, !latSample && timed.length ? (med <= TTT_GOAL_MS ? 'up' : 'warn') : '', TTT_TIP),
       kpi('Avg CLV', clvValue, esc(clvSub), false, clvTone)
     ].join('');
   }
@@ -809,7 +834,7 @@
           }).join('') + '</div>';
       }
     }
-    return '<th scope="col" class="' + (text ? 'col-text' : '') + (on ? ' on' : '') + (filtered ? ' filtered' : '') + '">' +
+    return '<th scope="col" class="' + (text ? 'col-text' : '') + (on ? ' on' : '') + (filtered ? ' filtered' : '') + '"' + (col.title ? ' title="' + esc(col.title) + '"' : '') + '>' +
       '<div class="th-in' + (text ? '' : ' right') + '">' +
       '<button type="button" class="sort-btn" data-sort="' + col.key + '">' + esc(col.label) + sample + '<span>' + arrow + '</span></button>' +
       caret + '</div>' + menu + '</th>';
@@ -873,7 +898,7 @@
           (bet.manual ? '<span class="manual-mark" title="' + esc(bet.manual.note || '') + '">' + esc(bet.manual.source === 'live-score' ? 'live score' : 'manual') + '</span>' : '') + '</td>' +
         '<td class="num">' + clvCell + '</td>' +
         '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
-        '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
+        '<td class="num">' + mark(bet.sample.latency, esc(formatSeconds(bet.latencyMs))) + '</td>' +
         '</tr>'
       );
       if (open) html.push(detailRow(bet));
@@ -894,7 +919,8 @@
       ['Units', bet.units == null ? '—' : (bet.units > 0 ? '+' : '') + Number(bet.units).toFixed(2) + 'u', false],
       ['Book after', formatMoney(bet.runningEquity), state.book.equityIsSample],
       ['Signal', formatDateTime(bet.signalAt), bet.sample.signal],
-      ['Placed', formatDateTime(bet.placedAt), bet.sample.placed]
+      ['Placed', formatDateTime(bet.placedAt), bet.sample.placed],
+      ['Time to Trade', formatSeconds(bet.latencyMs), bet.sample.latency]
     ];
     if (bet.live) {
       const o = bet.live;
@@ -937,7 +963,7 @@
       return '<article class="open-bet">' +
         '<div class="ob-logos">' + exposureLogo(bet) + '</div>' +
         '<div class="ob-main"><div class="ob-pick">' + esc(bet.pick) + '</div>' +
-        '<div class="cap">' + esc(betType(bet)) + (lineText(bet) ? ' · ' + esc(lineText(bet)) : '') + ' · ' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
+        '<div class="cap">' + esc(betType(bet)) + (lineText(bet) ? ' · ' + esc(lineText(bet)) : '') + ' · ' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatSeconds(bet.latencyMs))) + '</div></div>' +
         '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.modelAmerican)) + '</div>' +
         '<div class="cap">' + esc(formatMoney(bet.stakeDollars)) + '</div></div>' +
         '</article>';
@@ -992,9 +1018,7 @@
 
   function clock(d) {
     if (!d) return '<span class="dash">—</span>';
-    const today = new Date();
-    const sameDay = d.toDateString() === today.toDateString();
-    return esc(sameDay ? formatTime(d) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + formatTime(d));
+    return esc(etClock(d, etDay(d) !== etDay(new Date())));
   }
 
   function ago(ms) {
@@ -1008,7 +1032,7 @@
     const lat = function (key) {
       return orders.map(function (o) { return o[key]; }).filter(function (n) { return n != null && n >= 0; }).sort(function (a, b) { return a - b; });
     };
-    const placed = lat('latency_signal_to_placed_ms');
+    const placed = orders.filter(function (o) { return o.acked_at; }).map(function (o) { return o.latency_signal_to_placed_ms; }).filter(function (n) { return n != null && Number.isFinite(n) && n >= 0; }).sort(function (a, b) { return a - b; });
     const filled = lat('latency_signal_to_filled_ms');
     const confirmed = orders.filter(function (o) { return o.acked_at; });
     const withFill = confirmed.filter(function (o) { return o.filled_qty > 0; });
@@ -1026,9 +1050,9 @@
         const c = parseTs(o.order_created_at);
         return c && c.toDateString() === todayKey && o.status !== 'REJECTED';
       }).reduce(function (s, o) { return s + (o.stake_usd || 0); }, 0);
-    const pct = function (arr, p) { return arr.length ? formatLatency(percentile(arr, p)) : '—'; };
+    const pct = function (arr, p) { return arr.length ? formatSeconds(percentile(arr, p)) : '—'; };
     return [
-      kpi('Signal to placed', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), false, ''),
+      kpi('Time to Trade', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · goal 120 s · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet · goal 120 s'), false, '', TTT_TIP),
       kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + ' · p90 ' + pct(filled, 0.9) : 'No fills yet'), false, ''),
       kpi('Fill rate', confirmed.length ? esc((withFill.length / confirmed.length * 100).toFixed(0) + '%') : '—',
         esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? ' · ' + rejected + ' rejected' : '')), false, ''),
@@ -1043,10 +1067,11 @@
     if (!card) return;
     const live = state.live;
     if (!live || live.status !== 'live') {
-      card.hidden = true;
+      clearLiveDom();
       return;
     }
     card.hidden = false;
+    renderReal();
     const statusDoc = live.statusDoc;
     const last = statusDoc ? parseTs(statusDoc.last_cycle_at) : null;
     const age = last ? Date.now() - last.getTime() : null;
@@ -1069,7 +1094,7 @@
     $('live-body').innerHTML = rows.map(function (o) {
       const bet = { sport: o.league, pick: o.pick_team };
       const line = o.line == null ? '' : (o.line > 0 ? '+' : '') + o.line;
-      const lat = o.latency_signal_to_placed_ms != null ? o.latency_signal_to_placed_ms : o.latency_signal_to_sent_ms;
+      const lat = o.acked_at ? o.latency_signal_to_placed_ms : null;
       const why = o.reject_reason ? ' title="' + esc(o.reject_reason) + '"' : '';
       return '<tr>' +
         '<td class="col-text">' + esc(o.league || '') + '</td>' +
@@ -1080,10 +1105,184 @@
         '<td class="num">' + clock(parseTs(o.sent_at)) + '</td>' +
         '<td class="num">' + clock(parseTs(o.acked_at)) + '</td>' +
         '<td class="num">' + clock(parseTs(o.first_fill_at)) + '</td>' +
-        '<td class="num">' + esc(formatLatency(lat)) + '</td>' +
+        '<td class="num">' + esc(formatSeconds(lat)) + '</td>' +
         '<td class="num">' + esc(formatMoney(o.stake_usd)) + '</td>' +
         '</tr>';
     }).join('');
+  }
+
+
+  // ---- Real account (live Novig trades only) -----------------------------
+  // Only the bot's trader_orders with mode == "live", matched to a Model Book
+  // pick or not. Money comes only from the bot's own fields: stake =
+  // filled_cost_usd, fees = fees_usd, profit = net_pnl_usd (after fees).
+  // Nothing here uses STAKE_POLICY, the book bankroll, posted lines or samples.
+  // The bot sends no account balance, so this shows cumulative profit only.
+  const REAL_RESULTS = { WIN: 'Win', LOSS: 'Loss', PUSH: 'Push' };
+
+  function num(v) {
+    if (v == null || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // Classify one live order. filled_qty == 0 (unfilled, canceled) never counts.
+  function realKind(o) {
+    if (!(num(o.filled_qty) > 0)) return 'unfilled';
+    if (o.result == null) return 'open';
+    if (REAL_RESULTS[o.result] && num(o.net_pnl_usd) != null) return 'settled';
+    return 'unknown';
+  }
+
+  function realOrders() {
+    const live = state.live;
+    if (!live || live.status !== 'live') return [];
+    return (live.orders || []).filter(function (o) {
+      if (!o || o.mode !== 'live') return false;
+      if (state.focus !== 'all' && o.league !== state.focus) return false;
+      return true;
+    });
+  }
+
+  function placedTs(o) {
+    const d = parseTs(o.acked_at) || parseTs(o.sent_at) || parseTs(o.order_created_at) || parseTs(o.updated_at);
+    return d ? d.getTime() : 0;
+  }
+
+  function realTtt(o) {
+    // No acked_at: no Time to Trade. Never estimated.
+    if (!parseTs(o.acked_at)) return null;
+    const ms = num(o.latency_signal_to_placed_ms);
+    return ms != null && ms >= 0 ? ms : null;
+  }
+
+  function realSummary(orders) {
+    const s = { settled: [], open: [], unknown: [], unfilled: [], wins: 0, losses: 0, pushes: 0, net: 0, cost: 0, fees: 0, openCost: 0, ttt: [], noAck: 0, cum: {}, points: [] };
+    orders.forEach(function (o) {
+      const k = realKind(o);
+      s[k].push(o);
+      if (k === 'settled') {
+        if (o.result === 'WIN') s.wins += 1;
+        else if (o.result === 'LOSS') s.losses += 1;
+        else s.pushes += 1;
+        s.net += num(o.net_pnl_usd);
+        s.cost += num(o.filled_cost_usd) || 0;
+        s.fees += num(o.fees_usd) || 0;
+      }
+      if (k === 'open') s.openCost += num(o.filled_cost_usd) || 0;
+      const t = realTtt(o);
+      if (t != null) s.ttt.push(t); else s.noAck += 1;
+    });
+    s.ttt.sort(function (a, b) { return a - b; });
+    // Cumulative profit in settlement order (settled_at, then time placed).
+    const settleTs = function (o) { const d = parseTs(o.settled_at); return d ? d.getTime() : placedTs(o); };
+    let run = 0;
+    s.settled.slice().sort(function (a, b) { return settleTs(a) - settleTs(b) || String(a.client_id).localeCompare(String(b.client_id)); })
+      .forEach(function (o, i) {
+        run += num(o.net_pnl_usd);
+        s.cum[o.client_id] = run;
+        s.points.push({ i: i + 1, y: run });
+      });
+    s.roi = s.cost > 0 ? s.net / s.cost * 100 : null;
+    return s;
+  }
+
+  function realChart(points) {
+    if (!points.length) return '';
+    const W = 640;
+    const H = 120;
+    const pad = 8;
+    const ys = [0].concat(points.map(function (p) { return p.y; }));
+    let lo = Math.min.apply(null, ys);
+    let hi = Math.max.apply(null, ys);
+    if (hi - lo < 0.01) { lo -= 1; hi += 1; }
+    const n = points.length;
+    const sx = function (i) { return pad + (i / n) * (W - pad * 2); };
+    const sy = function (v) { return pad + ((hi - v) / (hi - lo)) * (H - pad * 2); };
+    let d = 'M' + sx(0).toFixed(1) + ' ' + sy(0).toFixed(1);
+    points.forEach(function (p) { d += ' L' + sx(p.i).toFixed(1) + ' ' + sy(p.y).toFixed(1); });
+    const zero = sy(0).toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Cumulative profit after each settled trade">' +
+      '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + zero + '" y2="' + zero + '" class="real-zero"/>' +
+      '<path d="' + d + '" class="real-line" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  function realResultCell(o) {
+    const k = realKind(o);
+    if (k === 'unfilled') return '<td class="col-text"><span class="dash">' + esc(liveStatusText(o)) + '</span><span class="nm">Not counted</span></td>';
+    if (k === 'open') return '<td class="col-text">Open</td>';
+    if (k === 'unknown') {
+      const why = REAL_RESULTS[o.result] ? 'No net P&L yet' : 'Result: ' + String(o.result);
+      return '<td class="col-text warn" title="' + esc(why) + '">Unknown<span class="nm">' + esc(why) + '</span></td>';
+    }
+    const label = REAL_RESULTS[o.result];
+    return '<td class="col-text ' + (o.result === 'WIN' ? 'up' : o.result === 'LOSS' ? 'dn' : '') + '">' + esc(label) + '</td>';
+  }
+
+  function renderReal() {
+    const card = $('real-card');
+    if (!card) return;
+    const orders = realOrders();
+    const s = realSummary(orders);
+    card.hidden = false;
+    const counted = orders.length - s.unfilled.length;
+    $('real-count').textContent = orders.length
+      ? counted + ' filled · ' + s.unfilled.length + ' not filled' + (state.focus !== 'all' ? ' · ' + state.focus + ' only' : '')
+      : '';
+    const med = percentile(s.ttt, 0.5);
+    const within = s.ttt.filter(function (t) { return t <= TTT_GOAL_MS; }).length;
+    const record = s.wins + '-' + s.losses + (s.pushes ? '-' + s.pushes : '');
+    $('real-tiles').innerHTML = [
+      kpi('Net profit', esc(s.settled.length ? formatMoney(s.net, true) : '—'), esc(s.settled.length + ' settled · ' + formatMoney(s.fees) + ' fees, after fees'), false, tone(s.net)),
+      kpi('ROI', esc(s.roi == null ? '—' : formatPct(s.roi, 1)), esc('On ' + formatMoney(s.cost) + ' staked, settled'), false, tone(s.roi)),
+      kpi('Record', esc(record), esc('W-L' + (s.pushes ? '-P' : '') + (s.unknown.length ? ' · ' + s.unknown.length + ' unknown' : '')), false, ''),
+      kpi('Time to Trade', esc(med == null ? '—' : formatSeconds(med)),
+        esc(s.ttt.length ? 'Median of ' + s.ttt.length + ' · goal 120 s · ' + within + ' within' : 'No confirmed times yet · goal 120 s') + (s.noAck ? esc(' · ' + s.noAck + ' no time') : ''),
+        false, med == null ? '' : (med <= TTT_GOAL_MS ? 'up' : 'warn'), TTT_TIP),
+      kpi('Open', esc(String(s.open.length)), esc(formatMoney(s.openCost) + ' filled, not graded'), false, ''),
+      kpi('Not counted', esc(String(s.unfilled.length)), 'Canceled or unfilled (0 filled)', false, '')
+    ].join('');
+    $('real-chart').innerHTML = s.points.length
+      ? '<div class="real-chart-h"><span class="cap">Cumulative profit · ' + s.points.length + ' settled trades</span><span class="' + tone(s.net) + '">' + esc(formatMoney(s.net, true)) + '</span></div>' + realChart(s.points)
+      : '';
+    const rows = orders.slice().sort(function (a, b) { return placedTs(b) - placedTs(a) || String(b.client_id).localeCompare(String(a.client_id)); });
+    $('real-empty').hidden = rows.length > 0;
+    $('real-table').hidden = !rows.length;
+    $('real-body').innerHTML = rows.map(function (o) {
+      const k = realKind(o);
+      const filled = k !== 'unfilled';
+      const line = o.line == null ? '' : (o.line > 0 ? '+' : '') + o.line;
+      const prob = num(o.avg_fill_price);
+      const am = filled && prob != null && window.OrbBook ? OrbBook.probToAmerican(prob) : null;
+      const ttt = realTtt(o);
+      const net = k === 'settled' ? num(o.net_pnl_usd) : null;
+      const cum = k === 'settled' ? s.cum[o.client_id] : null;
+      const dash = '<span class="dash">—</span>';
+      return '<tr class="' + (filled ? '' : 'real-muted') + '">' +
+        '<td class="col-text">' + clock(parseTs(o.acked_at)) + '</td>' +
+        '<td class="col-text">' + esc(o.league || '') + '</td>' +
+        '<td class="col-text"><span class="pick-with">' + exposureLogo({ sport: o.league, pick: o.pick_team }) +
+          '<span class="stack"><span class="tk">' + esc((o.pick_team || '?') + (line ? ' ' + line : '')) + '</span><span class="nm">' + esc((o.away || '?') + ' @ ' + (o.home || '?')) + '</span></span></span></td>' +
+        '<td class="num"' + (am != null ? ' title="Fill probability ' + esc((prob * 100).toFixed(1)) + '%"' : '') + '>' + (am != null ? esc(formatAmerican(am)) : dash) + '</td>' +
+        '<td class="num">' + (filled ? esc(formatMoney(num(o.filled_cost_usd))) : dash) + '</td>' +
+        '<td class="num">' + (filled ? esc(formatMoney(num(o.fees_usd) || 0)) : dash) + '</td>' +
+        '<td class="num' + (ttt != null && ttt > TTT_GOAL_MS ? ' warn' : '') + '">' + (ttt != null ? esc(formatSeconds(ttt)) : dash) + '</td>' +
+        realResultCell(o) +
+        '<td class="num ' + tone(net) + '">' + (net != null ? esc(formatMoney(net, true)) : dash) + '</td>' +
+        '<td class="num ' + tone(cum) + '">' + (cum != null ? esc(formatMoney(cum, true)) : dash) + '</td>' +
+        '</tr>';
+    }).join('');
+    const notes = ['Live Novig trades only. Profit is net_pnl_usd after fees; ROI is profit over filled cost of settled trades. Times are Eastern (ET).'];
+    if (s.unknown.length) notes.push(s.unknown.length + ' filled order' + (s.unknown.length === 1 ? ' has' : 's have') + ' an unrecognized result and ' + (s.unknown.length === 1 ? 'is' : 'are') + ' left out of profit and record.');
+    if (s.noAck) notes.push(s.noAck + ' order' + (s.noAck === 1 ? ' has' : 's have') + ' no confirmation time (placed before timing was recorded), so no Time to Trade.');
+    $('real-note').textContent = notes.join(' ');
+  }
+
+  // Sign-out, lost access or a feed error: wipe every live value from the page.
+  function clearLiveDom() {
+    ['live-tiles', 'live-body', 'live-beat', 'real-tiles', 'real-body', 'real-chart'].forEach(function (id) { const el = $(id); if (el) el.innerHTML = ''; });
+    ['live-count', 'real-count', 'real-note'].forEach(function (id) { const el = $(id); if (el) el.textContent = ''; });
+    ['live-card', 'real-card'].forEach(function (id) { const el = $(id); if (el) el.hidden = true; });
   }
 
   function renderLiveControl() {
@@ -1116,7 +1315,12 @@
   }
 
   function onLive(detail) {
-    state.live = detail;
+    // Keep live data only while the feed is live; drop it from memory otherwise.
+    state.live = detail && detail.status === 'live' ? detail : (detail ? { status: detail.status, user: detail.user, error: detail.error, orders: [], statusDoc: null, events: [] } : null);
+    if (!state.live || state.live.status !== 'live') {
+      clearLiveDom();
+      if (state.openId && state.book) state.openId = null;
+    }
     if (state.book && window.OrbBook && OrbBook.applyLive) {
       OrbBook.applyLive(state.book, detail && detail.status === 'live' ? detail.orders : []);
       if (!$('app').hidden) render();
@@ -1345,7 +1549,7 @@
     if (window.syncThemeButtons) syncThemeButtons();
     $('book-date').textContent = formatLongDate(new Date());
     bind();
-    if (window.OrbLive) state.live = window.OrbLive.state;
+    if (window.OrbLive) onLive(window.OrbLive.state);
     renderLiveControl();
     refreshBook();
   }

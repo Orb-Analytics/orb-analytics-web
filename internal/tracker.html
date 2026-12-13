@@ -52,7 +52,7 @@
           <div><dt>P&amp;L basis</dt><dd>Posted line</dd></div>
           <div><dt>Source</dt><dd id="hero-source">—</dd></div>
         </dl>
-        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, signal-to-bet, non-NBA CLV) · live score = graded from live score, pending history · Staff sign-in swaps in live trader data where it exists.</p>
+        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, Time to Trade, non-NBA CLV) · live score = graded from live score, pending history · Staff sign-in adds the real account (live Novig trades) and swaps in live trader data where it exists.</p>
       </div>
     </section>
     <p class="cap note" id="load-error" hidden></p>
@@ -93,6 +93,45 @@
       </div>
 
       <div class="mid" id="mid">
+        <section class="card" id="real-card" hidden aria-labelledby="real-title">
+          <div class="card-h">
+            <h2 id="real-title">Real account</h2>
+            <div class="log-meta"><span class="cap" id="real-count"></span></div>
+          </div>
+          <div class="live-tiles" id="real-tiles"></div>
+          <div class="real-chart" id="real-chart"></div>
+          <div class="tw real-scroll">
+            <table class="log real-log" id="real-table">
+              <colgroup>
+                <col class="c-time">
+                <col class="c-sport">
+                <col class="c-pick">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-num">
+                <col class="c-res">
+                <col class="c-num">
+                <col class="c-num">
+              </colgroup>
+              <thead><tr>
+                <th scope="col" class="col-text" title="When Novig confirmed the order (acked_at), Eastern time">Time placed</th>
+                <th scope="col" class="col-text">Sport</th>
+                <th scope="col" class="col-text">Pick</th>
+                <th scope="col" title="Average fill price, as American odds">Fill price</th>
+                <th scope="col" title="Filled cost">Stake</th>
+                <th scope="col">Fees</th>
+                <th scope="col" title="Time to Trade: from the model finishing its picks to Novig confirming the order. Goal: 120 seconds.">Time to Trade</th>
+                <th scope="col" class="col-text">Result</th>
+                <th scope="col" title="Net P&amp;L after fees">Profit</th>
+                <th scope="col" title="Running total of profit, in settlement order">Cumulative</th>
+              </tr></thead>
+              <tbody id="real-body"></tbody>
+            </table>
+            <p class="empty" id="real-empty" hidden>No live trades recorded yet.</p>
+          </div>
+          <p class="cap" id="real-note"></p>
+        </section>
         <section class="card" id="live-card" hidden aria-labelledby="live-title">
           <div class="card-h">
             <h2 id="live-title">Live trading</h2>
@@ -123,14 +162,14 @@
                 <th scope="col">Sent</th>
                 <th scope="col">Confirmed</th>
                 <th scope="col">Filled</th>
-                <th scope="col">Signal to placed</th>
+                <th scope="col" title="Time to Trade: from the model finishing its picks to Novig confirming the order. Goal: 120 seconds.">Time to Trade</th>
                 <th scope="col">Stake</th>
               </tr></thead>
               <tbody id="live-body"></tbody>
             </table>
             <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
           </div>
-          <p class="cap">From the trading bot, live. Real $1 orders on Novig. Times are your local time.</p>
+          <p class="cap">From the trading bot, live. Real orders on Novig. Times are Eastern (ET).</p>
         </section>
         <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">

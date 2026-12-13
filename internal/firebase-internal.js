@@ -44,6 +44,9 @@ function stopListening() {
 }
 
 function fail(err) {
+  // never keep trade data after a feed error (lost access, rules change)
+  stopListening();
+  state.orders = []; state.statusDoc = null; state.events = [];
   state.status = 'error';
   state.error = err && err.code ? err.code : String(err && err.message ? err.message : err);
   emit();
@@ -115,9 +118,17 @@ onAuthStateChanged(auth, async (user) => {
 window.OrbLive = {
   get state() { return Object.assign({}, state); },
   signIn() {
-    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => fail(err));
+    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => {
+      // a closed or blocked popup is not a feed error
+      if (!auth.currentUser) { state.error = err && err.code ? err.code : String(err); emit(); return; }
+      fail(err);
+    });
   },
   signOut() {
+    // clear first so nothing live lingers while Firebase finishes signing out
+    stopListening();
+    state.orders = []; state.statusDoc = null; state.events = []; state.status = 'signed-out'; state.user = null;
+    emit();
     return signOut(auth);
   }
 };
