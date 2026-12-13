@@ -41,6 +41,7 @@ body.dark { background: #121214; color: var(--text); }
 .chart-card { grid-column: span 8; display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
 #open-card { grid-column: 1 / -1; }
 #live-card { grid-column: 1 / -1; }
+#real-card { grid-column: 1 / -1; }
 .book .predictions-header,
 .book .page-controls { margin: 0; }
 
@@ -620,9 +621,28 @@ body.dark .hb.off { background: #52525B; }
 .warn { color: #B45309; font-weight: 700; }
 body.dark .warn { color: #FBBF24; }
 
+/* Real account (staff) */
+.real-chart { margin: 0 0 16px; }
+.real-chart:empty { display: none; }
+.real-chart-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.real-chart svg { display: block; width: 100%; height: 120px; }
+.real-line { fill: none; stroke: var(--purple-600); stroke-width: 2; }
+body.dark .real-line { stroke: #C084FC; }
+.real-zero { stroke: rgba(107, 114, 128, 0.45); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.real-scroll { max-height: 560px; overflow: auto; }
+.real-log .c-time { width: 13%; }
+.real-log .c-sport { width: 7%; }
+.real-log .c-pick { width: 17%; }
+.real-log .c-res { width: 10%; }
+.real-log .c-num { width: 8.83%; }
+.real-log th { white-space: normal; }
+.real-log td.col-text { padding-left: 12px; }
+.real-log td .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.real-muted td { opacity: 0.6; }
+
 @media (max-width: 980px) {
   .live-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .model, .chart-card, .kpis, #open-card, #live-card { grid-column: 1 / -1; }
+  .model, .chart-card, .kpis, #open-card, #live-card, #real-card { grid-column: 1 / -1; }
   .kpis { grid-template-rows: none; height: auto; }
   .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chart { min-height: 240px; }
@@ -638,4 +658,5 @@ body.dark .warn { color: #FBBF24; }
   .big { font-size: 22px; }
   .live-tiles { grid-template-columns: 1fr 1fr; }
   .live-log { min-width: 760px; }
+  .real-log { min-width: 1000px; }
 }
