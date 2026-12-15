@@ -1,14 +1,14 @@
 {
   "model": "NFL",
-  "generated_at": "2026-12-08T22:14:07.557568+00:00",
+  "generated_at": "2026-12-15T23:30:15.593780+00:00",
   "version": "v1.0-3way-consensus-low-edge-favorite",
   "summary": {
-    "wins": 172,
-    "losses": 156,
+    "wins": 174,
+    "losses": 158,
     "pushes": 7,
     "win_rate": 52.4,
-    "total_units": 7.06,
-    "total_picks": 335
+    "total_units": 7.25,
+    "total_picks": 339
   },
   "picks": [
     {
@@ -5704,6 +5704,74 @@
       "result": "Loss",
       "units": -1.0,
       "home_score": 36,
+      "away_score": 10
+    },
+    {
+      "date": "12/13/2026",
+      "season": 2026,
+      "week": 14,
+      "home_team": "CIN",
+      "away_team": "KC",
+      "pick": "KC",
+      "spread": -2.5,
+      "confidence": 0.5475,
+      "line": -111,
+      "edge": 2.14,
+      "is_favorite": true,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 30,
+      "away_score": 20
+    },
+    {
+      "date": "12/13/2026",
+      "season": 2026,
+      "week": 14,
+      "home_team": "GB",
+      "away_team": "BUF",
+      "pick": "GB",
+      "spread": 2.5,
+      "confidence": 0.5136,
+      "line": 106,
+      "edge": 2.81,
+      "is_favorite": false,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 37,
+      "away_score": 40
+    },
+    {
+      "date": "12/13/2026",
+      "season": 2026,
+      "week": 14,
+      "home_team": "LV",
+      "away_team": "LAC",
+      "pick": "LAC",
+      "spread": 2.5,
+      "confidence": 0.494,
+      "line": 113,
+      "edge": 2.45,
+      "is_favorite": false,
+      "result": "Win",
+      "units": 1.13,
+      "home_score": 18,
+      "away_score": 41
+    },
+    {
+      "date": "12/10/2026",
+      "season": 2026,
+      "week": 14,
+      "home_team": "NE",
+      "away_team": "MIN",
+      "pick": "NE",
+      "spread": 4.5,
+      "confidence": 0.5088,
+      "line": 106,
+      "edge": 2.34,
+      "is_favorite": false,
+      "result": "Win",
+      "units": 1.06,
+      "home_score": 9,
       "away_score": 10
     }
   ]
