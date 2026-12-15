@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-14T14:07:51+00:00",
+  "generated_at": "2026-12-15T14:05:36+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 136,
-    "losses": 115,
-    "win_rate": 54.2,
-    "total_units": 17.53,
-    "total_picks": 251,
-    "mean_clv": 0.365,
+    "wins": 137,
+    "losses": 117,
+    "win_rate": 53.9,
+    "total_units": 16.46,
+    "total_picks": 254,
+    "mean_clv": 0.4,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 29,
-        "losses": 23,
-        "win_rate": 55.8,
-        "total_units": 5.39,
-        "total_picks": 52,
-        "mean_clv": 0.365
+        "wins": 30,
+        "losses": 25,
+        "win_rate": 54.5,
+        "total_units": 4.32,
+        "total_picks": 55,
+        "mean_clv": 0.4
       }
     }
   },
@@ -4795,6 +4795,63 @@
       "home_score": 116,
       "away_score": 110,
       "clv": 2.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718264,
+      "date": "2026-12-14",
+      "season": "2026-27",
+      "home_team": "CHA",
+      "away_team": "TOR",
+      "pick": "CHA",
+      "line": -108.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0052,
+      "edge_points": 1.068,
+      "result": "Win",
+      "units": 0.9259,
+      "home_score": 110,
+      "away_score": 99,
+      "clv": 0.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718267,
+      "date": "2026-12-14",
+      "season": "2026-27",
+      "home_team": "BOS",
+      "away_team": "WAS",
+      "pick": "WAS",
+      "line": -108.0,
+      "spread": 10.5,
+      "is_favorite": false,
+      "edge": 0.0063,
+      "edge_points": 1.17,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 134,
+      "away_score": 103,
+      "clv": 3.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718272,
+      "date": "2026-12-14",
+      "season": "2026-27",
+      "home_team": "PHX",
+      "away_team": "ATL",
+      "pick": "ATL",
+      "line": -104.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0136,
+      "edge_points": 1.529,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 124,
+      "away_score": 106,
+      "clv": -0.0,
       "model": "nba-m1-open-v1"
     }
   ]
