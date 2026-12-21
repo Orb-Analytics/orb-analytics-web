@@ -349,7 +349,11 @@
     .pick-card { container-type: inline-size; }
     .pick-card-header { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
     .pick-card-left, .pick-card-middle, .pick-card-league { display: flex; min-width: 0; }
-    .pick-card-header .badge { min-width: 0; max-width: 100%; white-space: nowrap; }
+    /* Pills are at least a set share of the row, so they widen with the card and
+       short ones (ML, NBA) don't leave big gaps. */
+    .pick-card-header .badge { min-width: 27cqi; max-width: 100%; justify-content: center; white-space: nowrap; padding: 0.3rem 0.6rem; }
+    .pick-card-header .pick-card-middle .badge { min-width: 33cqi; }
+    .pick-card-header .badge-live { padding: 0.3rem 0.85rem; }
     .pick-card-header .badge-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .pick-card-league { flex-shrink: 0; }
     .pick-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
@@ -363,8 +367,11 @@
       .pick-stats .card-full { display: none; }
       .pick-stats .card-short { display: inline; }
     }
+    @container (max-width: 300px) {
+      .pick-card-header .badge { min-width: 20cqi; }
+    }
     @container (max-width: 275px) {
-      .pick-card-header .badge { padding-left: 0.45rem; padding-right: 0.45rem; }
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
       .pick-card-header .badge-live { gap: 0.3rem; }
     }
     @container (max-width: 255px) {
