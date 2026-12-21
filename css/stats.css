@@ -26,6 +26,7 @@ body.dark .league-tab:not(.active) { color: var(--text); }
 .leader-card h3 { padding: 0.9rem 1.1rem 0.55rem; font-family: var(--font-body); font-size: 0.875rem; font-weight: 700; color: var(--text); }
 .leader-card h3 small { font-size: 0.75rem; font-weight: 400; color: var(--gray-600); }
 .leader-card ol, .leader-card ul { list-style: none; }
+.leader-card ol.open { max-height: 27.5rem; overflow-y: auto; scrollbar-width: thin; }
 .leader-row { display: flex; align-items: center; gap: 0.65rem; min-height: 46px; padding: 0.35rem 1.1rem; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .leader-row:hover { background: var(--hover-tint); }
 .leader-rank { width: 1.25rem; flex-shrink: 0; font-size: 0.75rem; color: var(--gray-600); font-variant-numeric: tabular-nums; }

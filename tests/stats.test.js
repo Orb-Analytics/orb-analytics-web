@@ -41,6 +41,19 @@ const leaders = S.playerLeaders(S.STATS_LEAGUES.nfl, { leaders: { categories: [
   { name: 'sacks', leaders: [{ value: 13.5, athlete: { id: '9' } }, { value: 13, athlete: { id: '8' } }, { value: 13, athlete: { id: '7' } }] }, { name: 'unused', leaders: [] }] } });
 check('leaders: own rounding, ties, empty cards dropped', leaders.map(c => [c.title, c.rows.map(r => `${r.rank} ${r.text}`)]), [['Sacks', ['1 13.5', '2 13', '2 13']]]);
 
+const player = (id, v, teamId = '1') => ({ athlete: { id, displayName: id, teamId, teamShortName: 'AAA' }, categories: [{ name: 'defensive', values: [9, v] }] });
+const table = { categories: [{ name: 'defensive', names: ['totalTackles', 'sacks'] }, { name: 'defensive' }], athletes: [player('9', 13.5), player('6', 1), player('5', 0), player('4', null), player('3', 2.5)] };
+const all = rows => rows.map(r => `${r.rank} ${r.player.id} ${r.text}`);
+const sacks = leaders[0];
+check('show all: top 10 first, no repeats, nobody with zero', all(S.allPlayers(sacks, S.tableRows(sacks.opts, table))), ['1 9 13.5', '2 8 13', '2 7 13', '4 3 2.5', '5 6 1']);
+const low = { opts: { all: 'defensive.sacks', qualified: true, lower: true }, fmt: v => v.toFixed(1), rows: [] };
+check('show all: qualified, lowest first, zero counts', all(S.allPlayers(low, S.tableRows(low.opts, table))), ['1 5 0.0', '2 6 1.0', '3 3 2.5', '4 9 13.5']);
+const ten = [...'abcdefghij'].map((id, i) => ({ raw: 20 - i, text: `${20 - i}`, player: { id } }));
+check('show all: a qualified top 10 keeps its places', S.allPlayers({ opts: { qualified: true }, fmt: String, rows: ten }, [{ raw: 15.5, player: { id: 'x' } }, { raw: 11, player: { id: 'y' } }, { raw: 3, player: { id: 'z' } }]).slice(9).map(r => `${r.rank} ${r.player.id}`), ['10 j', '10 y', '12 z']);
+check('show all: values from elsewhere', S.tableRows(low.opts, table, new Map([['6', 20]])).map(r => [r.player.id, r.raw, r.team.abbreviation]), [['6', 20, 'AAA']]);
+const threes = S.playerLeaders(S.STATS_LEAGUES.nba, { leaders: { categories: [{ name: '3PointPct', leaders: [{ value: 0.4843, athlete: { id: '1' } }] }] } });
+check('three-point % as a percentage', threes[0].rows[0].text, '48.4');
+
 const def = { name: 'defensive', cols: [['TOT', 'totalTackles'], ['INT', 'interceptions'], ['GP', 'gamesPlayed']] };
 const line = (displayName, tot, int) => ({ athlete: { displayName }, statistics: [
   { name: 'general', stats: [{ name: 'gamesPlayed', displayValue: '9' }, { name: 'interceptions', displayValue: 'wrong' }] },
