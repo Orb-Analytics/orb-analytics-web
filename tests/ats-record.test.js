@@ -52,6 +52,7 @@ check('no event, no key', atsRecordKey('basketball', 'nba', null, 'home'), null)
 check('push shown', atsRecordText({ wins: 14, losses: 12, pushes: 1 }), '14–12–1');
 check('zero pushes left out', atsRecordText({ wins: 14, losses: 12, pushes: 0 }), '14–12');
 check('box waits for the record', atsRecordHTML('CHA', 'basketball/nba/2027/30').includes('data-ats-key="basketball/nba/2027/30"'), true);
+check('wording, full then short form', atsRecordHTML('CHA', 'basketball/nba/2027/30').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), 'CHA – vs SpreadATS via ESPN');
 check('credits ESPN', atsRecordHTML('CHA', 'basketball/nba/2027/30').includes('via ESPN'), true);
 check('no key, no box', atsRecordHTML('CHA', null), '');
 

@@ -1,6 +1,6 @@
 // The picked team's regular-season record against the spread, shown on pregame
 // NFL and NBA pick cards where the live score goes once the game starts
-// ("CHA 12–15 vs the spread · via ESPN").
+// ("CHA 12–15 vs Spread · via ESPN").
 //
 // ESPN's ready-made records can't be used (checked 2026-12-21): the teams/{id}/ats
 // endpoint is empty, and odds-records still holds LAST season's numbers under
@@ -102,7 +102,7 @@ function atsRecordHTML(team, key) {
   return `
       <div class="live-status-bar"${record ? '' : ` data-ats-key="${key}"`}>
         <div class="live-status-row">
-          <span class="live-score">${team} <span class="ats-record">${atsRecordText(record)}</span> ${cardText('vs the spread', 'ATS')}</span>
+          <span class="live-score">${team} <span class="ats-record">${atsRecordText(record)}</span> ${cardText('<span class="ats-vs">vs</span> Spread', 'ATS')}</span>
           <span class="ats-source">via ESPN</span>
         </div>
       </div>`;
