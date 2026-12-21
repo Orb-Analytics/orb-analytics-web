@@ -12,7 +12,7 @@
 // live inline in both HTML files, unchanged. This file calls a handful of
 // globals that remain defined inline in whichever page loads it, because
 // they're shared with MLB and moving them would mean touching MLB's setup
-// too: coverageSortOrder, pickSortAttrs, fmtOdds, fmtGameTime, logPick,
+// too: coverageSortOrder, pickSortAttrs, fmtOdds, fmtGameTime,
 // generatedAtBySport, updateLastUpdatedLabel, activeSport. That's safe
 // only because this script tag loads before the inline <script> block
 // that defines them and calls loadTodayNFL() -- see the <script src>
@@ -297,7 +297,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NFL', team: pick.pick, odds: oddsLine, tag: week != null ? cardText(`WEEK ${week}`, `W${week}`) : '', li })}
+      ${pickCardHeaderHTML({ sport: 'NFL', tag: week != null ? cardText(`WEEK ${week}`, `W${week}`) : '', li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">

@@ -1,7 +1,7 @@
 // NBA picks (spread model): fetch, ESPN live-score matching, and render today's cards into #picks-container-nba.
 // Same card structure as js/nfl-picks.js (header badges, live score + cover badge, probability boxes, edge/odds/side
 // chips, odds source, edge bar, click-through to the game page); kept as its own file like nfl-picks.js.
-// Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs, logPick,
+// Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs,
 // goToGame, generatedAtBySport, updateLastUpdatedLabel, activeSport, todayModelLoadState,
 // updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js), oddsSourceHTML
 // (js/odds-source.js) and pickCardHeaderHTML / cardText (js/pick-card-header.js). Loaded before the inline script that calls loadTodayNBA().
@@ -165,7 +165,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NBA', team: pick.pick, odds: oddsLine, tag: cardText('SPREAD', 'ATS'), li })}
+      ${pickCardHeaderHTML({ sport: 'NBA', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
