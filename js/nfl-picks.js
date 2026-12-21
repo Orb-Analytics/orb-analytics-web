@@ -60,14 +60,6 @@ function teamLogoHTMLNFL(abbr, size = 56) {
     <div class="pick-team-logo-fallback" style="width:${size}px;height:${size}px;display:none">${abbr}</div>`;
 }
 
-// NFL-Model's predictions.json doesn't carry a "week" field on each
-// pick -- parse it from game_id (e.g. "2026_01_CHI_CAR" -> 1). Prefer
-// an explicit pick.week if one's ever added upstream.
-function nflWeekFromGameId(gameId) {
-  const week = parseInt((gameId || '').split('_')[1], 10);
-  return Number.isFinite(week) ? week : null;
-}
-
 // No-params scoreboard defaults to "today's games" -- useless for a
 // week's slate published days before it airs (predictions.json comes
 // out Tuesday, games run Thu-Mon). Ask ESPN for the specific week
@@ -265,7 +257,6 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
     // luxury, hence the extra field.
     const oddsLine = pick.line ?? 0;
     const spread   = pick.spread;
-    const week     = pick.week ?? nflWeekFromGameId(pick.game_id);
 
     let impliedPct = 50;
     if (oddsLine < 0) impliedPct = ((Math.abs(oddsLine) / (Math.abs(oddsLine) + 100)) * 100).toFixed(1);
@@ -297,7 +288,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NFL', tag: week != null ? cardText(`WEEK ${week}`, `W${week}`) : '', li })}
+      ${pickCardHeaderHTML({ sport: 'NFL', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
