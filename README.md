@@ -10,6 +10,7 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 |------|------|--------|
 | Home | `index.html` | ✅ Live (landing intro over the predictions home) |
 | Scoreboard | `scoreboard.html` | ✅ Live (ESPN API) |
+| Stats | `stats.html` | ✅ Live (ESPN API): NFL, NBA and MLB team and player leaders. Opens `team.html` and `player.html`; all three run on `js/stats.js` |
 | Bet Tracker | `tracker.html` | ✅ Live (Firebase, sign-in required) |
 | Predictions | `predictions.html` | ✅ Live (reads model repos) |
 | Settings | `settings.html` | 🚧 Stub |
