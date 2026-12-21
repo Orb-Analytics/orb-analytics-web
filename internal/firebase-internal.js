@@ -51,7 +51,8 @@ function fail(err) {
 
 function listen() {
   unsubs.push(onSnapshot(
-    query(collection(db, 'trader_orders'), orderBy('updated_at', 'desc'), limit(500)),
+    // no limit: the account totals need every order
+    query(collection(db, 'trader_orders'), orderBy('updated_at', 'desc')),
     (snap) => { state.orders = snap.docs.map((d) => d.data()); state.status = 'live'; emit(); },
     fail
   ));

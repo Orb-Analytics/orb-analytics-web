@@ -639,3 +639,8 @@ body.dark .warn { color: #FBBF24; }
   .live-tiles { grid-template-columns: 1fr 1fr; }
   .live-log { min-width: 760px; }
 }
+
+/* Real-account page: two sports, and a live table wide enough for its times (scrolls sideways). */
+@media (min-width: 900px) { .model { grid-column: span 6; } }
+#live-table { table-layout: auto; min-width: 900px; }
+#live-table td, #live-table th { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
