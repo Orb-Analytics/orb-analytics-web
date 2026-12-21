@@ -41,8 +41,14 @@ function shortPeriod(text) {
   return (/half/i.test(reg[2] || '') ? 'H' : 'Q') + reg[1];
 }
 
+// Text with a shorter form for narrow cards; the @container rules next to
+// .pick-card in both pages pick which one shows.
+function cardText(full, short) {
+  return `<span class="card-full">${full}</span>${short ? `<span class="card-short">${short}</span>` : ''}`;
+}
+
 // sport, team, odds: what Log Pick records.
-// tag: left pill text ("SPREAD", "WEEK 15"). A card without one (MLB) shows "Upcoming" until the game starts.
+// tag: left pill text ("SPREAD", "WEEK 15"), usually from cardText(). A card without one (MLB) shows "Upcoming" until the game starts.
 // li:  live info for the pick (isLive, isFinal, statusText, startTime), or null when no ESPN game matched.
 function pickCardHeaderHTML({ sport, team, odds, tag = '', li }) {
   const started = !!(li && (li.isLive || li.isFinal));
@@ -52,11 +58,11 @@ function pickCardHeaderHTML({ sport, team, odds, tag = '', li }) {
         <div class="pick-card-status">
           ${tag ? pill('badge-final', tag) : ''}
           ${started ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '') : ''}
-          ${!started && sport === 'MLB' ? pill('badge-final', 'Upcoming') : ''}
+          ${!started && sport === 'MLB' ? pill('badge-final', cardText('Upcoming', 'Pre')) : ''}
         </div>
         ${time ? `<div class="pick-card-start-time">${pill('badge-final', time)}</div>` : ''}
         <button class="log-pick-btn" aria-label="Log Pick" title="Log Pick" onclick="event.stopPropagation(); logPick('${team}','${sport}',${odds})">＋<span class="log-pick-label"> Log Pick</span></button>
       </div>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { shortGameStatus, pickCardHeaderHTML };
+if (typeof module !== 'undefined') module.exports = { shortGameStatus, cardText, pickCardHeaderHTML };

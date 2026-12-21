@@ -255,7 +255,7 @@
     /* ── Collapsed tracker: predictions-col takes full width, grid locks to 3 columns ── */
     .page-split.tracker-collapsed { grid-template-columns: 1fr; }
     .page-split.tracker-collapsed .tracker-col { display: none; }
-    .page-split.tracker-collapsed .picks-grid { grid-template-columns: repeat(3, 1fr); }
+    .page-split.tracker-collapsed .picks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     .predictions-header-top .section-label {
       font-weight: 700;
@@ -324,7 +324,12 @@
     }
     .picks-flow.is-merged > .sport-block,
     .picks-flow.is-merged .picks-grid { display: contents; }
-    .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(3, 1fr); }
+    .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Three columns next to the sidebar leave cards too narrow for one-line rows. */
+    @media (min-width: 769px) and (max-width: 1023px) {
+      .page-split.tracker-collapsed .picks-grid,
+      .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 
     .pick-card {
       background: var(--surface);
@@ -341,24 +346,42 @@
     .pick-card:hover { border-color: var(--hover-border); box-shadow: var(--glow); }
     .pick-card.is-live { border-color: rgba(239,68,68,0.3); }
 
-    /* Header row. The pills shrink or wrap; Log Pick never does and stays on
-       the right. The row is its own size container, so the button can drop to
-       a "+" by card width (the row is the card minus 34px), not by screen. */
-    .pick-card-header { container-type: inline-size; display: flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
-    .pick-card-status { display: flex; flex-wrap: wrap; flex: 0 1 auto; min-width: 0; align-items: center; justify-content: flex-start; gap: 0.3rem 0.45rem; }
+    /* Header row: always one line. Log Pick stays on the right. Cards are size
+       containers, so text shortens by card width, not screen width. Widths
+       below are the card minus its 34px of padding and border.
+       .card-full / .card-short come from cardText() in js/pick-card-header.js. */
+    .pick-card { container-type: inline-size; }
+    .pick-card-header { display: flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
+    .pick-card-status { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; justify-content: flex-start; gap: 0.45rem; }
     .pick-card-header .badge { min-width: 0; max-width: 100%; white-space: nowrap; }
     .pick-card-header .badge-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .pick-card-start-time { flex: 1 0 auto; text-align: center; white-space: nowrap; }
     .pick-card-header .log-pick-btn { flex-shrink: 0; margin-left: auto; }
+    .pick-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+    .pick-stats .pick-main { padding: 0.6rem 0.8rem; }
+    .meta-chip .card-full { color: inherit; font-weight: inherit; }
+    .card-short { display: none; }
+    @container (max-width: 335px) {
+      .pick-stats .pick-main { padding: 0.6rem 0.5rem; }
+    }
+    @container (max-width: 320px) {
+      .pick-stats .card-full { display: none; }
+      .pick-stats .card-short { display: inline; }
+    }
     @container (max-width: 305px) {
       .pick-card-header .log-pick-label { display: none; }
       .pick-card-header .log-pick-btn { padding: 0.35rem 0.6rem; }
     }
-    /* Too narrow for tag + game time + button: the time takes its own line. */
-    .pick-card-header.has-time { flex-wrap: wrap; }
-    @container (max-width: 240px) {
-      .pick-card-start-time { order: 1; flex-basis: 100%; grid-column: 1 / -1; text-align: left; }
-      .pick-card-header .log-pick-btn { grid-column: 3; }
+    @container (max-width: 255px) {
+      .card-full { display: none; }
+      .card-short { display: inline; }
+      .pick-card-header, .pick-card-status { gap: 0.3rem; }
+      .pick-card-header .badge { padding-left: 0.45rem; padding-right: 0.45rem; }
+      .pick-card-header .badge-live { gap: 0.3rem; }
+      .pick-stats .pick-main { padding: 0.6rem 0.45rem; }
+      .pick-meta-row .meta-chip { padding-left: 0.3rem; padding-right: 0.3rem; }
+      .live-status-bar { padding: 0.75rem 0.6rem; }
+      .live-status-row .badge { flex-shrink: 0; }
     }
 
     .live-status-bar { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.75rem 1rem; background: var(--gray-50); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -777,9 +800,9 @@
 
   <script src="js/nav.js?v=20261205"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261221"></script>
-  <script src="js/nfl-picks.js?v=20261221"></script>
-  <script src="js/nba-picks.js?v=20261221"></script>
+  <script src="js/pick-card-header.js?v=20261221b"></script>
+  <script src="js/nfl-picks.js?v=20261221b"></script>
+  <script src="js/nba-picks.js?v=20261221b"></script>
   <script>
     buildNav('predictions.html');
 
@@ -1284,20 +1307,20 @@
           </div>
           ${liveBarHTML}
           ${pitcherHTML}
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
-            <div class="pick-main" style="padding:0.6rem 0.8rem">
-              <div class="pick-label">Win Probability</div>
+          <div class="pick-stats">
+            <div class="pick-main">
+              <div class="pick-label">${cardText('Win Probability', 'Win Prob')}</div>
               <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:800;color:var(--gray-600)">${(conf*100).toFixed(1)}%</div>
             </div>
-            <div class="pick-main" style="padding:0.6rem 0.8rem">
-              <div class="pick-label">Market Implied</div>
+            <div class="pick-main">
+              <div class="pick-label">${cardText('Market Implied', 'Implied')}</div>
               <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:800;color:var(--gray-600)">${impliedPct}%</div>
             </div>
           </div>
           <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
             <div class="pick-meta-row">
               <div class="meta-chip">Edge: <span>${pick.edge>=0?'+':''}${pick.edge}%</span></div>
-              <div class="meta-chip">Line: <span>${fmtOdds(line)}</span></div>
+              <div class="meta-chip">${cardText('Line: ', '')}<span>${fmtOdds(line)}</span></div>
               <div class="meta-chip">${side}</div>
             </div>
             ${oddsSourceHTML(pick)}

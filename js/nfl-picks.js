@@ -18,7 +18,7 @@
 // that defines them and calls loadTodayNFL() -- see the <script src>
 // placement in both HTML files.
 //
-// oddsSourceHTML() comes from js/odds-source.js and pickCardHeaderHTML() from
+// oddsSourceHTML() comes from js/odds-source.js and pickCardHeaderHTML() / cardText() from
 // js/pick-card-header.js, both loaded before this file.
 
 // ── NFL ───────────────────────────────────────────────────────
@@ -297,7 +297,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NFL', team: pick.pick, odds: oddsLine, tag: week != null ? `WEEK ${week}` : '', li })}
+      ${pickCardHeaderHTML({ sport: 'NFL', team: pick.pick, odds: oddsLine, tag: week != null ? cardText(`WEEK ${week}`, `W${week}`) : '', li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
@@ -308,20 +308,20 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
         </div>
       </div>
       ${liveBarHTML}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Win Probability</div>
+      <div class="pick-stats">
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Win Probability', 'Win Prob')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${(conf*100).toFixed(1)}%</div>
         </div>
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Market Implied</div>
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Market Implied', 'Implied')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${impliedPct}%</div>
         </div>
       </div>
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
         <div class="pick-meta-row">
           <div class="meta-chip">Edge: <span>${pick.edge>=0?'+':''}${pick.edge}%</span></div>
-          <div class="meta-chip">Odds: <span>${fmtOdds(oddsLine)}</span></div>
+          <div class="meta-chip">${cardText('Odds: ', '')}<span>${fmtOdds(oddsLine)}</span></div>
           <div class="meta-chip">${side}</div>
         </div>
         ${oddsSourceHTML(pick)}
