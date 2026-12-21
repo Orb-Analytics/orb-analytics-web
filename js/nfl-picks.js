@@ -19,7 +19,8 @@
 // placement in both HTML files.
 //
 // oddsSourceHTML() comes from js/odds-source.js and pickCardHeaderHTML() / cardText() from
-// js/pick-card-header.js, both loaded before this file.
+// js/pick-card-header.js; atsRecordKey() / atsRecordHTML() /
+// loadAtsRecords() from js/ats-record.js. All are loaded before this file.
 
 // ── NFL ───────────────────────────────────────────────────────
 // Kept fully separate from the MLB functions above rather than
@@ -146,9 +147,12 @@ async function buildLiveInfoNFL(picks, events) {
     const status  = ev.status;
     const isLive  = status?.type?.state === 'in';
     const isFinal = status?.type?.state === 'post';
-    if (!isLive && !isFinal) return { isLive: false, isFinal: false, startTime: ev.date || null };
-
     const isPickHome = pick.pick === pick.home_team;
+    if (!isLive && !isFinal) {
+      const atsKey = atsRecordKey('football', 'nfl', ev, isPickHome ? 'home' : 'away');
+      return { isLive: false, isFinal: false, startTime: ev.date || null, atsKey };
+    }
+
     const home = comp?.competitors?.find(c => c.homeAway === 'home');
     const away = comp?.competitors?.find(c => c.homeAway === 'away');
     const awayScore = parseInt(away?.score ?? 0);
@@ -285,9 +289,9 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
           <span class="live-winprob-label">${pick.pick} <b>${li.winPct.toFixed(0)}%</b></span>
           <div class="live-winprob-bar"><div class="live-winprob-fill" style="width:${li.winPct.toFixed(0)}%"></div></div>
         </div>` : ''}
-      </div>` : '';
+      </div>` : atsRecordHTML(pick.pick, li?.atsKey);
 
-    return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
+    return `<div class="pick-card spread-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
       ${pickCardHeaderHTML({ sport: 'NFL', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
@@ -326,4 +330,5 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>
     </div>`;
   }).join('');
+  loadAtsRecords();
 }

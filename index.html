@@ -387,6 +387,12 @@
     .live-status-bar { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.75rem 1rem; background: var(--gray-50); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .live-status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .live-score { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 700; color: var(--text); }
+    .ats-vs { font-weight: 400; }
+    .ats-source { font-size: 0.75rem; color: var(--gray-600); white-space: nowrap; }
+    /* Spread cards: the score / record box takes any spare height, so the boxes
+       below it line up across a row of pregame, live and final cards. */
+    .spread-card .live-status-bar { flex: 1 0 auto; justify-content: center; }
+    .spread-card .live-status-row { min-height: 1.5rem; }
     .live-winprob-row { display: flex; align-items: center; gap: 0.5rem; }
     .live-winprob-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gray-600); white-space: nowrap; }
     .live-winprob-label b { color: var(--text); }
@@ -870,8 +876,9 @@
   <script src="js/nav.js?v=20261205"></script>
   <script src="js/odds-source.js?v=20261205"></script>
   <script src="js/pick-card-header.js?v=20261221g"></script>
-  <script src="js/nfl-picks.js?v=20261221g"></script>
-  <script src="js/nba-picks.js?v=20261221f"></script>
+  <script src="js/ats-record.js?v=20261221b"></script>
+  <script src="js/nfl-picks.js?v=20261221h"></script>
+  <script src="js/nba-picks.js?v=20261221h"></script>
   <script>
     buildNav('predictions.html');
 
