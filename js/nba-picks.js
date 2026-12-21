@@ -4,7 +4,7 @@
 // Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs,
 // goToGame, generatedAtBySport, updateLastUpdatedLabel, activeSport, todayModelLoadState,
 // updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js), oddsSourceHTML
-// (js/odds-source.js) and pickCardHeaderHTML / cardText (js/pick-card-header.js). Loaded before the inline script that calls loadTodayNBA().
+// (js/odds-source.js), pickCardHeaderHTML / cardText (js/pick-card-header.js) and atsRecordKey / atsRecordHTML / loadAtsRecords (js/ats-record.js). Loaded before the inline script that calls loadTodayNBA().
 //
 // predictions.json fields used: date, generated_at, picks[] with has_pick, pick, home_team, away_team, spread (picked
 // side), line (American price of the picked side), confidence (cover probability, regressed to the market), edge
@@ -59,9 +59,12 @@ async function buildLiveInfoNBA(picks, events) {
     const status  = ev.status;
     const isLive  = status?.type?.state === 'in';
     const isFinal = status?.type?.state === 'post';
-    if (!isLive && !isFinal) return { isLive: false, isFinal: false, startTime: ev.date || null };
-
     const isPickHome = pick.pick === pick.home_team;
+    if (!isLive && !isFinal) {
+      const atsKey = atsRecordKey('basketball', 'nba', ev, isPickHome ? 'home' : 'away');
+      return { isLive: false, isFinal: false, startTime: ev.date || null, atsKey };
+    }
+
     const home = comp?.competitors?.find(c => c.homeAway === 'home');
     const away = comp?.competitors?.find(c => c.homeAway === 'away');
     const awayScore = parseInt(away?.score ?? 0);
@@ -162,9 +165,9 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
           <span class="live-winprob-label">${pick.pick} <b>${li.winPct.toFixed(0)}%</b></span>
           <div class="live-winprob-bar"><div class="live-winprob-fill" style="width:${li.winPct.toFixed(0)}%"></div></div>
         </div>` : ''}
-      </div>` : '';
+      </div>` : atsRecordHTML(pick.pick, li?.atsKey);
 
-    return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
+    return `<div class="pick-card spread-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
       ${pickCardHeaderHTML({ sport: 'NBA', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
@@ -203,4 +206,5 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       </div>
     </div>`;
   }).join('');
+  loadAtsRecords();
 }
