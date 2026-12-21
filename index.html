@@ -94,7 +94,7 @@
       }
 
       /* The embedded tracker sidebar is desktop-only on this page --
-         mobile users log bets via tracker.html instead (see logPick()). */
+         mobile users have tracker.html instead. */
       .tracker-col {
         display: none !important;
       }
@@ -109,14 +109,6 @@
       /* Header card: label, title, timestamp and partner label centered */
       .predictions-header .predictions-header-top { justify-content: center; }
       .predictions-header-inner { text-align: center; }
-
-      /* Card top row: equal side columns keep the middle (game time) pill at
-         the card's center whatever the left badge says (SPREAD, WEEK 13, ...),
-         so NBA, NFL and MLB cards line up. A side too wide for half the row
-         keeps its natural width and the status badges wrap. */
-      .pick-card .pick-card-header { grid-template-columns: 1fr auto 1fr; }
-      .pick-card-status { flex-wrap: wrap; }
-      .pick-card-header .log-pick-btn { justify-self: end; }
 
       .summary-grid {
         grid-template-columns: repeat(2, 1fr) !important;
@@ -247,7 +239,7 @@
       .predictions-header .refresh-btn { display: none; }
     }
 
-    /* Close button on the Bet Tracker panel (the panel opens from Log Pick) */
+    /* Close button on the Bet Tracker panel (nothing on the page opens the panel now) */
     .tracker-close-btn {
       margin-left: auto; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
       width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
@@ -258,7 +250,7 @@
     /* ── Collapsed tracker: predictions-col takes full width, grid locks to 3 columns ── */
     .page-split.tracker-collapsed { grid-template-columns: 1fr; }
     .page-split.tracker-collapsed .tracker-col { display: none; }
-    .page-split.tracker-collapsed .picks-grid { grid-template-columns: repeat(3, 1fr); }
+    .page-split.tracker-collapsed .picks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     .predictions-header-top .section-label {
       font-weight: 700;
@@ -327,7 +319,12 @@
     }
     .picks-flow.is-merged > .sport-block,
     .picks-flow.is-merged .picks-grid { display: contents; }
-    .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(3, 1fr); }
+    .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Three columns next to the sidebar leave cards too narrow for one-line rows. */
+    @media (min-width: 769px) and (max-width: 1023px) {
+      .page-split.tracker-collapsed .picks-grid,
+      .page-split.tracker-collapsed .picks-flow.is-merged { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 
     .pick-card {
       background: var(--surface);
@@ -344,12 +341,48 @@
     .pick-card:hover { border-color: var(--hover-border); box-shadow: var(--glow); }
     .pick-card.is-live { border-color: rgba(239,68,68,0.3); }
 
-    .pick-card-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
-    .pick-card-status { display: flex; align-items: center; justify-content: flex-start; gap: 0.45rem; }
-    .pick-card-status .badge { flex-shrink: 0; }
-    .pick-card-start-time { min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pick-card-start-time .badge { max-width: 100%; }
-    .pick-card-header .log-pick-btn { flex-shrink: 0; }
+    /* Header row: always one line. Tag on the left, league on the right, and the
+       game clock or start time between them with equal gaps on both sides.
+       Cards are size containers, so text shortens by card width, not screen
+       width. Widths below are the card minus its 34px of padding and border.
+       .card-full / .card-short come from cardText() in js/pick-card-header.js. */
+    .pick-card { container-type: inline-size; }
+    .pick-card-header { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
+    .pick-card-left, .pick-card-middle, .pick-card-league { display: flex; min-width: 0; }
+    /* Pills are at least a set share of the row, so they widen with the card and
+       short ones (ML, NBA) don't leave big gaps. */
+    .pick-card-header .badge { min-width: 27cqi; max-width: 100%; justify-content: center; white-space: nowrap; padding: 0.3rem 0.6rem; }
+    .pick-card-header .pick-card-middle .badge { min-width: 33cqi; }
+    .pick-card-header .badge-live { padding: 0.3rem 0.85rem; }
+    .pick-card-header .badge-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .pick-card-league { flex-shrink: 0; }
+    .pick-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+    .pick-stats .pick-main { padding: 0.6rem 0.8rem; }
+    .meta-chip .card-full { color: inherit; font-weight: inherit; }
+    .card-short { display: none; }
+    @container (max-width: 335px) {
+      .pick-stats .pick-main { padding: 0.6rem 0.5rem; }
+    }
+    @container (max-width: 320px) {
+      .pick-stats .card-full { display: none; }
+      .pick-stats .card-short { display: inline; }
+    }
+    @container (max-width: 300px) {
+      .pick-card-header .badge { min-width: 20cqi; }
+    }
+    @container (max-width: 275px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
+      .pick-card-header .badge-live { gap: 0.3rem; }
+    }
+    @container (max-width: 255px) {
+      .card-full { display: none; }
+      .card-short { display: inline; }
+      .pick-card-header { gap: 0.3rem; }
+      .pick-stats .pick-main { padding: 0.6rem 0.45rem; }
+      .pick-meta-row .meta-chip { padding-left: 0.3rem; padding-right: 0.3rem; }
+      .live-status-bar { padding: 0.75rem 0.6rem; }
+      .live-status-row .badge { flex-shrink: 0; }
+    }
 
     .live-status-bar { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.75rem 1rem; background: var(--gray-50); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .live-status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -372,15 +405,6 @@
     .pick-team-info { display: flex; flex-direction: column; gap: 0.1rem; }
     .pick-team-name { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; color: var(--text); }
     .pick-team-side { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gray-600); letter-spacing: 0.06em; }
-
-    .log-pick-btn {
-      background: var(--gray-100); border: 1px solid var(--border); color: var(--gray-600);
-      font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.85rem;
-      border-radius: 7px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.2s;
-    }
-    .log-pick-btn:hover { background: var(--gray-200); border-color: var(--gray-300); }
-    body.dark .log-pick-btn { background: var(--gray-100); border-color: var(--border); color: var(--gray-600); }
-    body.dark .log-pick-btn:hover { background: var(--gray-200); border-color: var(--gray-300); }
 
     .pick-main {
       background: var(--gray-50); border: 1px solid var(--border);
@@ -845,8 +869,9 @@
 
   <script src="js/nav.js?v=20261205"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/nfl-picks.js?v=20261204"></script>
-  <script src="js/nba-picks.js?v=20261204"></script>
+  <script src="js/pick-card-header.js?v=20261221f"></script>
+  <script src="js/nfl-picks.js?v=20261221f"></script>
+  <script src="js/nba-picks.js?v=20261221f"></script>
   <script>
     buildNav('predictions.html');
 
@@ -1340,14 +1365,7 @@
           </div>` : '';
 
         return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=baseball&slug=mlb&league=mlb')" style="cursor:pointer">
-          <div class="pick-card-header">
-            <div class="pick-card-status">
-              ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
-              ${(!li || (!li.isLive && !li.isFinal)) ? '<span class="badge badge-final pick-card-upcoming">Upcoming</span>' : ''}
-            </div>
-            <div class="pick-card-start-time">${(!li || (!li.isLive && !li.isFinal)) && li?.startTime ? `<span class="badge badge-final">${fmtGameTime(li.startTime)}</span>` : ''}</div>
-            <button class="log-pick-btn" onclick="event.stopPropagation(); logPick('${pick.pick}','MLB',${line})">＋ Log Pick</button>
-          </div>
+          ${pickCardHeaderHTML({ sport: 'MLB', li })}
           <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
           <div class="pick-team-hero">
             <div style="display:flex;align-items:center;gap:0.85rem">
@@ -1359,20 +1377,20 @@
           </div>
           ${liveBarHTML}
           ${pitcherHTML}
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
-            <div class="pick-main" style="padding:0.6rem 0.8rem">
-              <div class="pick-label">Win Probability</div>
+          <div class="pick-stats">
+            <div class="pick-main">
+              <div class="pick-label">${cardText('Win Probability', 'Win Prob')}</div>
               <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:800;color:var(--gray-600)">${(conf*100).toFixed(1)}%</div>
             </div>
-            <div class="pick-main" style="padding:0.6rem 0.8rem">
-              <div class="pick-label">Market Implied</div>
+            <div class="pick-main">
+              <div class="pick-label">${cardText('Market Implied', 'Implied')}</div>
               <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:800;color:var(--gray-600)">${impliedPct}%</div>
             </div>
           </div>
           <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
             <div class="pick-meta-row">
               <div class="meta-chip">Edge: <span>${pick.edge>=0?'+':''}${pick.edge}%</span></div>
-              <div class="meta-chip">Line: <span>${fmtOdds(line)}</span></div>
+              <div class="meta-chip">${cardText('Line: ', '')}<span>${fmtOdds(line)}</span></div>
               <div class="meta-chip">${side}</div>
             </div>
             ${oddsSourceHTML(pick)}
@@ -1962,30 +1980,6 @@
       }).join('');
     }
 
-    function logPick(pick, sport, odds) {
-      // Mobile has no embedded tracker sidebar (see .tracker-col mobile
-      // rule) -- send the bet to tracker.html itself, prefilled and ready
-      // to log, instead of trying to reveal an in-page panel that isn't
-      // there.
-      const isMobile = window.matchMedia('(max-width: 768px), (max-height: 500px) and (orientation: landscape)').matches;
-      if (isMobile) {
-        const params = new URLSearchParams({ pick: pick + ' ML', sport, odds });
-        window.location.href = `tracker.html?${params.toString()}`;
-        return;
-      }
-      document.getElementById('t-pick').value  = pick + ' ML';
-      document.getElementById('t-sport').value = sport;
-      document.getElementById('t-type').value  = 'Moneyline';
-      document.getElementById('t-odds').value  = odds;
-      updateOddsHint();
-      // The tracker sidebar starts collapsed on desktop (closed with its ✕)
-      // -- un-hide it before scrolling the field into view.
-      const pageSplit = document.getElementById('page-split');
-      if (pageSplit && pageSplit.classList.contains('tracker-collapsed')) toggleTracker();
-      document.getElementById('t-pick').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      document.getElementById('t-pick').focus();
-    }
-
     async function tDeleteBet(id) {
       tBets = tBets.filter(b => b.id !== id);
       if (window.currentUser && window.orbDeleteBet) {
@@ -2026,7 +2020,7 @@
       tRefresh();
     }
 
-    // ── Desktop tracker panel (opened by Log Pick, closed by its ✕) ──
+    // ── Desktop tracker panel (starts collapsed; nothing on the page opens it now) ──
     function toggleTracker() {
       document.getElementById('page-split').classList.toggle('tracker-collapsed');
     }

@@ -1,10 +1,10 @@
 // NBA picks (spread model): fetch, ESPN live-score matching, and render today's cards into #picks-container-nba.
 // Same card structure as js/nfl-picks.js (header badges, live score + cover badge, probability boxes, edge/odds/side
 // chips, odds source, edge bar, click-through to the game page); kept as its own file like nfl-picks.js.
-// Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs, logPick,
+// Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs,
 // goToGame, generatedAtBySport, updateLastUpdatedLabel, activeSport, todayModelLoadState,
-// updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js) and oddsSourceHTML
-// (js/odds-source.js). Loaded before the inline script that calls loadTodayNBA().
+// updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js), oddsSourceHTML
+// (js/odds-source.js) and pickCardHeaderHTML / cardText (js/pick-card-header.js). Loaded before the inline script that calls loadTodayNBA().
 //
 // predictions.json fields used: date, generated_at, picks[] with has_pick, pick, home_team, away_team, spread (picked
 // side), line (American price of the picked side), confidence (cover probability, regressed to the market), edge
@@ -165,14 +165,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
-      <div class="pick-card-header">
-        <div class="pick-card-status">
-          <span class="badge badge-final">SPREAD</span>
-          ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
-        </div>
-        <div class="pick-card-start-time">${(!li || (!li.isLive && !li.isFinal)) && li?.startTime ? `<span class="badge badge-final">${fmtGameTime(li.startTime)}</span>` : ''}</div>
-        <button class="log-pick-btn" onclick="event.stopPropagation(); logPick('${pick.pick}','NBA',${oddsLine})">＋ Log Pick</button>
-      </div>
+      ${pickCardHeaderHTML({ sport: 'NBA', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
@@ -183,20 +176,20 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
         </div>
       </div>
       ${liveBarHTML}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Cover Probability</div>
+      <div class="pick-stats">
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Cover Probability', 'Cover Prob')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${(conf * 100).toFixed(1)}%</div>
         </div>
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Market Implied</div>
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Market Implied', 'Implied')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${impliedPct}%</div>
         </div>
       </div>
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
         <div class="pick-meta-row">
           <div class="meta-chip">Edge: <span>${fmtEdgeNBA(edgePct)}</span></div>
-          <div class="meta-chip">Odds: <span>${fmtOdds(oddsLine)}</span></div>
+          <div class="meta-chip">${cardText('Odds: ', '')}<span>${fmtOdds(oddsLine)}</span></div>
           <div class="meta-chip">${side}</div>
         </div>
         ${oddsSourceHTML(pick)}
