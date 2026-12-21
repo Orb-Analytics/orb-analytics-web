@@ -799,7 +799,7 @@
   <script src="js/pick-card-header.js?v=20261221g"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
   <script src="js/nfl-picks.js?v=20261221h"></script>
-  <script src="js/nba-picks.js?v=20261221h"></script>
+  <script src="js/nba-picks.js?v=20261221i"></script>
   <script>
     buildNav('predictions.html');
 
@@ -1786,8 +1786,8 @@
           : activeSport === 'all' ? 'ML' : '—';
         return `<tr>
           <td data-label="Date" style="font-family:var(--font-mono);font-size:0.875rem;white-space:nowrap;color:var(--gray-600)">${p.date}</td>
-          <td data-label="Matchup" style="font-size:0.875rem;white-space:nowrap">${p.away_team} @ ${p.home_team}</td>
-          <td data-label="Pick" style="font-weight:600;font-size:0.875rem;white-space:nowrap">${p.pick} <span style="color:var(--gray-600);font-size:0.8125rem">${side}</span></td>
+          <td data-label="Matchup" style="font-size:0.875rem;white-space:nowrap">${historyTeamAbbr(p.away_team)} @ ${historyTeamAbbr(p.home_team)}</td>
+          <td data-label="Pick" style="font-weight:600;font-size:0.875rem;white-space:nowrap">${historyTeamAbbr(p.pick)} <span style="color:var(--gray-600);font-size:0.8125rem">${side}</span></td>
           ${showLine ? `<td data-label="Line" style="font-family:var(--font-mono);font-size:0.875rem">${spread}</td>` : ''}
           <td data-label="Odds" style="font-family:var(--font-mono);font-size:0.875rem">${fmtOdds(p.line)}</td>
           ${showEdge ? `<td data-label="Edge" style="font-family:var(--font-mono);font-size:0.875rem;color:var(--purple-300)">${p.edge!=null?`${p.edge>=0?'+':''}${p.edge}%`:'—'}</td>` : ''}
