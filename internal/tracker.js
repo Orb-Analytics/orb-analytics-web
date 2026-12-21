@@ -1,12 +1,7 @@
-/* v1 model book.
-   Chart treatment is the Benites Capital performance chart: an SVG line,
-   range pills in the card header, labels on the right, a hairline grid,
-   and a hover readout. Gains are Orb purple. Losses are graphite.
-   Stakes are 1.5% of the book and P&L uses the posted American line.
-   Novig fills, closing numbers, and clocks stay sample unless a staff
-   member is signed in and the trading bot has a matching record
-   (internal/firebase-internal.js, see renderLive). Later work is
-   listed in ROADMAP.md.
+/* Bankroll Portfolio: the real Novig account.
+   Signed-in staff only; data comes live from the trading bot's records
+   (firebase-internal.js -> tracker-data.js). The chart is cumulative profit
+   after fees, starting at $0. Signed out, nothing is drawn.
 */
 (function () {
   const PRESETS = {
@@ -23,20 +18,17 @@
     { key: 'placedAt', label: 'Date', align: 'left' },
     { key: 'sport', label: 'Sport', align: 'left', filter: 'focus' },
     { key: 'pick', label: 'Pick', align: 'left' },
-    { key: 'type', label: 'Type', align: 'left', filter: 'type' },
     { key: 'line', label: 'Line' },
-    { key: 'odds', label: 'Odds' },
-    { key: 'stakePct', label: 'Stake' },
+    { key: 'odds', label: 'Fill' },
+    { key: 'stakeDollars', label: 'Stake' },
     { key: 'result', label: 'Result', align: 'left', filter: 'result' },
-    { key: 'clv', label: 'CLV' },
     { key: 'pnlDollars', label: 'P&L' },
-    { key: 'latencyMs', label: 'Signal to bet', sample: true }
+    { key: 'latencyMs', label: 'Time to trade' }
   ];
 
   const MODELS = [
     { id: 'NFL', color: '#9A29E9' },
-    { id: 'NBA', color: '#D97706' },
-    { id: 'MLB', color: '#0284C7' }
+    { id: 'NBA', color: '#D97706' }
   ];
 
   const state = {
@@ -44,10 +36,7 @@
     preset: 'all',
     focus: 'all',
     ma: false,
-    sport: 'all',
-    model: 'all',
     result: 'all',
-    type: 'all',
     sortKey: 'placedAt',
     sortDir: 'desc',
     openId: null,
@@ -111,11 +100,11 @@
   }
 
   function formatAxisMoney(n) {
-    const v = Math.round(n);
+    const v = Math.abs(n) < 10 ? Math.round(n * 100) / 100 : Math.round(n);
     const sign = v < 0 ? '-' : '';
     const abs = Math.abs(v);
     if (abs >= 1000) return sign + '$' + Math.round(abs / 1000) + 'k';
-    return sign + '$' + abs.toLocaleString('en-US');
+    return sign + '$' + (abs % 1 ? abs.toFixed(2) : abs.toLocaleString('en-US'));
   }
 
   function formatPct(n, digits) {
@@ -157,10 +146,6 @@
     return Number(n) > 0 ? 'up' : 'dn';
   }
 
-  function mark(sample, text) {
-    return sample ? text + '<span class="sample-mark" title="Sample">*</span>' : text;
-  }
-
   function logoHTML(sport, name, size) {
     const teams = window.OrbTeams;
     const url = teams ? teams.url(sport, name) : null;
@@ -192,86 +177,35 @@
     return leagueHTML(bet.sport, 'logo-inline');
   }
 
-  function betType(bet) {
-    const pick = String(bet.pick || '').trim().toLowerCase();
-    if (pick === 'over' || pick === 'o' || pick.indexOf('over') === 0) return 'Total';
-    if (pick === 'under' || pick === 'u' || pick.indexOf('under') === 0) return 'Total';
-    if (bet.modelSpread == null) return 'ML';
-    return 'Spread';
-  }
-
-  function lineNumber(bet) {
-    const type = betType(bet);
-    if (type === 'ML' || bet.modelSpread == null) return null;
-    return bet.modelSpread;
-  }
-
   function lineText(bet) {
-    const type = betType(bet);
-    if (type === 'ML') return null;
-    const n = lineNumber(bet);
-    if (n == null) return null;
-    if (type === 'Total') {
-      const under = String(bet.pick || '').trim().toLowerCase().indexOf('u') === 0;
-      return (under ? 'U ' : 'O ') + Math.abs(Number(n)).toFixed(1);
-    }
-    return formatSpread(n);
+    return bet.line == null ? null : formatSpread(bet.line);
   }
 
-  // NBA `clv` is spread points: how far the number moved toward the pick
-  // from the morning line to tip-off. Same reading as the public history table.
-  function realClv(bet) {
-    if (!bet || bet.sport !== 'NBA' || !bet.file || bet.file.clv == null) return null;
-    return bet.file.clv;
-  }
-
-  function formatClv(v, digits) {
-    const d = digits == null ? 1 : digits;
-    const r = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : Number(v);
-    return (r > 0 ? '+' : '') + r.toFixed(d) + ' pts';
-  }
-
-  function postedText(bet) {
-    const price = formatAmerican(bet.modelAmerican);
-    if (bet.modelSpread == null) return 'ML ' + price;
-    return formatSpread(bet.modelSpread) + ' · ' + price;
-  }
-
-  function novigText(bet) {
-    const line = bet.market === 'Moneyline' || bet.novigSpread == null ? 'ML' : formatSpread(bet.novigSpread);
-    return line + ' · ' + formatAmerican(bet.novigAmerican);
+  function sum(rows, key) {
+    return rows.reduce(function (s, b) { return s + (b[key] || 0); }, 0);
   }
 
   function modelSummary(picks) {
-    const rows = picks.map(function (b) { return { result: b.result, units: b.units || 0 }; });
-    const pushes = picks.filter(function (b) { return b.result === 'Push'; }).length;
-    if (window.OrbModelRoi) {
-      const summary = OrbModelRoi.computeSummary(rows);
-      return {
-        wins: summary.wins,
-        losses: summary.losses,
-        pushes: pushes,
-        winRate: summary.total_picks ? Number(summary.win_rate) : null,
-        units: summary.total_units,
-        roi: OrbModelRoi.roiFromSummary(summary)
-      };
-    }
-    const wins = picks.filter(function (b) { return b.result === 'Win'; }).length;
-    const losses = picks.filter(function (b) { return b.result === 'Loss'; }).length;
-    const graded = wins + losses;
-    const units = picks.reduce(function (sum, b) { return sum + (b.units || 0); }, 0);
+    const count = function (result) { return picks.filter(function (b) { return b.result === result; }).length; };
+    const wins = count('Win');
+    const losses = count('Loss');
+    const staked = sum(picks, 'stakeDollars');
+    const net = sum(picks, 'pnlDollars');
     return {
       wins: wins,
       losses: losses,
-      pushes: pushes,
-      winRate: graded ? (wins / graded) * 100 : null,
-      units: Math.round(units * 100) / 100,
-      roi: graded ? (units / graded) * 100 : null
+      pushes: count('Push'),
+      winRate: wins + losses ? (wins / (wins + losses)) * 100 : null,
+      staked: staked,
+      fees: sum(picks, 'feeDollars'),
+      net: net,
+      units: sum(picks, 'units'),
+      roi: staked ? (net / staked) * 100 : null
     };
   }
 
   function equityBefore(sorted, start) {
-    let eq = state.book.policy.startingBankroll;
+    let eq = 0;
     if (!start) return eq;
     const t = startOfDay(start).getTime();
     for (let i = 0; i < sorted.length; i++) {
@@ -296,20 +230,15 @@
     return { start: addMonths(now, months[state.preset]), end: end };
   }
 
+  // Largest drop in profit from a high point. The book starts at $0.
   function maxDrawdown(values) {
-    if (!values.length) return { pct: 0, dollars: 0 };
-    let peak = values[0];
+    let peak = 0;
     let dollars = 0;
-    let pct = 0;
     values.forEach(function (y) {
       if (y > peak) peak = y;
-      const drop = peak - y;
-      if (drop > dollars) {
-        dollars = drop;
-        pct = peak > 0 ? drop / peak : 0;
-      }
+      if (peak - y > dollars) dollars = peak - y;
     });
-    return { pct: pct, dollars: dollars };
+    return dollars;
   }
 
   function niceTicks(lo, hi, count) {
@@ -340,7 +269,7 @@
     bets.forEach(function (b) {
       if (startOfDay(b.gameDate).getTime() < t && b.pnlDollars != null) prior += b.pnlDollars;
     });
-    return state.book.policy.startingBankroll + prior;
+    return prior;
   }
 
   // One close per calendar day. Empty days keep the previous close, so a
@@ -454,11 +383,7 @@
     if (!built.inWindow.length) note = 'No settled bets in this window. The line is the book carried forward. ' + note;
     else if (built.clipped) note = 'Record starts ' + formatDate(built.start) + ', so this ' + PRESETS[state.preset] + ' view begins there. ' + note;
     if (state.ma) note += ' The dashed line is the 7-day average of the daily closes.';
-    note += ' Each pick stakes 1.5% of the book on its game date. Dollar P&L uses the posted line.';
-    if (state.focus !== 'all') note += ' ' + state.focus + ' is tracked as its own book from the same starting bankroll.';
-    const bookNow = state.focus === 'all'
-      ? (book.settled.length ? book.settled[book.settled.length - 1].runningEquity : book.policy.startingBankroll)
-      : book.policy.startingBankroll + focused.reduce(function (s, b) { return s + (b.pnlDollars || 0); }, 0);
+    note += ' Profit after fees on settled Novig bets, by game date, starting at $0.';
 
     return {
       range: range,
@@ -467,9 +392,7 @@
       daily: daily,
       points: plotted,
       note: note,
-      bookNow: bookNow,
       periodChange: periodChange,
-      periodPct: atStart ? (periodChange / atStart) * 100 : null,
       drawdown: maxDrawdown(daily.map(function (p) { return p.y; })),
       summary: modelSummary(built.inWindow),
       color: state.focus === 'all' ? '#9A29E9' : (MODELS.find(function (m) { return m.id === state.focus; }) || MODELS[0]).color
@@ -499,7 +422,7 @@
     const ys = points.map(function (p) { return p.y; });
     let lo = Math.min.apply(null, ys);
     let hi = Math.max.apply(null, ys);
-    const yPad = Math.max((hi - lo) * 0.08, 2500);
+    const yPad = Math.max((hi - lo) * 0.08, 1);
     lo -= yPad;
     hi += yPad;
     const innerW = W - pad.l - pad.r;
@@ -542,7 +465,7 @@
     g += '<line id="xh" y1="' + pad.t + '" y2="' + (H - pad.b) + '" stroke="' + ink + '" stroke-dasharray="3 3" visibility="hidden"/>';
     g += '<circle id="xd" r="4.5" fill="' + accent + '" stroke="' + (dark ? '#1C1C1F' : '#FFFFFF') + '" stroke-width="2" visibility="hidden"/>';
 
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Book value over the selected range">' + g + '</svg>';
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative profit over the selected range">' + g + '</svg>';
     const tip = document.createElement('div');
     tip.className = 'tip';
     tip.hidden = true;
@@ -600,53 +523,26 @@
     svg.addEventListener('pointerleave', hide);
   }
 
-  function kpi(label, value, sub, sample, valueClass) {
-    return '<article class="kpi"><div class="n"><span>' + esc(label) + '</span>' +
-      (sample ? '<span class="sample-pill">Sample</span>' : '') +
-      '</div><div class="v ' + (valueClass || '') + '">' + value + '</div><div class="s">' + sub + '</div></article>';
+  function kpi(label, value, sub, valueClass) {
+    return '<article class="kpi"><div class="n"><span>' + esc(label) + '</span></div><div class="v ' + (valueClass || '') + '">' + value + '</div><div class="s">' + sub + '</div></article>';
   }
 
   function renderKpis(view) {
     const s = view.summary;
     const label = PRESETS[state.preset];
-    const roiText = s.roi == null ? '—' : formatPct(s.roi, 2);
-    const wr = s.winRate == null ? 'No graded picks' : s.winRate.toFixed(1) + '% win rate';
+    const open = view.windowBets.filter(function (b) { return b.result === 'Pending'; });
+    const timed = view.windowBets.filter(function (b) { return b.latencyMs != null; })
+      .map(function (b) { return b.latencyMs; }).sort(function (a, b) { return a - b; });
+    const wr = s.winRate == null ? 'No graded bets' : s.winRate.toFixed(1) + '% win rate';
     $('kpis').innerHTML = [
-      kpi('Book value', esc(formatMoney(view.bookNow)), esc(formatMoney(view.periodChange, true)) + ' in ' + label, state.book.equityIsSample, ''),
-      kpi('P&L · ' + label, esc(formatMoney(view.periodChange, true)), 'Posted line, 1.5% of bankroll', state.book.equityIsSample, tone(view.periodChange)),
-      kpi('ROI', esc(roiText), esc((s.units > 0 ? '+' : '') + Number(s.units).toFixed(2) + ' units, real'), false, tone(s.roi)),
-      kpi('Record', esc(s.wins + '-' + s.losses + '-' + s.pushes), esc(wr), false, ''),
-      kpi('Max drawdown', esc((view.drawdown.pct * 100).toFixed(1) + '%'), esc(formatMoney(view.drawdown.dollars)) + ' from peak', state.book.equityIsSample, view.drawdown.pct > 0 ? 'dn' : ''),
-      kpi('Stake', (state.book.policy.stakePct * 100).toFixed(1) + '%', 'Of the bankroll when the pick is placed', false, ''),
-      sampleTiles(view)
-    ].join('');
-  }
-
-  function sampleTiles(view) {
-    const timedBets = view.windowBets.filter(function (b) { return b.latencyMs != null; });
-    const latSample = !timedBets.length || timedBets.some(function (b) { return b.sample.latency; });
-    const timed = timedBets.map(function (b) { return b.latencyMs; }).sort(function (a, b) { return a - b; });
-    const med = percentile(timed, 0.5);
-    const p90 = percentile(timed, 0.9);
-    const latValue = timed.length ? esc(formatLatency(med)) + (latSample ? '<span class="sample-mark">*</span>' : '') : '—';
-    const latSub = timed.length
-      ? 'Median of ' + timed.length + ' placements. 90th is ' + formatLatency(p90) + '.'
-      : 'No placements in this window.';
-    let clvValue = '<span class="dash">—</span>';
-    let clvSub = 'NBA only';
-    let clvTone = '';
-    if (state.focus !== 'NFL' && state.focus !== 'MLB') {
-      const rows = view.windowSettled.filter(function (b) { return realClv(b) != null; });
-      clvSub = 'NBA only · ' + rows.length + ' picks';
-      if (rows.length) {
-        const avg = rows.reduce(function (s, b) { return s + realClv(b); }, 0) / rows.length;
-        clvValue = esc(formatClv(avg, 2));
-        clvTone = tone(avg);
-      }
-    }
-    return [
-      kpi('Signal to bet', latValue, esc(latSub), latSample, ''),
-      kpi('Avg CLV', clvValue, esc(clvSub), false, clvTone)
+      kpi('Profit · ' + label, esc(formatMoney(s.net, true)), 'After ' + esc(formatMoney(s.fees)) + ' in fees', tone(s.net)),
+      kpi('ROI', s.roi == null ? '—' : esc(formatPct(s.roi, 2)), 'Profit ÷ amount staked', tone(s.roi)),
+      kpi('Record', esc(s.wins + '-' + s.losses + '-' + s.pushes), esc(wr), ''),
+      kpi('Staked', esc(formatMoney(s.staked)), 'On settled bets', ''),
+      kpi('Open', String(open.length), esc(formatMoney(sum(open, 'stakeDollars') + sum(open, 'feeDollars'))) + ' at risk', ''),
+      kpi('Time to trade', timed.length ? esc(formatLatency(percentile(timed, 0.5))) : '—',
+        timed.length ? esc('Median of ' + timed.length + '. 90th is ' + formatLatency(percentile(timed, 0.9)) + '.') : 'No timed orders in this window.', ''),
+      kpi('Max drawdown', esc(formatMoney(view.drawdown)), 'From a profit high', view.drawdown > 0 ? 'dn' : '')
     ].join('');
   }
 
@@ -656,9 +552,8 @@
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    const pctText = view.periodPct == null ? '' : formatPct(view.periodPct, 1);
-    $('range-chg').innerHTML = pctText ? '<span class="' + tone(view.periodPct) + '">' + esc(pctText) + '</span>' : '';
-    $('chart-name').textContent = 'Book value';
+    $('range-chg').innerHTML = '<span class="' + tone(view.periodChange) + '">' + esc(formatMoney(view.periodChange, true)) + '</span>';
+    $('chart-name').textContent = 'Cumulative profit';
     $('chart-note').textContent = view.note;
     state.points = view.points;
     state.color = view.color;
@@ -698,20 +593,17 @@
       const plotted = useWeekly() ? toWeekly(built.daily) : built.daily;
       const summary = modelSummary(built.inWindow);
       const dd = maxDrawdown(built.daily.map(function (p) { return p.y; }));
-      const atStart = modelEquityBefore(bets, built.start);
-      const endY = built.daily.length ? built.daily[built.daily.length - 1].y : atStart;
-      const bookPct = atStart ? ((endY - atStart) / atStart) * 100 : null;
-      const perf = bookPct == null ? '—' : formatPct(bookPct, 2);
+      const perf = formatMoney(summary.net, true);
       const units = (summary.units > 0 ? '+' : '') + Number(summary.units).toFixed(2) + 'u';
       const wr = summary.winRate == null ? '—' : summary.winRate.toFixed(1) + '%';
       return '<button type="button" class="model' + (state.focus === model.id ? ' on' : '') + '" data-focus="' + model.id + '">' +
-        '<div class="mh"><span class="mh-name">' + leagueHTML(model.id) + '<b>' + model.id + '</b></span><span class="' + tone(bookPct) + '">' + esc(perf) + '</span></div>' +
+        '<div class="mh"><span class="mh-name">' + leagueHTML(model.id) + '<b>' + model.id + '</b></span><span class="' + tone(summary.net) + '">' + esc(perf) + '</span></div>' +
         '<div class="spark">' + sparkline(plotted, model.color) + '</div>' +
         '<div class="mstats">' +
         '<div><div class="k">Units</div><div class="v ' + tone(summary.units) + '">' + esc(units) + '</div></div>' +
         '<div><div class="k">Record</div><div class="v">' + summary.wins + '-' + summary.losses + '-' + summary.pushes + '</div></div>' +
         '<div><div class="k">Win rate</div><div class="v">' + esc(wr) + '</div></div>' +
-        '<div><div class="k">Drawdown</div><div class="v dn">' + (dd.pct * 100).toFixed(1) + '%</div></div>' +
+        '<div><div class="k">Drawdown</div><div class="v dn">' + esc(formatMoney(dd)) + '</div></div>' +
         '</div></button>';
     }).join('');
   }
@@ -730,14 +622,7 @@
     focus: [
       { id: 'all', label: 'All' },
       { id: 'NFL', label: 'NFL' },
-      { id: 'NBA', label: 'NBA' },
-      { id: 'MLB', label: 'MLB' }
-    ],
-    type: [
-      { id: 'all', label: 'All' },
-      { id: 'Spread', label: 'Spread' },
-      { id: 'ML', label: 'ML' },
-      { id: 'Total', label: 'Total' }
+      { id: 'NBA', label: 'NBA' }
     ],
     result: [
       { id: 'all', label: 'All' },
@@ -749,7 +634,7 @@
   };
 
   function filtersActive() {
-    return state.focus !== 'all' || state.type !== 'all' || state.result !== 'all';
+    return state.focus !== 'all' || state.result !== 'all';
   }
 
   function filterState(name) {
@@ -766,21 +651,13 @@
 
   function passesLog(bet) {
     if (state.focus !== 'all' && bet.sport !== state.focus) return false;
-    if (state.sport !== 'all' && bet.sport !== state.sport) return false;
-    if (state.model !== 'all' && bet.model !== state.model) return false;
     if (state.result !== 'all' && bet.result !== state.result) return false;
-    if (state.type !== 'all' && betType(bet) !== state.type) return false;
     return true;
   }
 
   function sortValue(bet, key) {
-    if (key === 'placedAt') return bet.gameDate ? bet.gameDate.getTime() : 0;
-    if (key === 'pick') return bet.pick || '';
-    if (key === 'type') return betType(bet);
-    if (key === 'line') return lineNumber(bet);
-    if (key === 'odds') return bet.modelAmerican;
-    if (key === 'clv') return realClv(bet);
-    if (key === 'result') return bet.result || '';
+    if (key === 'placedAt') return bet.gameDate.getTime();
+    if (key === 'odds') return bet.fillAmerican;
     const v = bet[key];
     return v == null ? null : v;
   }
@@ -788,10 +665,6 @@
   function headerCell(col) {
     const on = state.sortKey === col.key;
     const arrow = on ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
-    const stillSample = col.key === 'latencyMs'
-      ? !state.windowBets.length || state.windowBets.some(function (b) { return b.sample.latency; })
-      : col.sample;
-    const sample = stillSample ? '<span class="sample-mark" title="Sample">*</span>' : '';
     const text = col.align === 'left';
     const filtered = col.filter && filterState(col.filter) !== 'all';
     const open = col.filter && state.menu === col.filter;
@@ -811,7 +684,7 @@
     }
     return '<th scope="col" class="' + (text ? 'col-text' : '') + (on ? ' on' : '') + (filtered ? ' filtered' : '') + '">' +
       '<div class="th-in' + (text ? '' : ' right') + '">' +
-      '<button type="button" class="sort-btn" data-sort="' + col.key + '">' + esc(col.label) + sample + '<span>' + arrow + '</span></button>' +
+      '<button type="button" class="sort-btn" data-sort="' + col.key + '">' + esc(col.label) + '<span>' + arrow + '</span></button>' +
       caret + '</div>' + menu + '</th>';
   }
 
@@ -848,32 +721,23 @@
     }
     empty.hidden = true;
 
+    const dash = '<span class="dash">—</span>';
     const html = [];
     sorted.forEach(function (bet) {
       const open = state.openId === bet.id;
-      const pnl = bet.pnlDollars == null
-        ? '<span class="dash">—</span>'
-        : mark(bet.sample.pnl, esc(formatMoney(bet.pnlDollars, true)));
       const line = lineText(bet);
-      const clv = realClv(bet);
-      const clvCell = clv == null
-        ? '<span class="dash">—</span>'
-        : '<span class="' + tone(clv) + '">' + esc(formatClv(clv, 1)) + '</span>';
       html.push(
         '<tr class="bet' + (open ? ' open' : '') + '" data-id="' + esc(bet.id) + '" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<td class="col-text">' + esc(formatDate(bet.gameDate)) + '</td>' +
         '<td class="col-text">' + esc(bet.sport) + '</td>' +
         '<td class="col-text"><span class="pick-with">' + exposureLogo(bet) +
           '<span class="stack"><span class="tk">' + esc(bet.pick) + '</span><span class="nm">' + esc(bet.matchup) + '</span></span></span></td>' +
-        '<td class="col-text">' + esc(betType(bet)) + '</td>' +
-        '<td class="num">' + (line ? esc(line) : '<span class="dash">—</span>') + '</td>' +
-        '<td class="num">' + esc(formatAmerican(bet.modelAmerican)) + '</td>' +
-        '<td class="num">' + esc((bet.stakePct * 100).toFixed(2) + '%') + '</td>' +
-        '<td class="col-text ' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) +
-          (bet.manual ? '<span class="manual-mark" title="' + esc(bet.manual.note || '') + '">' + esc(bet.manual.source === 'live-score' ? 'live score' : 'manual') + '</span>' : '') + '</td>' +
-        '<td class="num">' + clvCell + '</td>' +
-        '<td class="num ' + tone(bet.pnlDollars) + '">' + pnl + '</td>' +
-        '<td class="num">' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</td>' +
+        '<td class="num">' + (line ? esc(line) : dash) + '</td>' +
+        '<td class="num">' + esc(formatAmerican(bet.fillAmerican)) + '</td>' +
+        '<td class="num">' + esc(formatMoney(bet.stakeDollars)) + '</td>' +
+        '<td class="col-text ' + (bet.result === 'Win' ? 'up' : bet.result === 'Loss' ? 'dn' : '') + '">' + esc(bet.result) + '</td>' +
+        '<td class="num ' + tone(bet.pnlDollars) + '">' + (bet.pnlDollars == null ? dash : esc(formatMoney(bet.pnlDollars, true))) + '</td>' +
+        '<td class="num">' + esc(formatLatency(bet.latencyMs)) + '</td>' +
         '</tr>'
       );
       if (open) html.push(detailRow(bet));
@@ -882,69 +746,51 @@
   }
 
   function detailRow(bet) {
+    const o = bet.order;
     const fields = [
-      ['Model line', postedText(bet), false],
-      ['Model %', formatProb(bet.modelProb), false],
-      ['Edge', bet.edgePct == null ? '—' : '+' + bet.edgePct.toFixed(2) + '%', false],
-      ['Novig fill', novigText(bet), bet.sample.novigPrice || bet.sample.novigLine],
-      ['Close', (bet.closeSpread == null ? 'ML' : formatSpread(bet.closeSpread)) + ' · ' + formatAmerican(bet.closeAmerican), bet.sample.closePrice || bet.sample.closeLine],
-      ['Stake %', (bet.stakePct * 100).toFixed(2) + '%', false],
-      ['Full Kelly', bet.kellyFull == null ? '—' : formatPct(bet.kellyFull * 100, 2), bet.sample.kelly],
-      ['Stake', formatMoney(bet.stakeDollars), bet.sample.stake],
-      ['Units', bet.units == null ? '—' : (bet.units > 0 ? '+' : '') + Number(bet.units).toFixed(2) + 'u', false],
-      ['Book after', formatMoney(bet.runningEquity), state.book.equityIsSample],
-      ['Signal', formatDateTime(bet.signalAt), bet.sample.signal],
-      ['Placed', formatDateTime(bet.placedAt), bet.sample.placed]
+      ['Fill price', bet.fillProb == null ? '—' : (bet.fillProb * 100).toFixed(1) + '¢ · ' + formatAmerican(bet.fillAmerican)],
+      ['Model saw', formatAmerican(o.ref_odds)],
+      ['Status', liveStatusText(o) + ' · ' + (o.filled_qty || 0) + '/' + (o.qty || 0) + ' filled'],
+      ['Stake', formatMoney(bet.stakeDollars)],
+      ['Fee', formatMoney(bet.feeDollars)],
+      ['Payout', formatMoney(bet.payoutDollars)],
+      ['Profit after fees', formatMoney(bet.pnlDollars, true)],
+      ['Total profit after', formatMoney(bet.runningEquity, true)],
+      ['Model finished', formatDateTime(bet.signalAt)],
+      ['Placed', formatDateTime(bet.placedAt)],
+      ['Filled', formatDateTime(parseTs(o.first_fill_at))]
     ];
-    if (bet.live) {
-      const o = bet.live;
-      fields.push(['Trader', liveStatusText(o) + ' · ' + (o.filled_qty || 0) + '/' + (o.qty || 0) + ' filled', false]);
-      fields.push(['Filled', formatDateTime(parseTs(o.first_fill_at)), false]);
-      fields.push(['Trader stake', formatMoney(o.stake_usd), false]);
-    }
-    const clv = realClv(bet);
-    if (clv != null) fields.splice(5, 0, ['CLV', formatClv(clv, 1), false]);
-    if (bet.manual) fields.push(['Grade', bet.manual.note || 'Manual', false]);
     const cells = fields.map(function (f) {
-      return '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + mark(f[2], esc(f[1])) + '</div></div>';
+      return '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + esc(f[1]) + '</div></div>';
     }).join('');
     return '<tr class="detail-row"><td colspan="' + COLS.length + '"><div class="detail"><div class="detail-grid">' + cells +
-      '<div class="id">Bet id ' + esc(bet.id) + ' — paste a real fill under this key in tracker-data.js</div></div></div></td></tr>';
-  }
-
-  function clvText(bet) {
-    if (bet.market === 'Spread' && bet.clvPts != null) return (bet.clvPts > 0 ? '+' : '') + bet.clvPts.toFixed(1) + ' pts';
-    if (bet.clvPricePct != null) return formatPct(bet.clvPricePct, 2);
-    return '—';
+      '<div class="id">Order ' + esc(bet.id) + '</div></div></div></td></tr>';
   }
 
   function renderOpen() {
     const rows = state.book.pending.filter(function (b) {
-      if (state.focus !== 'all' && b.sport !== state.focus) return false;
-      if (state.sport !== 'all' && b.sport !== state.sport) return false;
-      if (state.model !== 'all' && b.model !== state.model) return false;
-      return true;
-    }).sort(function (a, b) { return b.gameDate - a.gameDate || (a.id < b.id ? -1 : 1); });
+      return state.focus === 'all' || b.sport === state.focus;
+    }).sort(function (a, b) { return a.gameDate - b.gameDate || (a.id < b.id ? -1 : 1); });
     const card = $('open-card');
     if (!rows.length) {
       card.hidden = true;
       return;
     }
     card.hidden = false;
-    const risk = rows.reduce(function (sum, b) { return sum + (b.stakeDollars || 0); }, 0);
-    $('open-count').innerHTML = rows.length + ' open · ' + esc(formatMoney(risk)) + ' at risk';
+    $('open-count').textContent = rows.length + ' open · ' + formatMoney(sum(rows, 'stakeDollars') + sum(rows, 'feeDollars')) + ' at risk';
     $('open-list').innerHTML = rows.map(function (bet) {
       return '<article class="open-bet">' +
         '<div class="ob-logos">' + exposureLogo(bet) + '</div>' +
         '<div class="ob-main"><div class="ob-pick">' + esc(bet.pick) + '</div>' +
-        '<div class="cap">' + esc(betType(bet)) + (lineText(bet) ? ' · ' + esc(lineText(bet)) : '') + ' · ' + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + mark(bet.sample.latency, esc(formatLatency(bet.latencyMs))) + '</div></div>' +
-        '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.modelAmerican)) + '</div>' +
+        '<div class="cap">' + (lineText(bet) ? esc(lineText(bet)) + ' · ' : '') + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + esc(formatLatency(bet.latencyMs)) + '</div></div>' +
+        '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.fillAmerican)) + '</div>' +
         '<div class="cap">' + esc(formatMoney(bet.stakeDollars)) + '</div></div>' +
         '</article>';
     }).join('');
   }
 
   function render() {
+    if (!state.book) return;
     const view = buildView();
     state.windowBets = view.windowBets;
     renderRange(view);
@@ -1028,13 +874,13 @@
       }).reduce(function (s, o) { return s + (o.stake_usd || 0); }, 0);
     const pct = function (arr, p) { return arr.length ? formatLatency(percentile(arr, p)) : '—'; };
     return [
-      kpi('Signal to placed', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), false, ''),
-      kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + ' · p90 ' + pct(filled, 0.9) : 'No fills yet'), false, ''),
+      kpi('Time to trade', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), ''),
+      kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + ' · p90 ' + pct(filled, 0.9) : 'No fills yet'), ''),
       kpi('Fill rate', confirmed.length ? esc((withFill.length / confirmed.length * 100).toFixed(0) + '%') : '—',
-        esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? ' · ' + rejected + ' rejected' : '')), false, ''),
-      kpi('Open exposure', esc(formatMoney(resting)), 'Resting on the Novig book', false, ''),
-      kpi('Staked today', esc(formatMoney(stakedToday)), 'Orders sent today', false, ''),
-      kpi('Worst case', esc(formatMoney(worst)), 'Filled cost plus resting, games not final', false, worst > 0 ? 'dn' : '')
+        esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? ' · ' + rejected + ' rejected' : '')), ''),
+      kpi('Open exposure', esc(formatMoney(resting)), 'Resting on the Novig book', ''),
+      kpi('Staked today', esc(formatMoney(stakedToday)), 'Orders sent today', ''),
+      kpi('Worst case', esc(formatMoney(worst)), 'Filled cost plus resting, games not final', worst > 0 ? 'dn' : '')
     ].join('');
   }
 
@@ -1093,13 +939,13 @@
     const label = btn.querySelector('span:last-child');
     const dot = btn.querySelector('.hb');
     btn.disabled = false;
-    let text = 'Sign in to see live trades';
+    let text = 'Sign in';
     let dotClass = 'off';
     if (!window.OrbLive && !live) {
       text = 'Live trades unavailable';
       btn.disabled = true;
     } else if (!live || live.status === 'loading') {
-      text = live && live.user ? 'Checking access…' : 'Sign in to see live trades';
+      text = live && live.user ? 'Checking access…' : 'Sign in';
     } else if (live.status === 'live') {
       text = 'Live · Sign out';
       dotClass = 'ok';
@@ -1115,13 +961,39 @@
     btn.title = live && live.user ? 'Signed in as ' + (live.user.email || live.user.name || 'user') : 'Staff only. Google sign-in.';
   }
 
+  const GATE_TEXT = {
+    'signed-out': 'Sign in with a staff Google account to see the Novig account.',
+    'not-staff': 'This account does not have staff access.',
+    loading: 'Checking access…',
+    error: 'The live feed could not be read.'
+  };
+
+  // Draw the account for staff; otherwise remove every account figure from the page.
   function onLive(detail) {
     state.live = detail;
-    if (state.book && window.OrbBook && OrbBook.applyLive) {
-      OrbBook.applyLive(state.book, detail && detail.status === 'live' ? detail.orders : []);
-      if (!$('app').hidden) render();
-    }
     renderLiveControl();
+    const ok = !!detail && detail.status === 'live';
+    $('app').hidden = !ok;
+    $('loading').hidden = true;
+    const gate = $('gate');
+    gate.hidden = ok;
+    if (!ok) {
+      gate.textContent = GATE_TEXT[detail && detail.status] || GATE_TEXT['signed-out'];
+      state.book = null;
+      state.points = null;
+      state.openId = null;
+      ['models', 'chart', 'kpis', 'range-chg', 'live-tiles', 'live-body', 'open-list', 'open-count', 'log-body', 'log-count', 'live-count', 'live-beat']
+        .forEach(function (id) { $(id).innerHTML = ''; });
+      ['hero-picks', 'hero-since', 'hero-updated'].forEach(function (id) { $(id).textContent = '—'; });
+      return;
+    }
+    state.book = OrbBook.fromOrders(detail.orders);
+    const first = state.book.bets[0];
+    $('hero-picks').textContent = state.book.settled.length + ' graded · ' + state.book.pending.length + ' open';
+    $('hero-since').textContent = first ? formatDate(first.gameDate) : '—';
+    const beat = detail.statusDoc && parseTs(detail.statusDoc.last_cycle_at);
+    $('hero-updated').textContent = beat ? formatDateTime(beat) : '—';
+    render();
   }
 
   function applyTheme(dark) {
@@ -1138,45 +1010,6 @@
 
   function formatLongDate(d) {
     return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  }
-
-  async function refreshBook() {
-    const btn = $('refresh-btn');
-    if (btn) btn.classList.add('spinning');
-    try {
-      state.book = await OrbBook.loadBook();
-      const n = state.book.settled.length;
-      const open = state.book.pending.length;
-      const policy = state.book.policy;
-      if ($('hero-picks')) $('hero-picks').textContent = n.toLocaleString('en-US') + ' graded · ' + open + ' open';
-      if ($('hero-stake')) $('hero-stake').textContent = (policy.stakePct * 100).toFixed(1) + '% of bankroll';
-      if ($('hero-start')) $('hero-start').textContent = '$' + Number(policy.startingBankroll).toLocaleString('en-US');
-      const src = $('hero-source');
-      if (src) {
-        if (state.book.source === 'live' && state.book.latestPickDate) {
-          const updated = state.book.latestPickDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-          src.textContent = 'orbanalytics.limited · synced ' + updated;
-        } else if (state.book.source === 'live') {
-          src.textContent = 'orbanalytics.limited';
-        } else if (state.book.source === 'dev') {
-          src.textContent = 'dev copy';
-        } else {
-          src.textContent = 'local copy';
-        }
-      }
-      if (state.live && state.live.status === 'live' && OrbBook.applyLive) OrbBook.applyLive(state.book, state.live.orders);
-      $('loading').hidden = true;
-      $('app').hidden = false;
-      render();
-    } catch (err) {
-      $('loading').hidden = true;
-      if ($('hero-source')) $('hero-source').textContent = 'The book did not load.';
-      const el = $('load-error');
-      el.hidden = false;
-      el.textContent = err && err.message ? err.message : String(err);
-    } finally {
-      if (btn) btn.classList.remove('spinning');
-    }
   }
 
   function toggleRow(id) {
@@ -1212,7 +1045,6 @@
     });
     $('clear-filters').addEventListener('click', function () {
       state.focus = 'all';
-      state.type = 'all';
       state.result = 'all';
       state.menu = null;
       state.openId = null;
@@ -1247,7 +1079,7 @@
       if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
       else {
         state.sortKey = key;
-        state.sortDir = (key === 'sport' || key === 'pick' || key === 'result' || key === 'type') ? 'asc' : 'desc';
+        state.sortDir = (key === 'sport' || key === 'pick' || key === 'result') ? 'asc' : 'desc';
       }
       render();
     });
@@ -1299,7 +1131,6 @@
       event.preventDefault();
       toggleRow(row.dataset.id);
     });
-    $('refresh-btn').addEventListener('click', function () { refreshBook(); });
     const liveBtn = $('live-btn');
     if (liveBtn) {
       liveBtn.addEventListener('click', function () {
@@ -1345,9 +1176,7 @@
     if (window.syncThemeButtons) syncThemeButtons();
     $('book-date').textContent = formatLongDate(new Date());
     bind();
-    if (window.OrbLive) state.live = window.OrbLive.state;
-    renderLiveControl();
-    refreshBook();
+    onLive(window.OrbLive ? window.OrbLive.state : { status: 'loading' });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

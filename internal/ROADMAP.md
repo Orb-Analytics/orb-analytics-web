@@ -1,15 +1,11 @@
-# Model book — later
+# Bankroll Portfolio — later
 
-The page now has daily or weekly closes, eight tiles beside the chart, a card per model, filter chips, a sample latency median, and NBA closing-line value from the live `clv` field.
+The page shows the real Novig account to signed-in staff: cumulative profit after fees, record, ROI, open bets,
+a bet log and the live order feed. It reads `trader_orders` and `trader_status`, written by the trading bot.
 
 Still waiting:
 
+- Account balance and a bankroll percentage view (the bot does not send the balance yet)
+- Closing line value (the bot does not send closing prices yet)
+- MLB, once the bot trades it
 - A custom date range beside the presets
-- Win rate and units drawdown as their own tiles (win rate is a line under Record)
-- The full blotter on by default. Model line, edge, close, CLV, full Kelly, and running book stay on the row expand
-- Latency broken out by sport
-- CLV for NFL and MLB. NBA uses the live `clv` field, in spread points
-- Live trades: built in `firebase-internal.js` (Google sign-in, staff only via `staff/{uid}`, reads `trader_orders`, `trader_status`, `trader_events` written by the trading bot). Goes live once the Firestore rules are deployed and the bot runs the monitor branch. The book data itself is still public; only the trade records are gated
-- Hide the whole page behind the login (today only the live trade section is gated)
-
-Stakes and P&L already follow `STAKE_POLICY` (1.5% of bankroll, posted American line). Until the Novig import exists, paste real fills in `EXECUTION_OVERRIDES` in `tracker-data.js`. Do not write into `data/`.

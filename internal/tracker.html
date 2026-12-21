@@ -7,7 +7,7 @@
   <title>Bankroll Portfolio · Orb Analytics</title>
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261205b" />
-  <link rel="stylesheet" href="tracker.css" />
+  <link rel="stylesheet" href="tracker.css?v=20261221" />
   <script>
     (function () {
       var theme = 'dark';
@@ -34,35 +34,29 @@
           <div class="section-label">Internal · Bankroll Portfolio</div>
         </div>
         <div class="header-actions">
-        <button class="refresh-btn live-btn" id="live-btn" type="button" data-action="in"><span class="hb off" aria-hidden="true"></span><span>Sign in to see live trades</span></button>
+        <button class="refresh-btn live-btn" id="live-btn" type="button" data-action="in"><span class="hb off" aria-hidden="true"></span><span>Sign in</span></button>
         <button class="refresh-btn" id="book-theme-toggle" type="button">Light</button>
-        <button class="refresh-btn" id="refresh-btn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-          Refresh
-        </button>
         </div>
       </div>
       <div class="predictions-header-inner">
         <h1 class="section-title" id="book-title">Bankroll Portfolio</h1>
         <p class="header-date" id="book-date"></p>
         <dl class="hero-stats" id="hero-stats">
-          <div><dt>Picks</dt><dd id="hero-picks">—</dd></div>
-          <div><dt>Stake</dt><dd id="hero-stake">—</dd></div>
-          <div><dt>Start</dt><dd id="hero-start">—</dd></div>
-          <div><dt>P&amp;L basis</dt><dd>Posted line</dd></div>
-          <div><dt>Source</dt><dd id="hero-source">—</dd></div>
+          <div><dt>Bets</dt><dd id="hero-picks">—</dd></div>
+          <div><dt>Since</dt><dd id="hero-since">—</dd></div>
+          <div><dt>P&amp;L basis</dt><dd>Novig fills, after fees</dd></div>
+          <div><dt>Bot last checked</dt><dd id="hero-updated">—</dd></div>
         </dl>
-        <p class="header-note hero-foot">* Gold asterisk = sample data (Novig fill, signal-to-bet, non-NBA CLV) · live score = graded from live score, pending history · Staff sign-in swaps in live trader data where it exists.</p>
+        <p class="header-note hero-foot">Real orders from the Orb trading bot's Novig account. Updates on its own.</p>
       </div>
     </section>
-    <p class="cap note" id="load-error" hidden></p>
+    <p class="cap note" id="gate" hidden></p>
 
     <div class="page-controls">
       <div class="main-tabs" id="focus" role="tablist" aria-label="Model">
         <button type="button" class="main-tab active" data-focus="all" role="tab">All</button>
         <button type="button" class="main-tab" data-focus="NFL" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt="" width="16" height="16"> NFL</button>
         <button type="button" class="main-tab" data-focus="NBA" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="" width="16" height="16"> NBA</button>
-        <button type="button" class="main-tab" data-focus="MLB" role="tab"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" alt="" width="16" height="16"> MLB</button>
       </div>
       <div class="main-tabs" id="presets" role="tablist" aria-label="Timeframe">
         <button type="button" class="main-tab" data-preset="1m" role="tab">1M</button>
@@ -75,7 +69,7 @@
       </div>
     </div>
 
-    <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the book…</div>
+    <div id="loading" class="loading-state"><span class="spinner" aria-hidden="true"></span> Loading the account…</div>
 
     <div id="app" hidden>
       <div class="models" id="models"></div>
@@ -83,7 +77,7 @@
       <div class="hero">
         <section class="card chart-card" aria-labelledby="chart-title">
           <div class="card-h">
-            <h2 id="chart-title"><span id="chart-name">Book value</span> <span id="range-chg"></span></h2>
+            <h2 id="chart-title"><span id="chart-name">Cumulative profit</span> <span id="range-chg"></span></h2>
             <button type="button" class="ghost" id="ma-toggle" aria-pressed="false">7-day average</button>
           </div>
           <div class="chart" id="chart"></div>
@@ -123,14 +117,14 @@
                 <th scope="col">Sent</th>
                 <th scope="col">Confirmed</th>
                 <th scope="col">Filled</th>
-                <th scope="col">Signal to placed</th>
+                <th scope="col">Time to trade</th>
                 <th scope="col">Stake</th>
               </tr></thead>
               <tbody id="live-body"></tbody>
             </table>
             <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
           </div>
-          <p class="cap">From the trading bot, live. Real $1 orders on Novig. Times are your local time.</p>
+          <p class="cap">Every order the bot sent, filled or not. Times are your local time.</p>
         </section>
         <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">
@@ -155,12 +149,10 @@
               <col class="c-date">
               <col class="c-sport">
               <col class="c-pick">
-              <col class="c-type">
               <col class="c-num">
               <col class="c-num">
               <col class="c-num">
               <col class="c-result">
-              <col class="c-num">
               <col class="c-num">
               <col class="c-num">
             </colgroup>
@@ -169,20 +161,9 @@
           </table>
           <p class="empty" id="log-empty" hidden>No bets in this window.</p>
         </div>
-        <p class="cap">Click a row for the model line, edge, close, and the rest.</p>
+        <p class="cap">Filled bets only. Click a row for fill price, fees, payout and timing.</p>
       </section>
 
-      <section class="card road" aria-labelledby="road-title">
-        <h2 id="road-title">Later</h2>
-        <ul>
-          <li>A custom date range beside the presets.</li>
-          <li>Win rate and units drawdown as their own tiles.</li>
-          <li>The full blotter on by default. Row expand still holds those fields.</li>
-          <li>A Firebase Auth gate. This page is unlisted, not private.</li>
-          <li>Live Novig fills, in place of the sample prices in <code>tracker-data.js</code>.</li>
-        </ul>
-        <p class="cap">The longer list is in <code>internal/ROADMAP.md</code>.</p>
-      </section>
     </div>
     </div>
   </div>
@@ -204,10 +185,9 @@
       document.head.appendChild(style);
     })();
   </script>
-  <script src="../js/model-roi.js"></script>
-  <script src="teams.js"></script>
-  <script src="tracker-data.js"></script>
-  <script src="tracker.js"></script>
-  <script type="module" src="firebase-internal.js"></script>
+  <script src="teams.js?v=20261221"></script>
+  <script src="tracker-data.js?v=20261221"></script>
+  <script src="tracker.js?v=20261221"></script>
+  <script type="module" src="firebase-internal.js?v=20261221"></script>
 </body>
 </html>
