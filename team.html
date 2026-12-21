@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-TQ5X32C3');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Team Stats · Orb Analytics</title>
+  <meta name="description" content="Team record, league ranks, schedule, injuries and player stats." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
+  <link rel="stylesheet" href="css/stats.css?v=20261221" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TQ5X32C3"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="nav" id="main-nav"></nav>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- App layout -->
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-content">
+  <main class="page">
+    <div class="container">
+      <div class="back-row">
+        <a class="back-link" id="back-link" href="stats.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>Back to Stats</span>
+        </a>
+      </div>
+      <div id="stats-root"></div>
+      <div id="site-disclaimer"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Stats via ESPN API · © 2026 Orb Analytics</p>
+  </footer>
+
+    </div><!-- end sidebar-content -->
+  </div><!-- end app-layout -->
+
+  <script src="js/nav.js?v=20261221"></script>
+  <script src="js/pick-card-header.js?v=20261221g"></script>
+  <script src="js/ats-record.js?v=20261221b"></script>
+  <script src="js/stats.js?v=20261221"></script>
+  <script>
+    buildNav('stats.html');
+    initStatsPage(renderTeam);
+  </script>
+
+  <!-- Firebase auth so the sidebar reflects the signed-in state here too -->
+  <script type="module">
+    import { signUp, signIn, signInWithGoogle, logOut, onAuthChange } from './js/firebase.js';
+    // The sign-in modal (js/nav.js) calls these; without them, signing in
+    // from this page failed.
+    window.orbSignUp   = signUp;
+    window.orbSignIn   = signIn;
+    window.orbSignInWithGoogle = signInWithGoogle;
+    window.orbSignOut  = logOut;
+    onAuthChange(user => {
+      window.currentUser = user;
+      if (window.updateAuthUI) window.updateAuthUI(user);
+    });
+  </script>
+</body>
+</html>
