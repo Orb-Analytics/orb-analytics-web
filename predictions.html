@@ -340,17 +340,17 @@
     .pick-card:hover { border-color: var(--hover-border); box-shadow: var(--glow); }
     .pick-card.is-live { border-color: rgba(239,68,68,0.3); }
 
-    /* Header row: always one line. Tag on the left, game clock or start time in
-       the card's center (equal side columns), Log Pick on the right. Cards are size
+    /* Header row: always one line. Tag on the left, Log Pick on the right, and
+       the game clock or start time between them with equal gaps on both sides. Cards are size
        containers, so text shortens by card width, not screen width. Widths
        below are the card minus its 34px of padding and border.
        .card-full / .card-short come from cardText() in js/pick-card-header.js. */
     .pick-card { container-type: inline-size; }
-    .pick-card-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
-    .pick-card-left, .pick-card-center { display: flex; min-width: 0; }
+    .pick-card-header { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; min-height: 1.75rem; }
+    .pick-card-left, .pick-card-middle { display: flex; min-width: 0; }
     .pick-card-header .badge { min-width: 0; max-width: 100%; white-space: nowrap; }
     .pick-card-header .badge-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .pick-card-header .log-pick-btn { flex-shrink: 0; justify-self: end; }
+    .pick-card-header .log-pick-btn { flex-shrink: 0; }
     .pick-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
     .pick-stats .pick-main { padding: 0.6rem 0.8rem; }
     .meta-chip .card-full { color: inherit; font-weight: inherit; }
@@ -361,12 +361,10 @@
     @container (max-width: 320px) {
       .pick-stats .card-full { display: none; }
       .pick-stats .card-short { display: inline; }
+    }
+    @container (max-width: 305px) {
       .pick-card-header .log-pick-label { display: none; }
       .pick-card-header .log-pick-btn { padding: 0.35rem 0.6rem; }
-    }
-    @container (max-width: 300px) {
-      .pick-card-header .card-full { display: none; }
-      .pick-card-header .card-short { display: inline; }
     }
     @container (max-width: 255px) {
       .card-full { display: none; }
@@ -796,7 +794,7 @@
 
   <script src="js/nav.js?v=20261205"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261221d"></script>
+  <script src="js/pick-card-header.js?v=20261221e"></script>
   <script src="js/nfl-picks.js?v=20261221c"></script>
   <script src="js/nba-picks.js?v=20261221c"></script>
   <script>

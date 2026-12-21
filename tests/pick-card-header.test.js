@@ -56,7 +56,7 @@ for (const [input, expected, sport = 'NFL'] of cases) check(`${sport} ${JSON.str
 global.fmtGameTime = () => '8:15 PM';
 const live = pickCardHeaderHTML({ tag: 'WEEK 15', li: { isLive: true, statusText: '4:35 - 4th Quarter' }, sport: 'NFL', team: 'BUF', odds: -110 });
 check('live card keeps the red pill', /badge badge-live/.test(live) && live.includes('Q4 · 4:35'), true);
-check('live status is in the center', /pick-card-center"><span class="badge badge-live/.test(live), true);
+check('live status is in the middle', /pick-card-middle"><span class="badge badge-live/.test(live), true);
 check('tag is on the left', /pick-card-left"><span[^>]*><span[^>]*>WEEK 15/.test(live), true);
 check('button calls logPick', live.includes("logPick('BUF','NFL',-110)"), true);
 check('button is labelled', live.includes('aria-label="Log Pick"'), true);

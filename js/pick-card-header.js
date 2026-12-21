@@ -1,4 +1,4 @@
-// Pick card header row: market/week pill (left), status or start-time pill (center), Log Pick (right).
+// Pick card header row: market/week pill (left), status or start-time pill (middle), Log Pick (right).
 // Shared by the MLB cards (inline in index.html and predictions.html), the NFL
 // cards (js/nfl-picks.js) and the NBA cards (js/nba-picks.js). The styles are
 // next to .pick-card in both pages. Uses the page's fmtGameTime().
@@ -54,12 +54,12 @@ function pickCardHeaderHTML({ sport, team, odds, tag = '', li }) {
   const time    = !started && li?.startTime ? fmtGameTime(li.startTime) : '';
   const pill    = (cls, text, dot = '') => `<span class="badge ${cls}">${dot}<span class="badge-text">${text}</span></span>`;
   const left    = tag || (sport !== 'MLB' ? '' : started ? 'ML' : cardText('Upcoming', 'Pre'));
-  const center  = started
+  const middle  = started
     ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '')
     : (time ? pill('badge-final', time) : '');
   return `<div class="pick-card-header">
         <div class="pick-card-left">${left ? pill('badge-final', left) : ''}</div>
-        <div class="pick-card-center">${center}</div>
+        <div class="pick-card-middle">${middle}</div>
         <button class="log-pick-btn" aria-label="Log Pick" title="Log Pick" onclick="event.stopPropagation(); logPick('${team}','${sport}',${odds})">＋<span class="log-pick-label"> Log Pick</span></button>
       </div>`;
 }
