@@ -375,18 +375,15 @@ const teamRecord = t => t.text.overall || [t.stats.wins, t.stats.losses, ...(t.s
 const LEADER_ROWS = 5, INJURY_ROWS = 8, LOG_ROWS = 10, TABLE_ROWS = 15;   // shown before "show all"
 const LOADING = '<div class="loading-state"><div class="spinner"></div> Loading stats...</div>';
 
-// An image that swaps to initials when it can't load.
+// An image that swaps to a short label when it can't load.
 function imageHTML(cls, src, label) {
   const alt = `<span class="${cls} img-alt"${src ? ' hidden' : ''}>${esc(label)}</span>`;
   return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" data-img-alt>${alt}` : alt;
 }
-const initials = p => ((p.firstName || p.displayName || '?')[0] + (p.lastName || '')[0]).replace('undefined', '');
-const teamLogo = (cls, t) => imageHTML(cls, t.logo, (t.abbr || '?').slice(0, 3));
-// ESPN's full headshots are about 600px wide; its image service scales them down.
-function headshot(cls, player, w) {
-  const href = player.headshot?.href;
-  const path = href?.startsWith(STATS_IMG) ? href.slice(STATS_IMG.length) : null;
-  return imageHTML(cls, path ? `${STATS_IMG}/combiner/i?img=${path}&w=${w}&h=${Math.round(w * 0.727)}` : href, initials(player));
+// Takes a team from the standings or straight from ESPN; a player without a team keeps the space.
+function teamLogo(cls, t) {
+  const src = t?.logo || t?.logos?.[0]?.href, abbr = t?.abbr || t?.abbreviation;
+  return src || abbr ? imageHTML(cls, src, (abbr || '?').slice(0, 3)) : `<span class="${cls}"></span>`;
 }
 const errorHTML = msg => `<div class="empty-state"><p>${esc(msg)}</p><button class="stats-btn" type="button" data-retry>Try again</button></div>`;
 const card = (title, body, cls = '') => `<section class="section-card ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -401,7 +398,7 @@ function leaderCardHTML(league, c, i, isTeam) {
     const pos = r.player?.position?.abbreviation;
     return `<li${n >= LEADER_ROWS ? ' hidden' : ''}><a class="leader-row" href="${href}">
         <span class="leader-rank">${r.rank}</span>
-        ${isTeam ? teamLogo('leader-img', t) : headshot('leader-img leader-face', r.player, 96)}
+        ${teamLogo('leader-img', t)}
         <span class="leader-name">${esc(isTeam ? t.name : r.player.displayName)}${isTeam ? '' : `<small>${esc([t.abbreviation, pos].filter(Boolean).join(' · '))}</small>`}</span>
         <span class="leader-val">${esc(r.text)}</span></a></li>`;
   }).join('');
@@ -655,7 +652,7 @@ async function renderPlayer() {
   const injuryText = injury && (injury.type?.description || injury.status || '');
   const status = injury ? injury.status || injuryText : athlete.status?.type !== 'active' ? athlete.status?.name : '';
   const meta = [athlete.displayHeight, athlete.displayWeight, athlete.age && `Age ${athlete.age}`, athlete.displayBatsThrows && `Bats/throws ${athlete.displayBatsThrows}`, athlete.displayExperience, athlete.college?.name].filter(Boolean);
-  const header = `<div class="profile-head">${headshot('profile-logo profile-face', athlete, 240)}<div class="profile-main">
+  const header = `<div class="profile-head">${team ? teamLogo('profile-logo', team) : ''}<div class="profile-main">
       <h1>${esc(athlete.displayName)}</h1>
       <p class="profile-sub">${[teamActive ? `<a href="${teamURL(league, team.id)}">${esc(team.displayName)}</a>` : team && esc(team.displayName), esc(athlete.position?.displayName), esc(athlete.displayJersey)].filter(Boolean).join(' · ')}${status ? ` <span class="status-pill">${esc(status)}</span>` : ''}</p>
       <p class="profile-meta">${meta.map(x => `<span>${esc(x)}</span>`).join('')}</p></div></div>`;
