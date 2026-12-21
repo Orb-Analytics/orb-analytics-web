@@ -62,6 +62,8 @@ check('button calls logPick', live.includes("logPick('BUF','NFL',-110)"), true);
 check('button is labelled', live.includes('aria-label="Log Pick"'), true);
 const pre = pickCardHeaderHTML({ sport: 'MLB', team: 'NYY', odds: 120, li: { startTime: 'x' } });
 check('upcoming card shows its start time', pre.includes('8:15 PM') && pre.includes('Upcoming'), true);
+const mlb = pickCardHeaderHTML({ sport: 'MLB', team: 'NYY', odds: 120, li: { isLive: true, statusText: 'Bottom 7th' } });
+check('live MLB card shows ML and the inning', mlb.includes('>ML<') && mlb.includes('>Bot 7<') && !mlb.includes('Upcoming'), true);
 check('unmatched card renders', pickCardHeaderHTML({ sport: 'NBA', team: 'BOS', odds: -110, tag: 'SPREAD', li: null }).includes('SPREAD'), true);
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

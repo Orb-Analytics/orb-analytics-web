@@ -47,13 +47,13 @@ function cardText(full, short) {
 }
 
 // sport, team, odds: what Log Pick records.
-// tag: left pill text ("SPREAD", "WEEK 15"), usually from cardText(). A card without one (MLB) shows "Upcoming" until the game starts.
+// tag: left pill text ("SPREAD", "WEEK 15"), usually from cardText(). MLB has none: it shows "Upcoming", then "ML" (moneyline) once the game starts.
 // li:  live info for the pick (isLive, isFinal, statusText, startTime), or null when no ESPN game matched.
 function pickCardHeaderHTML({ sport, team, odds, tag = '', li }) {
   const started = !!(li && (li.isLive || li.isFinal));
   const time    = !started && li?.startTime ? fmtGameTime(li.startTime) : '';
   const pill    = (cls, text, dot = '') => `<span class="badge ${cls}">${dot}<span class="badge-text">${text}</span></span>`;
-  const left    = tag || (!started && sport === 'MLB' ? cardText('Upcoming', 'Pre') : '');
+  const left    = tag || (sport !== 'MLB' ? '' : started ? 'ML' : cardText('Upcoming', 'Pre'));
   const center  = started
     ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '')
     : (time ? pill('badge-final', time) : '');
