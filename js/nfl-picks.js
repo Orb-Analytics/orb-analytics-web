@@ -18,7 +18,8 @@
 // that defines them and calls loadTodayNFL() -- see the <script src>
 // placement in both HTML files.
 //
-// oddsSourceHTML() comes from js/odds-source.js, loaded before this file.
+// oddsSourceHTML() comes from js/odds-source.js and pickCardHeaderHTML() from
+// js/pick-card-header.js, both loaded before this file.
 
 // ── NFL ───────────────────────────────────────────────────────
 // Kept fully separate from the MLB functions above rather than
@@ -296,14 +297,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      <div class="pick-card-header">
-        <div class="pick-card-status">
-          ${week != null ? `<span class="badge badge-final">WEEK ${week}</span>` : ''}
-          ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
-        </div>
-        <div class="pick-card-start-time">${(!li || (!li.isLive && !li.isFinal)) && li?.startTime ? `<span class="badge badge-final">${fmtGameTime(li.startTime)}</span>` : ''}</div>
-        <button class="log-pick-btn" onclick="event.stopPropagation(); logPick('${pick.pick}','NFL',${oddsLine})">＋ Log Pick</button>
-      </div>
+      ${pickCardHeaderHTML({ sport: 'NFL', team: pick.pick, odds: oddsLine, tag: week != null ? `WEEK ${week}` : '', li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">

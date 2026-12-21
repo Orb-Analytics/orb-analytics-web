@@ -3,8 +3,8 @@
 // chips, odds source, edge bar, click-through to the game page); kept as its own file like nfl-picks.js.
 // Calls globals defined in the page or loaded before this file: fmtOdds, fmtGameTime, coverageSortOrder, pickSortAttrs, logPick,
 // goToGame, generatedAtBySport, updateLastUpdatedLabel, activeSport, todayModelLoadState,
-// updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js) and oddsSourceHTML
-// (js/odds-source.js). Loaded before the inline script that calls loadTodayNBA().
+// updateAllPredictionsEmptyState, updateNBANotice (inline), gradeSpreadPick (js/nfl-picks.js), oddsSourceHTML
+// (js/odds-source.js) and pickCardHeaderHTML (js/pick-card-header.js). Loaded before the inline script that calls loadTodayNBA().
 //
 // predictions.json fields used: date, generated_at, picks[] with has_pick, pick, home_team, away_team, spread (picked
 // side), line (American price of the picked side), confidence (cover probability, regressed to the market), edge
@@ -165,14 +165,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       </div>` : '';
 
     return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
-      <div class="pick-card-header">
-        <div class="pick-card-status">
-          <span class="badge badge-final">SPREAD</span>
-          ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
-        </div>
-        <div class="pick-card-start-time">${(!li || (!li.isLive && !li.isFinal)) && li?.startTime ? `<span class="badge badge-final">${fmtGameTime(li.startTime)}</span>` : ''}</div>
-        <button class="log-pick-btn" onclick="event.stopPropagation(); logPick('${pick.pick}','NBA',${oddsLine})">＋ Log Pick</button>
-      </div>
+      ${pickCardHeaderHTML({ sport: 'NBA', team: pick.pick, odds: oddsLine, tag: 'SPREAD', li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
