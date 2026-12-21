@@ -1,4 +1,4 @@
-// Pick card header row: market/week pill (left), status or start-time pill (middle), league pill (right).
+// Pick card header row: market pill (left), status or start-time pill (middle), league pill (right).
 // Shared by the MLB cards (inline in index.html and predictions.html), the NFL
 // cards (js/nfl-picks.js) and the NBA cards (js/nba-picks.js). The styles are
 // next to .pick-card in both pages. Uses the page's fmtGameTime().
@@ -47,7 +47,7 @@ function cardText(full, short) {
 }
 
 // sport: 'NFL', 'NBA' or 'MLB', also the right pill's text.
-// tag: left pill text ("SPREAD", "WEEK 15"), usually from cardText(). MLB has none: it shows "Upcoming", then "ML" (moneyline) once the game starts.
+// tag: left pill text ("SPREAD"), usually from cardText(). MLB has none: it shows "Upcoming", then "ML" (moneyline) once the game starts.
 // li:  live info for the pick (isLive, isFinal, statusText, startTime), or null when no ESPN game matched.
 function pickCardHeaderHTML({ sport, tag = '', li }) {
   const started = !!(li && (li.isLive || li.isFinal));
