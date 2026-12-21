@@ -15,6 +15,17 @@ const NBA_PREDICTIONS_URL = '/data/nba/predictions.json';
 // ESPN's NBA abbreviations (logo paths and scoreboard) differ from the model's for these teams.
 const NBA_MODEL_TO_ESPN = { GSW: 'GS', NOP: 'NO', NYK: 'NY', SAS: 'SA', UTA: 'UTAH', WAS: 'WSH' };
 const toEspnAbbrNBA = a => (NBA_MODEL_TO_ESPN[a] || a || '').toUpperCase();
+// The 199 legacy picks in the NBA history use city names; the history table shows abbreviations like every other
+// pick, because one "Golden State @ New Orleans" row widens its column for the whole table.
+const NBA_LEGACY_NAME_TO_ABBR = {
+  'Atlanta': 'ATL', 'Boston': 'BOS', 'Brooklyn': 'BKN', 'Charlotte': 'CHA', 'Chicago': 'CHI', 'Cleveland': 'CLE',
+  'Dallas': 'DAL', 'Denver': 'DEN', 'Detroit': 'DET', 'Golden State': 'GSW', 'Houston': 'HOU', 'Indiana': 'IND',
+  'La Clippers': 'LAC', 'La Lakers': 'LAL', 'Memphis': 'MEM', 'Miami': 'MIA', 'Milwaukee': 'MIL', 'Minnesota': 'MIN',
+  'New Orleans': 'NOP', 'New York': 'NYK', 'Okla City': 'OKC', 'Orlando': 'ORL', 'Philadelphia': 'PHI', 'Phoenix': 'PHX',
+  'Portland': 'POR', 'Sacramento': 'SAC', 'San Antonio': 'SAS', 'Toronto': 'TOR', 'Utah': 'UTA', 'Washington': 'WAS',
+};
+const historyTeamAbbr = name => NBA_LEGACY_NAME_TO_ABBR[name] || name;
+
 const nbaLogoURL = a => a ? `https://a.espncdn.com/i/teamlogos/nba/500/${toEspnAbbrNBA(a).toLowerCase()}.png` : null;
 
 function nbaLogoHTML(abbr, size = 56) {
