@@ -644,3 +644,7 @@ body.dark .warn { color: #FBBF24; }
 @media (min-width: 900px) { .model { grid-column: span 6; } }
 #live-table { table-layout: auto; min-width: 900px; }
 #live-table td, #live-table th { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+
+/* Signed out: the message spans the page and the filters are not shown. */
+#gate { grid-column: 1 / -1; text-align: center; }
+#gate:not([hidden]) ~ .page-controls { display: none; }
