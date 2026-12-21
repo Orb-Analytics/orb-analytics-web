@@ -1,4 +1,4 @@
-// Pick card header row: [market/week pill] [status or start-time pill] [Log Pick].
+// Pick card header row: market/week pill (left), status or start-time pill (center), Log Pick (right).
 // Shared by the MLB cards (inline in index.html and predictions.html), the NFL
 // cards (js/nfl-picks.js) and the NBA cards (js/nba-picks.js). The styles are
 // next to .pick-card in both pages. Uses the page's fmtGameTime().
@@ -7,22 +7,21 @@
 //   "4:35 - 4th Quarter" -> "Q4 · 4:35"     "Halftime"       -> "HALF"
 //   "2:10 - 2nd OT"      -> "2OT · 2:10"    "End of 3rd Quarter" -> "End Q3"
 //   "12:34 - 1st Half"   -> "H1 · 12:34"    (men's college basketball)
-//   "Bottom 7th"         -> "B7"            "Middle 5th"     -> "Mid 5"
-//   "Rain Delay, Top 3rd" -> "Delay · T3"
+//   "Bottom 7th"         -> "Bot 7"           "Middle 5th"     -> "Mid 5"
+//   "Rain Delay, Top 3rd" -> "Delay"
 // "End of 3rd" is an inning in baseball and a quarter elsewhere, so sport decides.
 // Anything else ("Final", "Final/OT", "Postponed", ...) is returned unchanged.
 function shortGameStatus(detail, sport) {
   const text = String(detail ?? '').trim();
 
-  const delay = /^(?:rain |weather )?delay(?:ed)?\b[\s,:-]*(.*)$/i.exec(text);
-  if (delay) return delay[1] ? `Delay · ${shortGameStatus(delay[1], sport)}` : 'Delay';
+  if (/^(?:rain |weather )?delay(?:ed)?\b/i.test(text)) return 'Delay';
 
   if (/^half(?:[ -]?time)?$/i.test(text)) return 'HALF';
 
   const inning = sport === 'MLB' && /^(top|bottom|bot|middle|mid|end)(?: of)?(?: the)? (\d+)(?:st|nd|rd|th)(?: inning)?$/i.exec(text);
   if (inning) {
-    const half = { top: 'T', bot: 'B', mid: 'Mid ', end: 'End ' }[inning[1].slice(0, 3).toLowerCase()];
-    return half + inning[2];
+    const half = { top: 'Top', bot: 'Bot', mid: 'Mid', end: 'End' }[inning[1].slice(0, 3).toLowerCase()];
+    return `${half} ${inning[2]}`;
   }
 
   const timed = /^(?:([\d:.]+)\s*-\s*|(end)(?: of)?(?: the)? )?(.+)$/i.exec(text);
@@ -54,13 +53,13 @@ function pickCardHeaderHTML({ sport, team, odds, tag = '', li }) {
   const started = !!(li && (li.isLive || li.isFinal));
   const time    = !started && li?.startTime ? fmtGameTime(li.startTime) : '';
   const pill    = (cls, text, dot = '') => `<span class="badge ${cls}">${dot}<span class="badge-text">${text}</span></span>`;
-  return `<div class="pick-card-header${time ? ' has-time' : ''}">
-        <div class="pick-card-status">
-          ${tag ? pill('badge-final', tag) : ''}
-          ${started ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '') : ''}
-          ${!started && sport === 'MLB' ? pill('badge-final', cardText('Upcoming', 'Pre')) : ''}
-        </div>
-        ${time ? `<div class="pick-card-start-time">${pill('badge-final', time)}</div>` : ''}
+  const left    = tag || (!started && sport === 'MLB' ? cardText('Upcoming', 'Pre') : '');
+  const center  = started
+    ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '')
+    : (time ? pill('badge-final', time) : '');
+  return `<div class="pick-card-header">
+        <div class="pick-card-left">${left ? pill('badge-final', left) : ''}</div>
+        <div class="pick-card-center">${center}</div>
         <button class="log-pick-btn" aria-label="Log Pick" title="Log Pick" onclick="event.stopPropagation(); logPick('${team}','${sport}',${odds})">＋<span class="log-pick-label"> Log Pick</span></button>
       </div>`;
 }

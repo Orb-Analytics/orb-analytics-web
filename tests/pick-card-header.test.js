@@ -26,14 +26,14 @@ const cases = [
   ['End of OT', 'End OT'],
   ['3rd Overtime', '3OT'],
   // MLB innings
-  ['Bottom 7th', 'B7', 'MLB'],
-  ['Bot 7th', 'B7', 'MLB'],
-  ['Top 11th', 'T11', 'MLB'],
+  ['Bottom 7th', 'Bot 7', 'MLB'],
+  ['Bot 7th', 'Bot 7', 'MLB'],
+  ['Top 11th', 'Top 11', 'MLB'],
   ['Middle 5th', 'Mid 5', 'MLB'],
   ['Mid 5th', 'Mid 5', 'MLB'],
   ['End 9th', 'End 9', 'MLB'],
   ['End of 3rd', 'End 3', 'MLB'],
-  ['Rain Delay, Bottom 7th', 'Delay · B7', 'MLB'],
+  ['Rain Delay, Bottom 7th', 'Delay', 'MLB'],
   ['Delayed', 'Delay', 'MLB'],
   // Unchanged
   ['Final', 'Final'],
@@ -56,7 +56,8 @@ for (const [input, expected, sport = 'NFL'] of cases) check(`${sport} ${JSON.str
 global.fmtGameTime = () => '8:15 PM';
 const live = pickCardHeaderHTML({ tag: 'WEEK 15', li: { isLive: true, statusText: '4:35 - 4th Quarter' }, sport: 'NFL', team: 'BUF', odds: -110 });
 check('live card keeps the red pill', /badge badge-live/.test(live) && live.includes('Q4 · 4:35'), true);
-check('live card has no start time', live.includes('pick-card-start-time'), false);
+check('live status is in the center', /pick-card-center"><span class="badge badge-live/.test(live), true);
+check('tag is on the left', /pick-card-left"><span[^>]*><span[^>]*>WEEK 15/.test(live), true);
 check('button calls logPick', live.includes("logPick('BUF','NFL',-110)"), true);
 check('button is labelled', live.includes('aria-label="Log Pick"'), true);
 const pre = pickCardHeaderHTML({ sport: 'MLB', team: 'NYY', odds: 120, li: { startTime: 'x' } });
