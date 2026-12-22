@@ -7,7 +7,7 @@
   <title>Bankroll Portfolio · Orb Analytics</title>
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261222f" />
-  <link rel="stylesheet" href="tracker.css?v=20261222ord" />
+  <link rel="stylesheet" href="tracker.css?v=20261222opn" />
   <script>
     (function () {
       var theme = 'dark';
@@ -121,18 +121,17 @@
       </div>
 
       <div class="mid" id="mid">
-        <section class="exec-strip" id="live-exec" hidden aria-label="Live execution">
-          <div class="exec-meta">
-            <span class="cap live-beat" id="live-beat"></span>
-          </div>
-          <div class="live-tiles" id="live-tiles"></div>
-        </section>
         <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">
             <h2 id="open-title">Open</h2>
-            <span class="cap" id="open-count"></span>
+            <div class="log-meta open-meta">
+              <span class="cap live-beat" id="live-beat"></span>
+              <span class="cap" id="open-count"></span>
+            </div>
           </div>
+          <div class="live-tiles" id="live-tiles"></div>
           <div class="open-cards" id="open-list"></div>
+          <p class="cap open-empty" id="open-empty" hidden>No open positions right now.</p>
         </section>
       </div>
 
@@ -228,7 +227,7 @@
   </script>
   <script src="teams.js?v=20261221"></script>
   <script src="tracker-data.js?v=20261221"></script>
-  <script src="tracker.js?v=20261222ord"></script>
+  <script src="tracker.js?v=20261222opn"></script>
   <script type="module" src="firebase-internal.js?v=20261222b"></script>
 </body>
 </html>
