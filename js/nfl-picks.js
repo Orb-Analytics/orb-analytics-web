@@ -12,13 +12,15 @@
 // live inline in both HTML files, unchanged. This file calls a handful of
 // globals that remain defined inline in whichever page loads it, because
 // they're shared with MLB and moving them would mean touching MLB's setup
-// too: coverageSortOrder, fmtOdds, fmtGameTime, logPick,
+// too: coverageSortOrder, pickSortAttrs, fmtOdds, fmtGameTime,
 // generatedAtBySport, updateLastUpdatedLabel, activeSport. That's safe
 // only because this script tag loads before the inline <script> block
 // that defines them and calls loadTodayNFL() -- see the <script src>
 // placement in both HTML files.
 //
-// oddsSourceHTML() comes from js/odds-source.js, loaded before this file.
+// oddsSourceHTML() comes from js/odds-source.js and pickCardHeaderHTML() / cardText() from
+// js/pick-card-header.js; atsRecordKey() / atsRecordHTML() /
+// loadAtsRecords() from js/ats-record.js. All are loaded before this file.
 
 // ── NFL ───────────────────────────────────────────────────────
 // Kept fully separate from the MLB functions above rather than
@@ -57,14 +59,6 @@ function teamLogoHTMLNFL(abbr, size = 56) {
   return `<img class="pick-team-logo" src="${url}" alt="${abbr}" style="width:${size}px;height:${size}px"
     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
     <div class="pick-team-logo-fallback" style="width:${size}px;height:${size}px;display:none">${abbr}</div>`;
-}
-
-// NFL-Model's predictions.json doesn't carry a "week" field on each
-// pick -- parse it from game_id (e.g. "2026_01_CHI_CAR" -> 1). Prefer
-// an explicit pick.week if one's ever added upstream.
-function nflWeekFromGameId(gameId) {
-  const week = parseInt((gameId || '').split('_')[1], 10);
-  return Number.isFinite(week) ? week : null;
 }
 
 // No-params scoreboard defaults to "today's games" -- useless for a
@@ -153,9 +147,12 @@ async function buildLiveInfoNFL(picks, events) {
     const status  = ev.status;
     const isLive  = status?.type?.state === 'in';
     const isFinal = status?.type?.state === 'post';
-    if (!isLive && !isFinal) return { isLive: false, isFinal: false, startTime: ev.date || null };
-
     const isPickHome = pick.pick === pick.home_team;
+    if (!isLive && !isFinal) {
+      const atsKey = atsRecordKey('football', 'nfl', ev, isPickHome ? 'home' : 'away');
+      return { isLive: false, isFinal: false, startTime: ev.date || null, atsKey };
+    }
+
     const home = comp?.competitors?.find(c => c.homeAway === 'home');
     const away = comp?.competitors?.find(c => c.homeAway === 'away');
     const awayScore = parseInt(away?.score ?? 0);
@@ -264,7 +261,6 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
     // luxury, hence the extra field.
     const oddsLine = pick.line ?? 0;
     const spread   = pick.spread;
-    const week     = pick.week ?? nflWeekFromGameId(pick.game_id);
 
     let impliedPct = 50;
     if (oddsLine < 0) impliedPct = ((Math.abs(oddsLine) / (Math.abs(oddsLine) + 100)) * 100).toFixed(1);
@@ -293,17 +289,10 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
           <span class="live-winprob-label">${pick.pick} <b>${li.winPct.toFixed(0)}%</b></span>
           <div class="live-winprob-bar"><div class="live-winprob-fill" style="width:${li.winPct.toFixed(0)}%"></div></div>
         </div>` : ''}
-      </div>` : '';
+      </div>` : atsRecordHTML(pick.pick, li?.atsKey);
 
-    return `<div class="pick-card${li?.isLive ? ' is-live' : ''}" onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      <div class="pick-card-header">
-        <div class="pick-card-status">
-          ${week != null ? `<span class="badge badge-final">WEEK ${week}</span>` : ''}
-          ${li && (li.isLive || li.isFinal) ? `<span class="badge ${li.isLive ? 'badge-live' : 'badge-final'}">${li.isLive ? '<span class="live-dot"></span>' : ''}${li.statusText}</span>` : ''}
-        </div>
-        <div class="pick-card-start-time">${(!li || (!li.isLive && !li.isFinal)) && li?.startTime ? `<span class="badge badge-final">${fmtGameTime(li.startTime)}</span>` : ''}</div>
-        <button class="log-pick-btn" onclick="event.stopPropagation(); logPick('${pick.pick}','NFL',${oddsLine})">＋ Log Pick</button>
-      </div>
+    return `<div class="pick-card spread-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
+      ${pickCardHeaderHTML({ sport: 'NFL', tag: cardText('SPREAD', 'ATS'), li })}
       <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
@@ -314,20 +303,20 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
         </div>
       </div>
       ${liveBarHTML}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Win Probability</div>
+      <div class="pick-stats">
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Win Probability', 'Win Prob')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${(conf*100).toFixed(1)}%</div>
         </div>
-        <div class="pick-main" style="padding:0.6rem 0.8rem">
-          <div class="pick-label">Market Implied</div>
+        <div class="pick-main">
+          <div class="pick-label">${cardText('Market Implied', 'Implied')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${impliedPct}%</div>
         </div>
       </div>
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
         <div class="pick-meta-row">
           <div class="meta-chip">Edge: <span>${pick.edge>=0?'+':''}${pick.edge}%</span></div>
-          <div class="meta-chip">Odds: <span>${fmtOdds(oddsLine)}</span></div>
+          <div class="meta-chip">${cardText('Odds: ', '')}<span>${fmtOdds(oddsLine)}</span></div>
           <div class="meta-chip">${side}</div>
         </div>
         ${oddsSourceHTML(pick)}
@@ -341,4 +330,5 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>
     </div>`;
   }).join('');
+  loadAtsRecords();
 }

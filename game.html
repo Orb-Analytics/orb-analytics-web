@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Game · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261208b" />
+  <link rel="stylesheet" href="css/style.css?v=20261222a" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     .back-link {
@@ -36,6 +36,8 @@
       align-items: center; justify-content: center; font-family: var(--font-mono);
       font-size: 0.75rem; font-weight: 700; color: var(--gray-600);
     }
+    .gh-team a { color: inherit; text-decoration: none; }
+    .gh-team a:hover { color: var(--purple-600); }
     .gh-abbr { font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; }
     .gh-record { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gray-600); }
     .gh-line { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: var(--text); white-space: nowrap; }
@@ -229,7 +231,7 @@
     <div class="sidebar-content">
   <main class="page">
     <div class="container" style="max-width: 900px;">
-      <!-- Top row: menu button (phones only) + Back to Scoreboard, like the Scoreboard header row -->
+      <!-- Top row: Back to Scoreboard, like the Scoreboard header row -->
       <div class="page-header-top back-row">
         <div class="page-header-lead">
           <a class="back-link" href="scoreboard.html">
@@ -250,8 +252,8 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261210b"></script>
-  <script src="js/odds-source.js?v=20261014"></script>
+  <script src="js/nav.js?v=20261222a"></script>
+  <script src="js/odds-source.js?v=20261205"></script>
   <script src="js/nfl-picks.js?v=20261014"></script>
   <script>
     buildNav('scoreboard.html');
@@ -1166,10 +1168,13 @@
         : `<div class="gh-score">${awayComp.score ?? '0'} - ${homeComp.score ?? '0'}</div>
            <div class="gh-status ${isLive ? 'live' : ''}">${isLive ? '<span class="live-dot"></span>' : ''}${status?.type?.detail || status?.type?.description || ''}</div>`;
       const lines = CFG && isPre ? headerLines(data, CFG.lines) : { away: '', home: '' };
+      // Leagues with stats pages link to the team's page (js/stats.js).
+      const hasTeamPage = ['football/nfl', 'basketball/nba', 'baseball/mlb'].includes(SPORT_KEY);
+      const teamLink = (c, html) => hasTeamPage && c.team?.id ? `<a href="team.html?league=${slug}&team=${c.team.id}" aria-label="${c.team.displayName || ''} stats">${html}</a>` : html;
       const teamHTML = (c, abbr, line) => `
           <div class="gh-team">
-            ${logoHTML(c.team, abbr)}
-            <div class="gh-abbr">${abbr}</div>
+            ${teamLink(c, logoHTML(c.team, abbr))}
+            <div class="gh-abbr">${teamLink(c, abbr)}</div>
             ${recordOf(c) ? `<div class="gh-record">${recordOf(c)}</div>` : ''}
             ${line ? `<div class="gh-line">${line}</div>` : ''}
           </div>`;
