@@ -310,18 +310,18 @@ body.dark .sidebar { background: var(--surface); border-right-color: var(--borde
   height: 100%;
 }
 
-.sidebar-footer {
+.sidebar-about {
   margin-top: auto;
+  margin-bottom: 0.55rem;
+}
+
+.sidebar-footer {
+  margin-top: 0;
   padding: 0.85rem 0.7rem 0;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-}
-
-.sidebar-footer .sidebar-about {
-  margin: 0 -0.7rem 0.1rem;
-  width: calc(100% + 1.4rem);
 }
 
 /* Auth block (signed-in / signed-out share one column layout) */

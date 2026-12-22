@@ -423,13 +423,13 @@ function buildNav(activePage = '', root = '') {
             </a>
           `).join('')}
         </nav>
+        <a href="${asset(ABOUT_LINK.href)}"
+           class="sidebar-link sidebar-about${activePage === ABOUT_LINK.href ? ' active' : ''}"
+           title="${ABOUT_LINK.label}">
+          <span class="sidebar-icon">${ABOUT_LINK.icon}</span>
+          <span class="sidebar-label">${ABOUT_LINK.label}</span>
+        </a>
         <div class="sidebar-footer">
-          <a href="${asset(ABOUT_LINK.href)}"
-             class="sidebar-link sidebar-about${activePage === ABOUT_LINK.href ? ' active' : ''}"
-             title="${ABOUT_LINK.label}">
-            <span class="sidebar-icon">${ABOUT_LINK.icon}</span>
-            <span class="sidebar-label">${ABOUT_LINK.label}</span>
-          </a>
           <!-- Auth section -->
           <div id="sidebar-auth">
             <div id="sidebar-signed-out" class="sidebar-auth-group" style="display:none">
