@@ -887,13 +887,16 @@
 
   function renderLive() {
     const card = $('live-card');
+    const exec = $('live-exec');
     if (!card) return;
     const live = state.live;
     if (!live || live.status !== 'live') {
       card.hidden = true;
+      if (exec) exec.hidden = true;
       return;
     }
     card.hidden = false;
+    if (exec) exec.hidden = false;
     const statusDoc = live.statusDoc;
     const last = statusDoc ? parseTs(statusDoc.last_cycle_at) : null;
     const age = last ? Date.now() - last.getTime() : null;
@@ -1040,6 +1043,9 @@
     ['hero-picks', 'hero-since', 'hero-updated'].forEach(function (id) { if ($(id)) $(id).textContent = '—'; });
     if ($('app')) $('app').hidden = true;
     if ($('loading')) $('loading').hidden = true;
+    if ($('live-exec')) $('live-exec').hidden = true;
+    if ($('live-card')) $('live-card').hidden = true;
+    if ($('open-card')) $('open-card').hidden = true;
   }
 
   // Draw the account for approved partners; otherwise hide the dashboard and show the gate.
