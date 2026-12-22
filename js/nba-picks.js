@@ -202,7 +202,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
         <div class="pick-meta-row">
           <div class="meta-chip">Edge: <span>${fmtEdgeNBA(edgePct)}</span></div>
-          <div class="meta-chip">${cardText('Odds: ', '')}<span>${fmtOdds(oddsLine)}</span></div>
+          <div class="meta-chip"><span>${fmtOdds(oddsLine)}</span></div>
           <div class="meta-chip">${side}</div>
         </div>
         ${oddsSourceHTML(pick)}
