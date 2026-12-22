@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261222a" />
+  <link rel="stylesheet" href="css/style.css?v=20261222f" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -416,7 +416,7 @@
     .pick-matchup { font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; color: var(--text); }
     .pick-matchup .vs { color: var(--gray-600); font-weight: 400; font-size: 0.875rem; }
 
-    .pick-team-hero { display: flex; align-items: center; padding: 0.2rem 0 0; }
+    .pick-team-hero { display: flex; align-items: center; padding: 0.15rem 0 0; }
     .pick-team-logo { width: 48px; height: 48px; object-fit: contain; }
     .pick-team-logo-fallback {
       width: 48px; height: 48px; border-radius: var(--radius);
@@ -808,12 +808,12 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261222a"></script>
+  <script src="js/nav.js?v=20261222f"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261221g"></script>
+  <script src="js/pick-card-header.js?v=20261222d"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
-  <script src="js/nfl-picks.js?v=20261221h"></script>
-  <script src="js/nba-picks.js?v=20261221i"></script>
+  <script src="js/nfl-picks.js?v=20261222e"></script>
+  <script src="js/nba-picks.js?v=20261222e"></script>
   <script>
     buildNav('predictions.html');
 
@@ -1306,8 +1306,7 @@
           </div>` : '';
 
         return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=baseball&slug=mlb&league=mlb')" style="cursor:pointer">
-          ${pickCardHeaderHTML({ sport: 'MLB', li })}
-          <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
+          ${pickCardHeaderHTML({ sport: 'MLB', tag: `${pick.away_team} @ ${pick.home_team}`, li })}
           <div class="pick-team-hero">
             <div style="display:flex;align-items:center;gap:0.85rem">
               ${teamLogoHTML(pick.pick, 48)}

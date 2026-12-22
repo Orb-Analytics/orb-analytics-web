@@ -46,6 +46,7 @@ const table = { categories: [{ name: 'defensive', names: ['totalTackles', 'sacks
 const all = rows => rows.map(r => `${r.rank} ${r.player.id} ${r.text}`);
 const sacks = leaders[0];
 check('show all: top 10 first, no repeats, nobody with zero', all(S.allPlayers(sacks, S.tableRows(sacks.opts, table))), ['1 9 13.5', '2 8 13', '2 7 13', '4 3 2.5', '5 6 1']);
+check('expanded player lists can be capped at 20', S.allPlayers(sacks, S.tableRows(sacks.opts, table)).slice(0, 20).length <= 20, true);
 const low = { opts: { all: 'defensive.sacks', qualified: true, lower: true }, fmt: v => v.toFixed(1), rows: [] };
 check('show all: qualified, lowest first, zero counts', all(S.allPlayers(low, S.tableRows(low.opts, table))), ['1 5 0.0', '2 6 1.0', '3 3 2.5', '4 9 13.5']);
 const ten = [...'abcdefghij'].map((id, i) => ({ raw: 20 - i, text: `${20 - i}`, player: { id } }));

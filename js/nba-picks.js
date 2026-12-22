@@ -179,8 +179,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       </div>` : atsRecordHTML(pick.pick, li?.atsKey);
 
     return `<div class="pick-card spread-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(toEspnAbbrNBA(pick.away_team))}&home=${encodeURIComponent(toEspnAbbrNBA(pick.home_team))}&sport=basketball&slug=nba&league=nba')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NBA', tag: cardText('SPREAD', 'ATS'), li })}
-      <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
+      ${pickCardHeaderHTML({ sport: 'NBA', tag: `${pick.away_team} @ ${pick.home_team}`, li })}
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
           ${nbaLogoHTML(pick.pick, 56)}
@@ -203,7 +202,7 @@ function renderTodayPicksNBA(picks, totalGames = 0, liveInfoAll = []) {
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.6rem">
         <div class="pick-meta-row">
           <div class="meta-chip">Edge: <span>${fmtEdgeNBA(edgePct)}</span></div>
-          <div class="meta-chip">${cardText('Odds: ', '')}<span>${fmtOdds(oddsLine)}</span></div>
+          <div class="meta-chip"><span>${fmtOdds(oddsLine)}</span></div>
           <div class="meta-chip">${side}</div>
         </div>
         ${oddsSourceHTML(pick)}
