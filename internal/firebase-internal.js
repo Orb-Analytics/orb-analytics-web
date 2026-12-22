@@ -116,9 +116,20 @@ onAuthStateChanged(auth, async (user) => {
 window.OrbLive = {
   get state() { return Object.assign({}, state); },
   signIn() {
-    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => fail(err));
+    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => {
+      if (err && err.code === 'auth/popup-closed-by-user') return;
+      fail(err);
+    });
   },
   signOut() {
+    stopListening();
+    state.user = null;
+    state.orders = [];
+    state.statusDoc = null;
+    state.events = [];
+    state.error = null;
+    state.status = 'signed-out';
+    emit();
     return signOut(auth);
   }
 };

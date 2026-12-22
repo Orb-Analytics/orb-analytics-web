@@ -1,7 +1,8 @@
 /* Bankroll Portfolio: the real Novig account.
-   Signed-in staff only; data comes live from the trading bot's records
-   (firebase-internal.js -> tracker-data.js). The chart is cumulative profit
-   after fees, starting at $0. Signed out, nothing is drawn.
+   Signed-in Limited Partners / staff only; data comes live from the trading
+   bot's records (firebase-internal.js -> tracker-data.js). The chart is
+   cumulative profit after fees, starting at $0. Until the allowlist check
+   passes, the dashboard stays hidden and the Limited Partner gate is shown.
 */
 (function () {
   const PRESETS = {
@@ -961,32 +962,100 @@
     btn.title = live && live.user ? 'Signed in as ' + (live.user.email || live.user.name || 'user') : 'Staff only. Google sign-in.';
   }
 
-  const GATE_TEXT = {
-    'signed-out': 'Sign in with a staff Google account to see the Novig account.',
-    'not-staff': 'This account does not have staff access.',
-    loading: 'Checking access…',
-    error: 'The live feed could not be read.'
+  const GATE_COPY = {
+    loading: {
+      eyebrow: 'Limited Partner Access',
+      title: 'Bankroll Portfolio',
+      copy: 'This portal is restricted to authorized Orb Analytics partners and team members. Sign in with an approved Google account to continue.',
+      status: 'Checking Limited Partner access…'
+    },
+    'signed-out': {
+      eyebrow: 'Limited Partner Access',
+      title: 'Bankroll Portfolio',
+      copy: 'This portal is restricted to authorized Orb Analytics partners and team members. Sign in with an approved Google account to continue.'
+    },
+    'not-staff': {
+      eyebrow: 'Access denied',
+      title: 'Limited Partner Access',
+      copy: 'This Google account does not have Limited Partner access.'
+    },
+    error: {
+      eyebrow: 'Limited Partner Access',
+      title: 'Bankroll Portfolio',
+      copy: 'Access could not be verified. Try again, or sign out and use another Google account.'
+    }
   };
 
-  // Draw the account for staff; otherwise remove every account figure from the page.
+  function setPortfolioVisible(ok) {
+    const portfolio = $('portfolio');
+    const gate = $('lp-gate');
+    document.body.classList.toggle('lp-unlocked', !!ok);
+    if (portfolio) portfolio.hidden = !ok;
+    if (gate) gate.hidden = !!ok;
+  }
+
+  function renderGate(detail) {
+    const status = (detail && detail.status) || 'loading';
+    const signedIn = !!(detail && detail.user);
+    const copy = GATE_COPY[status] || GATE_COPY.loading;
+    const card = document.querySelector('.lp-card');
+    const emailEl = $('lp-email');
+    const statusEl = $('lp-status');
+    const statusText = $('lp-status-text');
+    const signInBtn = $('lp-signin');
+    const signOutBtn = $('lp-signout');
+
+    if (card) card.classList.toggle('is-denied', status === 'not-staff');
+    $('lp-eyebrow').textContent = copy.eyebrow;
+    $('lp-title').textContent = copy.title;
+    $('lp-copy').textContent = copy.copy;
+
+    if (emailEl) {
+      if (status === 'not-staff' && signedIn) {
+        emailEl.hidden = false;
+        emailEl.textContent = 'Signed in as ' + (detail.user.email || detail.user.name || 'this Google account');
+      } else {
+        emailEl.hidden = true;
+        emailEl.textContent = '';
+      }
+    }
+
+    const checking = status === 'loading' || (!window.OrbLive && status !== 'signed-out' && status !== 'not-staff' && status !== 'error');
+    if (statusEl) statusEl.hidden = !checking;
+    if (statusText) statusText.textContent = copy.status || 'Checking Limited Partner access…';
+    if (signInBtn) {
+      signInBtn.hidden = checking || signedIn;
+      signInBtn.disabled = !window.OrbLive;
+    }
+    if (signOutBtn) signOutBtn.hidden = checking || !signedIn;
+  }
+
+  function clearPortfolio() {
+    state.book = null;
+    state.points = null;
+    state.openId = null;
+    state.live = state.live ? Object.assign({}, state.live, { orders: [], statusDoc: null, events: [] }) : state.live;
+    ['models', 'chart', 'kpis', 'range-chg', 'live-tiles', 'live-body', 'open-list', 'open-count', 'log-body', 'log-count', 'live-count', 'live-beat']
+      .forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
+    ['hero-picks', 'hero-since', 'hero-updated'].forEach(function (id) { if ($(id)) $(id).textContent = '—'; });
+    if ($('app')) $('app').hidden = true;
+    if ($('loading')) $('loading').hidden = true;
+  }
+
+  // Draw the account for approved partners; otherwise hide the dashboard and show the gate.
   function onLive(detail) {
     state.live = detail;
     renderLiveControl();
     const ok = !!detail && detail.status === 'live';
-    $('app').hidden = !ok;
-    $('loading').hidden = true;
-    const gate = $('gate');
-    gate.hidden = ok;
     if (!ok) {
-      gate.textContent = GATE_TEXT[detail && detail.status] || GATE_TEXT['signed-out'];
-      state.book = null;
-      state.points = null;
-      state.openId = null;
-      ['models', 'chart', 'kpis', 'range-chg', 'live-tiles', 'live-body', 'open-list', 'open-count', 'log-body', 'log-count', 'live-count', 'live-beat']
-        .forEach(function (id) { $(id).innerHTML = ''; });
-      ['hero-picks', 'hero-since', 'hero-updated'].forEach(function (id) { $(id).textContent = '—'; });
+      clearPortfolio();
+      setPortfolioVisible(false);
+      renderGate(detail || { status: 'loading' });
       return;
     }
+    setPortfolioVisible(true);
+    if ($('loading')) $('loading').hidden = true;
+    if ($('app')) $('app').hidden = false;
     state.book = OrbBook.fromOrders(detail.orders);
     const first = state.book.bets[0];
     $('hero-picks').textContent = state.book.settled.length + ' graded · ' + state.book.pending.length + ' open';
@@ -1139,6 +1208,23 @@
         else window.OrbLive.signIn();
       });
     }
+    const lpSignIn = $('lp-signin');
+    if (lpSignIn) {
+      lpSignIn.addEventListener('click', function () {
+        if (!window.OrbLive) return;
+        lpSignIn.disabled = true;
+        Promise.resolve(window.OrbLive.signIn()).finally(function () {
+          if ($('lp-signin')) $('lp-signin').disabled = false;
+        });
+      });
+    }
+    const lpSignOut = $('lp-signout');
+    if (lpSignOut) {
+      lpSignOut.addEventListener('click', function () {
+        if (!window.OrbLive) return;
+        window.OrbLive.signOut();
+      });
+    }
     window.addEventListener('orb-live', function (event) { onLive(event.detail); });
     // heartbeat age changes with time even when no new data arrives
     setInterval(function () { if (state.live && state.live.status === 'live' && !$('app').hidden) renderLive(); }, 30000);
@@ -1174,9 +1260,15 @@
   function start() {
     applyTheme(document.body.classList.contains('dark'));
     if (window.syncThemeButtons) syncThemeButtons();
-    $('book-date').textContent = formatLongDate(new Date());
+    if ($('book-date')) $('book-date').textContent = formatLongDate(new Date());
     bind();
+    setPortfolioVisible(false);
     onLive(window.OrbLive ? window.OrbLive.state : { status: 'loading' });
+    // If the Firebase module never arrives, leave the checking state and offer sign-in.
+    setTimeout(function () {
+      if (window.OrbLive) return;
+      onLive({ status: 'error', user: null, orders: [], error: 'unavailable' });
+    }, 8000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
