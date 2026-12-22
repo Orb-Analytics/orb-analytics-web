@@ -54,17 +54,17 @@ function check(label, got, expected) {
 for (const [input, expected, sport = 'NFL'] of cases) check(`${sport} ${JSON.stringify(input)}`, shortGameStatus(input, sport), expected);
 
 global.fmtGameTime = () => '8:15 PM';
-const live = pickCardHeaderHTML({ tag: 'SPREAD', li: { isLive: true, statusText: '4:35 - 4th Quarter' }, sport: 'NFL' });
+const live = pickCardHeaderHTML({ tag: 'SF @ LAC', li: { isLive: true, statusText: '4:35 - 4th Quarter' }, sport: 'NFL' });
 check('live card keeps the red pill', /badge badge-live/.test(live) && live.includes('Q4 · 4:35'), true);
 check('live status is in the middle', /pick-card-middle"><span class="badge badge-live/.test(live), true);
-check('tag is on the left', /pick-card-left"><span[^>]*><span[^>]*>SPREAD/.test(live), true);
+check('matchup is on the left', /pick-card-left"><span[^>]*><span[^>]*>SF @ LAC/.test(live), true);
 check('league is on the right', /pick-card-league"><span[^>]*><span[^>]*>NFL</.test(live), true);
 check('no Log Pick button', live.includes('<button'), false);
-const pre = pickCardHeaderHTML({ sport: 'MLB', li: { startTime: 'x' } });
-check('upcoming card shows its start time', pre.includes('8:15 PM') && pre.includes('Upcoming'), true);
-const mlb = pickCardHeaderHTML({ sport: 'MLB', li: { isLive: true, statusText: 'Bottom 7th' } });
-check('live MLB card shows ML and the inning', mlb.includes('>ML<') && mlb.includes('>Bot 7<') && !mlb.includes('Upcoming'), true);
-check('unmatched card renders', pickCardHeaderHTML({ sport: 'NBA', tag: 'SPREAD', li: null }).includes('SPREAD'), true);
+const pre = pickCardHeaderHTML({ sport: 'MLB', tag: 'NYY @ BOS', li: { startTime: 'x' } });
+check('upcoming card shows its start time and matchup', pre.includes('8:15 PM') && pre.includes('NYY @ BOS') && !pre.includes('Upcoming'), true);
+const mlb = pickCardHeaderHTML({ sport: 'MLB', tag: 'NYY @ BOS', li: { isLive: true, statusText: 'Bottom 7th' } });
+check('live MLB card shows the matchup and the inning', mlb.includes('NYY @ BOS') && mlb.includes('>Bot 7<') && !mlb.includes('>ML<'), true);
+check('unmatched card renders the matchup', pickCardHeaderHTML({ sport: 'NBA', tag: 'LAL @ BOS', li: null }).includes('LAL @ BOS'), true);
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nAll passed');

@@ -292,8 +292,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       </div>` : atsRecordHTML(pick.pick, li?.atsKey);
 
     return `<div class="pick-card spread-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=football&slug=nfl&league=nfl')" style="cursor:pointer">
-      ${pickCardHeaderHTML({ sport: 'NFL', tag: cardText('SPREAD', 'ATS'), li })}
-      <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
+      ${pickCardHeaderHTML({ sport: 'NFL', tag: `${pick.away_team} @ ${pick.home_team}`, li })}
       <div class="pick-team-hero">
         <div style="display:flex;align-items:center;gap:0.85rem">
           ${teamLogoHTMLNFL(pick.pick, 56)}
