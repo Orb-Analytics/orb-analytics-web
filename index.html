@@ -12,8 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/style.css?v=20261205b" />
-  <link rel="stylesheet" href="css/landing.css?v=20261203c" />
+  <link rel="stylesheet" href="css/style.css?v=20261222f" />
+  <link rel="stylesheet" href="css/landing.css?v=20261208a" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -76,6 +76,7 @@
         overflow-y: visible;
         padding: 0;   /* cards sit on the page gutter, like the rest of the page */
         max-width: 100%;
+        min-width: 0;
         box-sizing: border-box;
       }
 
@@ -196,12 +197,28 @@
         flex-shrink: 0;
       }
 
-      /* Model History table: keep as a real, compact, horizontally-scrollable table */
-      .history-table-wrap { max-width: 100%; }
-      #history-table { font-size: 0.875rem; white-space: nowrap; }
+      /* Model History stays a real table. It scrolls inside the card, Date
+         sticks, and Matchup ellipsizes so Pick is on screen. */
+      .history-table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      #history-table { font-size: 0.875rem; white-space: nowrap; width: max-content; min-width: 100%; }
       #history-table th, #history-table td {
-        padding: 0.45rem 0.55rem;
+        padding: 0.45rem 0.5rem;
         max-width: none;
+      }
+      #history-table th:first-child,
+      #history-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--surface);
+        box-shadow: 1px 0 0 var(--border);
+      }
+      #history-table th:first-child { background: var(--gray-50); z-index: 3; }
+      #history-table th:nth-child(2),
+      #history-table td:nth-child(2) {
+        max-width: 7.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .chart-card-header { flex-direction: column; align-items: stretch; gap: 0.6rem; }
@@ -238,7 +255,6 @@
     @media (hover: none) and (pointer: coarse) {
       .predictions-header .refresh-btn { display: none; }
     }
-
     /* Close button on the Bet Tracker panel (nothing on the page opens the panel now) */
     .tracker-close-btn {
       margin-left: auto; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -401,7 +417,7 @@
     .pick-matchup { font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; color: var(--text); }
     .pick-matchup .vs { color: var(--gray-600); font-weight: 400; font-size: 0.875rem; }
 
-    .pick-team-hero { display: flex; align-items: center; padding: 0.2rem 0 0; }
+    .pick-team-hero { display: flex; align-items: center; padding: 0.15rem 0 0; }
     .pick-team-logo { width: 48px; height: 48px; object-fit: contain; }
     .pick-team-logo-fallback {
       width: 48px; height: 48px; border-radius: var(--radius);
@@ -716,8 +732,7 @@
               <div class="chart-wrap"><canvas id="equity-chart"></canvas></div>
             </div>
             <div class="splits-grid" id="splits-grid"></div>
-            <div class="history-table-wrap">
-              <div style="overflow-x:auto">
+            <div class="history-table-wrap scroll-hint">
                 <table class="data-table" id="history-table">
                   <thead><tr>
                     <th>Date</th><th>Matchup</th><th>Pick</th><th id="th-line">Line</th>
@@ -725,7 +740,6 @@
                   </tr></thead>
                   <tbody id="history-tbody"></tbody>
                 </table>
-              </div>
             </div>
           </div>
 
@@ -873,12 +887,12 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261221"></script>
+  <script src="js/nav.js?v=20261222f"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261221g"></script>
+  <script src="js/pick-card-header.js?v=20261222d"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
-  <script src="js/nfl-picks.js?v=20261221h"></script>
-  <script src="js/nba-picks.js?v=20261221i"></script>
+  <script src="js/nfl-picks.js?v=20261222e"></script>
+  <script src="js/nba-picks.js?v=20261222e"></script>
   <script>
     buildNav('predictions.html');
 
@@ -1372,8 +1386,7 @@
           </div>` : '';
 
         return `<div class="pick-card${li?.isLive ? ' is-live' : ''}"${pickSortAttrs(li)} onclick="goToGame('game.html?away=${encodeURIComponent(pick.away_team)}&home=${encodeURIComponent(pick.home_team)}&sport=baseball&slug=mlb&league=mlb')" style="cursor:pointer">
-          ${pickCardHeaderHTML({ sport: 'MLB', li })}
-          <div class="pick-matchup">${pick.away_team} <span class="vs">@</span> ${pick.home_team}</div>
+          ${pickCardHeaderHTML({ sport: 'MLB', tag: `${pick.away_team} @ ${pick.home_team}`, li })}
           <div class="pick-team-hero">
             <div style="display:flex;align-items:center;gap:0.85rem">
               ${teamLogoHTML(pick.pick, 48)}
@@ -1655,8 +1668,22 @@
     };
 
     function fmtHistoryDate(d) {
-      const dt = new Date(d);
-      return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      if (d == null || d === '') return '';
+      const s = String(d).trim();
+      const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+      const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+      let month, day, year;
+      if (iso) { year = +iso[1]; month = +iso[2]; day = +iso[3]; }
+      else if (us) { month = +us[1]; day = +us[2]; year = +us[3]; }
+      else {
+        const dt = new Date(s);
+        if (isNaN(dt)) return s;
+        month = dt.getMonth() + 1;
+        day = dt.getDate();
+        year = dt.getFullYear();
+      }
+      if (!month || !day || !year) return s;
+      return `${month}/${day}/${year}`;
     }
 
     // Shared builder for both history curves -- Units and ROI render
@@ -1865,7 +1892,7 @@
           ? (p.spread > 0 ? `+${p.spread}` : `${p.spread}`)
           : activeSport === 'all' ? 'ML' : '—';
         return `<tr>
-          <td data-label="Date" style="font-family:var(--font-mono);font-size:0.875rem;white-space:nowrap;color:var(--gray-600)">${p.date}</td>
+          <td data-label="Date" style="font-family:var(--font-mono);font-size:0.875rem;white-space:nowrap;color:var(--gray-600)">${fmtHistoryDate(p.date)}</td>
           <td data-label="Matchup" style="font-size:0.875rem;white-space:nowrap">${historyTeamAbbr(p.away_team)} @ ${historyTeamAbbr(p.home_team)}</td>
           <td data-label="Pick" style="font-weight:600;font-size:0.875rem;white-space:nowrap">${historyTeamAbbr(p.pick)} <span style="color:var(--gray-600);font-size:0.8125rem">${side}</span></td>
           ${showLine ? `<td data-label="Line" style="font-family:var(--font-mono);font-size:0.875rem">${spread}</td>` : ''}

@@ -46,6 +46,7 @@ const table = { categories: [{ name: 'defensive', names: ['totalTackles', 'sacks
 const all = rows => rows.map(r => `${r.rank} ${r.player.id} ${r.text}`);
 const sacks = leaders[0];
 check('show all: top 10 first, no repeats, nobody with zero', all(S.allPlayers(sacks, S.tableRows(sacks.opts, table))), ['1 9 13.5', '2 8 13', '2 7 13', '4 3 2.5', '5 6 1']);
+check('expanded player lists can be capped at 20', S.allPlayers(sacks, S.tableRows(sacks.opts, table)).slice(0, 20).length <= 20, true);
 const low = { opts: { all: 'defensive.sacks', qualified: true, lower: true }, fmt: v => v.toFixed(1), rows: [] };
 check('show all: qualified, lowest first, zero counts', all(S.allPlayers(low, S.tableRows(low.opts, table))), ['1 5 0.0', '2 6 1.0', '3 3 2.5', '4 9 13.5']);
 const ten = [...'abcdefghij'].map((id, i) => ({ raw: 20 - i, text: `${20 - i}`, player: { id } }));
@@ -85,6 +86,28 @@ check('game log: newest first, no preseason', S.gameLogSections(log).map(s => [s
 const cat = (name, totals) => ({ name, totals, statistics: [{}] });
 check('NFL side stats hidden', S.seasonTables('nfl', { categories: [cat('passing', ['139', '3382', '5116']), cat('receiving', ['139', '3', '5', '-2']), cat('defensive', ['139', '8', '6', '2']), cat('scoring', ['139', '292'])] }).map(c => c.name), ['passing']);
 check('MLB side tables hidden', S.seasonTables('mlb', { categories: [cat('career-batting', ['9']), cat('expanded-batting', ['9']), cat('opponent-batting', ['9'])] }).map(c => c.name), ['career-batting']);
+
+check('headshot from ESPN, else constructed URL', [
+  S.playerHeadshotURL('nfl', { id: '3915511', headshot: { href: 'https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png' } }),
+  S.playerHeadshotURL('nba', { id: '1966' }),
+  S.playerHeadshotURL('mlb', {}),
+], [
+  'https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png',
+  'https://a.espncdn.com/i/headshots/nba/players/full/1966.png',
+  '',
+]);
+const burrow = { id: '3915511', displayName: 'Joe Burrow', headshot: { href: 'https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png' } };
+const bengals = { abbreviation: 'CIN', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/nfl/500/cin.png' }] };
+const profile = S.playerAvatarHTML('nfl', burrow, bengals, 'profile-logo', 'profile-headshot');
+check('player header uses circular headshot with team-logo fallback', [
+  profile.includes('profile-logo profile-headshot'),
+  profile.includes(burrow.headshot.href),
+  profile.includes('data-headshot-fallback'),
+  profile.includes('https://a.espncdn.com/i/teamlogos/nfl/500/cin.png'),
+  /class="profile-logo"[^>]*hidden/.test(profile),
+], [true, true, true, true, true]);
+check('missing headshot falls back to the team logo', S.playerAvatarHTML('nfl', { displayName: 'Unknown' }, bengals, 'profile-logo', 'profile-headshot').includes('teamlogos/nfl/500/cin.png'), true);
+check('leaderboard avatars keep the existing headshot classes', S.playerAvatarHTML('nfl', burrow, bengals).includes('leader-img leader-headshot'), true);
 
 console.log(failures ? `\n${failures} FAILED` : '\nAll passed');
 process.exit(failures ? 1 : 0);

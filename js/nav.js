@@ -39,7 +39,10 @@ function syncThemeButtons() {
   var side = document.getElementById('theme-toggle');
   if (side) side.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
   var mobile = document.getElementById('theme-toggle-mobile');
-  if (mobile) mobile.textContent = icon;
+  if (mobile) {
+    mobile.textContent = icon;
+    mobile.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
   var landing = document.getElementById('landing-theme-toggle');
   if (landing) {
     landing.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
@@ -59,10 +62,11 @@ if (window.matchMedia) {
 const SIDEBAR_LINKS = [
   { href: 'predictions.html', label: 'Predictions', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>` },
   { href: 'snapshot.html',    label: 'Snapshot Analysis', icon: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="17" y="8" width="4" height="13" rx="1"/></svg>` },
-  { href: 'scoreboard.html',  label: 'Scoreboard',  icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
   { href: 'stats.html',       label: 'Stats',       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H4v2a3 3 0 0 0 4 3M16 5h4v2a3 3 0 0 1-4 3M12 13v4M8 21h8M9 21c0-2 1-4 3-4s3 2 3 4"/></svg>` },
-  { href: 'tracker.html',     label: 'Bet Tracker', hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>` },
+  { href: 'scoreboard.html',  label: 'Scoreboard',  icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
+  { href: 'internal/tracker.html', label: 'Bankroll Portfolio', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M4 11h16"/><path d="M8 15h4"/></svg>` },
   { href: 'about.html',       label: 'About Us',    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>` },
+  { href: 'tracker.html',     label: 'Bet Tracker', hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>` },
   { href: 'feed.html',        label: 'Feed',        hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>`, soon: true },
   { href: 'settings.html',    label: 'Settings',    hidden: true, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`, soon: true },
 ];
@@ -100,7 +104,7 @@ function googleButtonHTML(tab) {
     </button>
     <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem">
       <div style="flex:1;height:1px;background:var(--border)"></div>
-      <span style="font-size:0.72rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em">or</span>
+      <span style="font-size:0.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em">or</span>
       <div style="flex:1;height:1px;background:var(--border)"></div>
     </div>
   `;
@@ -297,29 +301,102 @@ function friendlyError(code) {
   return map[code] || 'Something went wrong. Please try again.';
 }
 
+// Mobile menu is position:fixed, so a sticky nav pushed down by the dev
+// banner (or sitting at the top on the live site) has to be measured.
+function syncHeaderOffset() {
+  var nav = document.getElementById('main-nav');
+  if (!nav) return;
+  var bottom = nav.getBoundingClientRect().bottom;
+  if (!isFinite(bottom)) return;
+  document.documentElement.style.setProperty('--header-bottom', Math.max(0, Math.round(bottom)) + 'px');
+}
+
+function initHeaderOffset() {
+  if (window.__orbHeaderOffset) {
+    syncHeaderOffset();
+    return;
+  }
+  window.__orbHeaderOffset = true;
+  var raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      syncHeaderOffset();
+    });
+  }
+  syncHeaderOffset();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(schedule);
+    var nav = document.getElementById('main-nav');
+    if (nav) ro.observe(nav);
+    var banner = document.querySelector('.orb-dev-banner');
+    if (banner) ro.observe(banner);
+  }
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(schedule).observe(document.body, { childList: true });
+  }
+}
+
+// Right-edge fade on rows that can still scroll. Class lives in the markup;
+// the fade itself is mobile-only CSS.
+function initScrollHints() {
+  if (window.__orbScrollHints) return;
+  window.__orbScrollHints = true;
+  var raf = 0;
+  function update(el) {
+    if (!el || !el.isConnected) return;
+    var overflow = el.scrollWidth > el.clientWidth + 1;
+    var atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    el.classList.toggle('can-scroll', overflow && !atEnd);
+  }
+  function scan() {
+    document.querySelectorAll('.scroll-hint').forEach(update);
+  }
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      scan();
+    });
+  }
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('scroll-hint')) update(t);
+  }, true);
+  document.addEventListener('click', schedule);
+  window.addEventListener('resize', schedule);
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  schedule();
+}
+
 // ── Build nav ─────────────────────────────────────────────────────
-function buildNav(activePage = '') {
+function buildNav(activePage = '', root = '') {
   applyPreferredTheme();
+  const asset = function (path) { return root + path; };
 
   const topNav = document.getElementById('main-nav');
   if (topNav) {
-    // On phones the sidebar is off-canvas; its menu button sits at the far
-    // left of the top bar, before the wordmark (hidden on desktop by CSS).
-    const menuButton = document.getElementById('sidebar') ? `
-      <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open menu" aria-controls="sidebar">
-        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>` : '';
-    topNav.innerHTML = `${menuButton}
-      <a class="nav-wordmark" href="index.html" aria-label="Orb Analytics Home">
+    topNav.innerHTML = `
+      <a class="nav-wordmark" href="${asset('index.html')}" aria-label="Orb Analytics Home">
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
-      <a href="index.html" aria-label="Orb Analytics Home" class="nav-orb-center">
-        <img class="nav-logo-mark" src="assets/logo.png" srcset="assets/logo.png 1x, assets/landing/logo-original.png 2x" width="400" height="400" alt="" decoding="async" />
+      <a href="${asset('index.html')}" aria-label="Orb Analytics Home" class="nav-orb-center">
+        <img class="nav-logo-mark" src="${asset('assets/logo.png')}" srcset="${asset('assets/logo.png')} 1x, ${asset('assets/landing/logo-original.png')} 2x" width="400" height="400" alt="" decoding="async" />
       </a>
       <div class="nav-end">
-        <div class="nav-social">
+        <div class="nav-social scroll-hint">
           ${socialLinksHTML()}
         </div>
+        <button type="button" class="sidebar-toggle nav-menu-toggle" id="sidebar-toggle" aria-label="Open menu" title="Menu">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button type="button" class="theme-toggle nav-theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">${document.body.classList.contains('dark') ? '☀️' : '🌙'}</button>
       </div>
     `;
   }
@@ -333,7 +410,7 @@ function buildNav(activePage = '') {
       <div class="sidebar-inner">
         <nav class="sidebar-nav">
           ${SIDEBAR_LINKS.filter(item => !item.hidden).map(item => `
-            <a href="${item.soon ? '#' : item.href}"
+            <a href="${item.soon ? '#' : asset(item.href)}"
                class="sidebar-link${activePage === item.href ? ' active' : ''}${item.soon ? ' soon' : ''}"
                title="${item.label}">
               <span class="sidebar-icon">${item.icon}</span>
@@ -375,10 +452,13 @@ function buildNav(activePage = '') {
   buildDisclaimer();
   buildPartnerLabels();
   syncThemeButtons();
+  initHeaderOffset();
+  initScrollHints();
 
   const toggle = document.getElementById('sidebar-toggle');
   if (toggle) {
     toggle.addEventListener('click', () => {
+      syncHeaderOffset();
       document.getElementById('sidebar').classList.toggle('open');
       document.getElementById('sidebar-overlay').classList.toggle('open');
     });
