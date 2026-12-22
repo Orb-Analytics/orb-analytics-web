@@ -51,6 +51,7 @@ body.dark .card-more { color: var(--purple-300); }
 .back-link svg { width: 14px; height: 14px; }
 .profile-head { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 1.5rem; margin-bottom: var(--stack-gap); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .profile-logo { width: 84px; height: 84px; flex-shrink: 0; object-fit: contain; }
+.profile-headshot { border-radius: 50%; object-fit: cover; background: var(--gray-100); }
 .profile-logo.img-alt { font-size: 1.25rem; }
 .profile-main { flex: 1; min-width: 0; }
 .profile-main h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.15; color: var(--text); overflow-wrap: anywhere; }
