@@ -418,7 +418,7 @@ const teamURL = (league, id) => `team.html?league=${league}&team=${encodeURIComp
 const playerURL = (league, id) => `player.html?league=${league}&id=${encodeURIComponent(id)}`;
 const gameURL = (cfg, id) => `game.html?event=${encodeURIComponent(id)}&sport=${cfg.sport}&slug=${cfg.slug}&league=${cfg.slug}`;
 const teamRecord = t => t.text.overall || [t.stats.wins, t.stats.losses, ...(t.stats.ties ? [t.stats.ties] : [])].join('-');
-const LEADER_ROWS = 5, INJURY_ROWS = 8, LOG_ROWS = 10, TABLE_ROWS = 15;   // shown before "show all"
+const LEADER_ROWS = 5, PLAYER_EXPANDED_ROWS = 20, INJURY_ROWS = 8, LOG_ROWS = 10, TABLE_ROWS = 15;   // shown before "show all"
 const LOADING = '<div class="loading-state"><div class="spinner"></div> Loading stats...</div>';
 
 // An image that swaps to a short label when it can't load.
@@ -430,6 +430,21 @@ function imageHTML(cls, src, label) {
 function teamLogo(cls, t) {
   const src = t?.logo || t?.logos?.[0]?.href, abbr = t?.abbr || t?.abbreviation;
   return src || abbr ? imageHTML(cls, src, (abbr || '?').slice(0, 3)) : `<span class="${cls}"></span>`;
+}
+function playerHeadshotURL(league, player) {
+  if (player?.headshot?.href) return player.headshot.href;
+  return player?.id ? `${STATS_IMG}/i/headshots/${league}/players/full/${player.id}.png` : '';
+}
+function playerAvatarHTML(league, player, team) {
+  const head = playerHeadshotURL(league, player);
+  const logo = team?.logo || team?.logos?.[0]?.href || '';
+  const label = (team?.abbreviation || team?.abbr || '?').slice(0, 3);
+  if (!head) return teamLogo('leader-img', team);
+  const fallback = logo
+    ? `<img class="leader-img" src="${esc(logo)}" alt="" loading="lazy" decoding="async" data-img-alt hidden>`
+    : '';
+  const alt = `<span class="leader-img img-alt"${logo ? ' hidden' : ''}>${esc(label)}</span>`;
+  return `<img class="leader-img leader-headshot" src="${esc(head)}" alt="" loading="lazy" decoding="async" data-img-alt data-headshot-fallback>${fallback}${alt}`;
 }
 const errorHTML = msg => `<div class="empty-state"><p>${esc(msg)}</p><button class="stats-btn" type="button" data-retry>Try again</button></div>`;
 const card = (title, body, cls = '') => `<section class="section-card ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -445,7 +460,7 @@ function leaderRowsHTML(league, rows, isTeam) {
     const pos = r.player?.position?.abbreviation;
     return `<li${n >= LEADER_ROWS ? ' hidden' : ''}><a class="leader-row" href="${href}">
         <span class="leader-rank">${r.rank}</span>
-        ${teamLogo('leader-img', t)}
+        ${isTeam ? teamLogo('leader-img', t) : playerAvatarHTML(league, r.player, t)}
         <span class="leader-name">${esc(isTeam ? t.name : r.player.displayName)}${isTeam ? '' : `<small>${esc([t.abbreviation, pos].filter(Boolean).join(' · '))}</small>`}</span>
         <span class="leader-val">${esc(r.text)}</span></a></li>`;
   }).join('');
@@ -502,7 +517,7 @@ async function renderStatsHome() {
     } else {
       const data = await statsJSON(`${STATS_API}/site/v3/sports/${cfg.sport}/${cfg.slug}/leaders?season=${year}&seasontype=2`);
       const cards = playerLeaders(cfg, data);
-      cards.forEach(c => { c.loadAll = async () => leaderRowsHTML(league, await loadAllPlayers(cfg, year, c), false); });
+      cards.forEach(c => { c.loadAll = async () => leaderRowsHTML(league, (await loadAllPlayers(cfg, year, c)).slice(0, PLAYER_EXPANDED_ROWS), false); });
       html = cards.length ? leaderGroupsHTML(league, cards, false) : errorHTML('ESPN has no player leaders right now.');
     }
     if (seq !== statsSeq) return;   // another tab was picked meanwhile
@@ -768,9 +783,16 @@ async function loadCard(b) {
 
 function initStatsPage(render) {
   document.addEventListener('error', e => {   // image errors don't bubble, hence capture
-    if (!e.target.matches?.('img[data-img-alt]')) return;
-    e.target.hidden = true;
-    e.target.nextElementSibling.hidden = false;
+    const img = e.target;
+    if (!img.matches?.('img[data-img-alt]')) return;
+    if (img.dataset.headshotFallback !== undefined) {
+      img.hidden = true;
+      const next = img.nextElementSibling;
+      if (next) next.hidden = false;
+      return;
+    }
+    img.hidden = true;
+    if (img.nextElementSibling) img.nextElementSibling.hidden = false;
   }, true);
   document.addEventListener('click', e => {
     const nav = e.target.closest('a[data-nav]');

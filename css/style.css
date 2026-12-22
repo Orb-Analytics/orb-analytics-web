@@ -310,13 +310,8 @@ body.dark .sidebar { background: var(--surface); border-right-color: var(--borde
   height: 100%;
 }
 
-.sidebar-about {
-  margin-top: auto;
-  margin-bottom: 0.55rem;
-}
-
 .sidebar-footer {
-  margin-top: 0;
+  margin-top: auto;
   padding: 0.85rem 0.7rem 0;
   border-top: 1px solid var(--border);
   display: flex;
@@ -628,6 +623,11 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
 .stat-card .stat-label { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--gray-600); letter-spacing: 0.08em; text-transform: uppercase; }
 .stat-card .stat-value { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
 .stat-card .stat-sub { font-size: 0.875rem; color: var(--gray-600); }
+.summary-grid .stat-card,
+.snap-stats-grid .stat-card {
+  align-items: center;
+  text-align: center;
+}
 .stat-positive { color: var(--green); }
 .stat-negative { color: var(--red); }
 .stat-neutral  { color: var(--text); }
@@ -701,8 +701,9 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
      min-content width squeezed the promo to ~25px at 769-1100px. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--stack-gap);
-  margin: var(--stack-gap) auto;
-  max-width: 1120px;
+  margin: var(--stack-gap) 0;
+  max-width: none;
+  width: 100%;
   align-items: stretch;
   container-type: inline-size;
 }
