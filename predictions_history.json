@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-21T14:07:54+00:00",
+  "generated_at": "2026-12-22T14:05:47+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 174,
-    "losses": 139,
-    "win_rate": 55.6,
-    "total_units": 30.36,
-    "total_picks": 313,
-    "mean_clv": 0.368,
+    "wins": 175,
+    "losses": 141,
+    "win_rate": 55.4,
+    "total_units": 29.34,
+    "total_picks": 316,
+    "mean_clv": 0.342,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 67,
-        "losses": 47,
-        "win_rate": 58.8,
-        "total_units": 18.22,
-        "total_picks": 114,
-        "mean_clv": 0.368
+        "wins": 68,
+        "losses": 49,
+        "win_rate": 58.1,
+        "total_units": 17.2,
+        "total_picks": 117,
+        "mean_clv": 0.342
       }
     }
   },
@@ -5973,6 +5973,63 @@
       "home_score": 101,
       "away_score": 116,
       "clv": 3.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718321,
+      "date": "2026-12-21",
+      "season": "2026-27",
+      "home_team": "CHA",
+      "away_team": "PHI",
+      "pick": "CHA",
+      "line": -102.0,
+      "spread": 2.5,
+      "is_favorite": false,
+      "edge": 0.0119,
+      "edge_points": 1.223,
+      "result": "Win",
+      "units": 0.9804,
+      "home_score": 107,
+      "away_score": 96,
+      "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718322,
+      "date": "2026-12-21",
+      "season": "2026-27",
+      "home_team": "CLE",
+      "away_team": "NYK",
+      "pick": "NYK",
+      "line": -100.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0131,
+      "edge_points": 1.179,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 107,
+      "away_score": 100,
+      "clv": -1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718331,
+      "date": "2026-12-21",
+      "season": "2026-27",
+      "home_team": "LAC",
+      "away_team": "DEN",
+      "pick": "LAC",
+      "line": 102.0,
+      "spread": 8.5,
+      "is_favorite": false,
+      "edge": 0.0147,
+      "edge_points": 1.163,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 88,
+      "away_score": 126,
+      "clv": -2.0,
       "model": "nba-m1-open-v1"
     }
   ]
