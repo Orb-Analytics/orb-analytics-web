@@ -435,16 +435,16 @@ function playerHeadshotURL(league, player) {
   if (player?.headshot?.href) return player.headshot.href;
   return player?.id ? `${STATS_IMG}/i/headshots/${league}/players/full/${player.id}.png` : '';
 }
-function playerAvatarHTML(league, player, team) {
+function playerAvatarHTML(league, player, team, cls = 'leader-img', shotCls = 'leader-headshot') {
   const head = playerHeadshotURL(league, player);
   const logo = team?.logo || team?.logos?.[0]?.href || '';
-  const label = (team?.abbreviation || team?.abbr || '?').slice(0, 3);
-  if (!head) return teamLogo('leader-img', team);
+  const label = (team?.abbreviation || team?.abbr || player?.displayName || '?').slice(0, 3);
+  if (!head) return team ? teamLogo(cls, team) : `<span class="${cls} img-alt">${esc(label)}</span>`;
   const fallback = logo
-    ? `<img class="leader-img" src="${esc(logo)}" alt="" loading="lazy" decoding="async" data-img-alt hidden>`
+    ? `<img class="${cls}" src="${esc(logo)}" alt="" loading="lazy" decoding="async" data-img-alt hidden>`
     : '';
-  const alt = `<span class="leader-img img-alt"${logo ? ' hidden' : ''}>${esc(label)}</span>`;
-  return `<img class="leader-img leader-headshot" src="${esc(head)}" alt="" loading="lazy" decoding="async" data-img-alt data-headshot-fallback>${fallback}${alt}`;
+  const alt = `<span class="${cls} img-alt"${logo ? ' hidden' : ''}>${esc(label)}</span>`;
+  return `<img class="${cls} ${shotCls}" src="${esc(head)}" alt="" loading="lazy" decoding="async" data-img-alt data-headshot-fallback>${fallback}${alt}`;
 }
 const errorHTML = msg => `<div class="empty-state"><p>${esc(msg)}</p><button class="stats-btn" type="button" data-retry>Try again</button></div>`;
 const card = (title, body, cls = '') => `<section class="section-card ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -720,7 +720,7 @@ async function renderPlayer() {
   const injuryText = injury && (injury.type?.description || injury.status || '');
   const status = injury ? injury.status || injuryText : athlete.status?.type !== 'active' ? athlete.status?.name : '';
   const meta = [athlete.displayHeight, athlete.displayWeight, athlete.age && `Age ${athlete.age}`, athlete.displayBatsThrows && `Bats/throws ${athlete.displayBatsThrows}`, athlete.displayExperience, athlete.college?.name].filter(Boolean);
-  const header = `<div class="profile-head">${team ? teamLogo('profile-logo', team) : ''}<div class="profile-main">
+  const header = `<div class="profile-head">${playerAvatarHTML(league, athlete, team, 'profile-logo', 'profile-headshot')}<div class="profile-main">
       <h1>${esc(athlete.displayName)}</h1>
       <p class="profile-sub">${[teamActive ? `<a href="${teamURL(league, team.id)}">${esc(team.displayName)}</a>` : team && esc(team.displayName), esc(athlete.position?.displayName), esc(athlete.displayJersey)].filter(Boolean).join(' · ')}${status ? ` <span class="status-pill">${esc(status)}</span>` : ''}</p>
       <p class="profile-meta">${meta.map(x => `<span>${esc(x)}</span>`).join('')}</p></div></div>`;
@@ -823,4 +823,4 @@ function initStatsPage(render) {
   render();
 }
 
-if (typeof module !== 'undefined') module.exports = { STATS_LEAGUES, esc, statNum, ordinal, seasonLabel, standingsTeams, byRecord, rankTeams, rankText, playerLeaders, tableRows, allPlayers, playerTableRows, sortRows, splitSchedule, teamPickRecord, gameLogSections, seasonTables };
+if (typeof module !== 'undefined') module.exports = { STATS_LEAGUES, esc, statNum, ordinal, seasonLabel, standingsTeams, byRecord, rankTeams, rankText, playerLeaders, tableRows, allPlayers, playerTableRows, sortRows, splitSchedule, teamPickRecord, gameLogSections, seasonTables, playerHeadshotURL, playerAvatarHTML };
