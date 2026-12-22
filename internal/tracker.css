@@ -569,7 +569,15 @@ body.dark .logo-tile.league .logo-fallback { color: #E4E4E7; }
 .mstats .v { font-family: var(--font-display); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .mid { display: contents; }
-.open-meta { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.open-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  margin-left: auto;
+  text-align: right;
+}
 .open-cards { display: flex; flex-direction: column; }
 #open-card .live-tiles { margin-bottom: 0; }
 #open-card .open-cards:not(:empty),
