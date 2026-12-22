@@ -7,7 +7,7 @@
   <title>Bankroll Portfolio · Orb Analytics</title>
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261222f" />
-  <link rel="stylesheet" href="tracker.css?v=20261222lp" />
+  <link rel="stylesheet" href="tracker.css?v=20261222stk" />
   <script>
     (function () {
       var theme = 'dark';
@@ -121,57 +121,23 @@
       </div>
 
       <div class="mid" id="mid">
-        <section class="card" id="live-card" hidden aria-labelledby="live-title">
+        <section class="card" id="open-card" hidden aria-labelledby="open-title">
           <div class="card-h">
-            <h2 id="live-title">Live trading</h2>
-            <div class="log-meta">
+            <h2 id="open-title">Open Positions</h2>
+            <div class="log-meta open-meta">
               <span class="cap live-beat" id="live-beat"></span>
-              <span class="cap" id="live-count"></span>
+              <span class="cap" id="open-count"></span>
             </div>
           </div>
           <div class="live-tiles" id="live-tiles"></div>
-          <div class="tw">
-            <table class="log live-log" id="live-table">
-              <colgroup>
-                <col class="c-sport">
-                <col class="c-pick">
-                <col class="c-status">
-                <col class="c-num">
-                <col class="c-num">
-                <col class="c-num">
-                <col class="c-num">
-                <col class="c-num">
-                <col class="c-num">
-              </colgroup>
-              <thead><tr>
-                <th scope="col" class="col-text">Sport</th>
-                <th scope="col" class="col-text">Pick</th>
-                <th scope="col" class="col-text">Status</th>
-                <th scope="col">Signal</th>
-                <th scope="col">Sent</th>
-                <th scope="col">Confirmed</th>
-                <th scope="col">Filled</th>
-                <th scope="col">Time to trade</th>
-                <th scope="col">Stake</th>
-              </tr></thead>
-              <tbody id="live-body"></tbody>
-            </table>
-            <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
-          </div>
-          <p class="cap">Every order the bot sent, filled or not. Times are your local time.</p>
-        </section>
-        <section class="card" id="open-card" hidden aria-labelledby="open-title">
-          <div class="card-h">
-            <h2 id="open-title">Open</h2>
-            <span class="cap" id="open-count"></span>
-          </div>
           <div class="open-cards" id="open-list"></div>
+          <p class="cap open-empty" id="open-empty" hidden>No open positions right now.</p>
         </section>
       </div>
 
-      <section class="card log-card" aria-labelledby="log-title">
+      <section class="card log-card" id="log-card" aria-labelledby="log-title">
         <div class="card-h">
-          <h2 id="log-title">Bet log</h2>
+          <h2 id="log-title">Trade Ledger</h2>
           <div class="log-meta">
             <button type="button" id="clear-filters" hidden>Clear filters</button>
             <span class="cap" id="log-count"></span>
@@ -196,6 +162,44 @@
           <p class="empty" id="log-empty" hidden>No bets in this window.</p>
         </div>
         <p class="cap">Filled bets only. Click a row for fill price, fees, payout and timing.</p>
+      </section>
+
+      <section class="card" id="live-card" hidden aria-labelledby="live-title">
+        <div class="card-h">
+          <h2 id="live-title">Execution Log</h2>
+          <div class="log-meta">
+            <span class="cap" id="live-count"></span>
+          </div>
+        </div>
+        <div class="tw">
+          <table class="log live-log" id="live-table">
+            <colgroup>
+              <col class="c-sport">
+              <col class="c-pick">
+              <col class="c-status">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+              <col class="c-num">
+            </colgroup>
+            <thead><tr>
+              <th scope="col" class="col-text">Sport</th>
+              <th scope="col" class="col-text">Pick</th>
+              <th scope="col" class="col-text">Status</th>
+              <th scope="col">Signal</th>
+              <th scope="col">Sent</th>
+              <th scope="col">Confirmed</th>
+              <th scope="col">Filled</th>
+              <th scope="col">Time to trade</th>
+              <th scope="col">Stake</th>
+            </tr></thead>
+            <tbody id="live-body"></tbody>
+          </table>
+          <p class="empty" id="live-empty" hidden>No trades recorded yet. The bot writes here after each 5-minute pass.</p>
+        </div>
+        <p class="cap">Every order the bot sent, filled or not. Times are your local time.</p>
       </section>
 
     </div>
@@ -223,7 +227,7 @@
   </script>
   <script src="teams.js?v=20261221"></script>
   <script src="tracker-data.js?v=20261221"></script>
-  <script src="tracker.js?v=20261222b"></script>
+  <script src="tracker.js?v=20261222stk"></script>
   <script type="module" src="firebase-internal.js?v=20261222b"></script>
 </body>
 </html>
