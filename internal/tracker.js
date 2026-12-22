@@ -1046,6 +1046,10 @@
   function onLive(detail) {
     state.live = detail;
     renderLiveControl();
+    if (window.updateAuthUI) {
+      const user = window.currentUser || (detail && detail.user) || null;
+      window.updateAuthUI(user);
+    }
     const ok = !!detail && detail.status === 'live';
     if (!ok) {
       clearPortfolio();

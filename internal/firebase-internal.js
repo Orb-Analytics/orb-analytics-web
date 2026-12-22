@@ -2,6 +2,9 @@
    ------------------------------------------------
    Loads the Firebase SDK directly, so the dev site's js/firebase.js stub
    (which turns Auth/Firestore off on dev) does not apply to this page.
+   Uses the default Firebase app — the same Auth persistence as js/firebase.js
+   on the main website — so a Google sign-in here is the same session as the
+   rest of Orb Analytics, and vice versa.
    The web config below is the public client config from js/firebase.js
    (not a secret). What keeps trades private is the Firestore rules:
    trader_* is readable only by signed-in staff: users listed in staff/{uid}
@@ -13,7 +16,10 @@
    status: 'loading' | 'signed-out' | 'not-staff' | 'live' | 'error'
 */
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -26,13 +32,29 @@ const firebaseConfig = {
   measurementId: "G-FHRKJ4YP4K"
 };
 
-const APP_NAME = 'orb-internal';
-const app = getApps().find((a) => a.name === APP_NAME) || initializeApp(firebaseConfig, APP_NAME);
+// Default app so Auth persistence matches the main website (js/firebase.js).
+const app = getApps().find((a) => a.name === '[DEFAULT]') || initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 const state = { status: 'loading', user: null, orders: [], statusDoc: null, events: [], error: null };
 let unsubs = [];
+
+function publicUser(user) {
+  if (!user) return null;
+  return {
+    uid: user.uid,
+    email: user.email || '',
+    name: user.displayName || '',
+    displayName: user.displayName || '',
+    photoURL: user.photoURL || ''
+  };
+}
+
+function syncSiteAuth(user) {
+  window.currentUser = user || null;
+  if (window.updateAuthUI) window.updateAuthUI(user || null);
+}
 
 function emit() {
   window.dispatchEvent(new CustomEvent('orb-live', { detail: Object.assign({}, state) }));
@@ -88,7 +110,8 @@ async function isStaffUser(user) {
 
 onAuthStateChanged(auth, async (user) => {
   stopListening();
-  state.user = user ? { uid: user.uid, email: user.email || '', name: user.displayName || '' } : null;
+  syncSiteAuth(user);
+  state.user = publicUser(user);
   state.orders = []; state.statusDoc = null; state.events = []; state.error = null;
   if (!user) {
     state.status = 'signed-out';
@@ -113,24 +136,37 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+function signInWithGoogle() {
+  return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => {
+    if (err && err.code === 'auth/popup-closed-by-user') return;
+    fail(err);
+    throw err;
+  });
+}
+
+function signOutAndClear() {
+  stopListening();
+  syncSiteAuth(null);
+  state.user = null;
+  state.orders = [];
+  state.statusDoc = null;
+  state.events = [];
+  state.error = null;
+  state.status = 'signed-out';
+  emit();
+  return signOut(auth);
+}
+
 window.OrbLive = {
   get state() { return Object.assign({}, state); },
-  signIn() {
-    return signInWithPopup(auth, new GoogleAuthProvider()).catch((err) => {
-      if (err && err.code === 'auth/popup-closed-by-user') return;
-      fail(err);
-    });
-  },
-  signOut() {
-    stopListening();
-    state.user = null;
-    state.orders = [];
-    state.statusDoc = null;
-    state.events = [];
-    state.error = null;
-    state.status = 'signed-out';
-    emit();
-    return signOut(auth);
-  }
+  signIn: signInWithGoogle,
+  signOut: signOutAndClear
 };
+
+// Sidebar / auth-modal helpers used by js/nav.js on this page.
+window.orbSignInWithGoogle = signInWithGoogle;
+window.orbSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
+window.orbSignUp = (email, password) => createUserWithEmailAndPassword(auth, email, password);
+window.orbSignOut = signOutAndClear;
+
 emit();
