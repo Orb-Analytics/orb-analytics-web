@@ -554,6 +554,14 @@ body.dark .logo-tile.logo-inline {
 .logo-fallback { font-family: var(--font-body); font-size: 8px; font-weight: 800; letter-spacing: -0.03em; color: #3A3F47; line-height: 1; }
 .logo-lg .logo-fallback { font-size: 10px; }
 body.dark .logo-tile { background: #fff; }
+body.dark .logo-tile.league {
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+body.dark .logo-tile.league img { width: 100%; height: 100%; }
+body.dark .logo-tile.league .logo-fallback { color: #E4E4E7; }
 .model .spark { margin: 8px 0 10px; }
 .model .spark svg { display: block; width: 100%; height: 56px; }
 .mstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
@@ -561,7 +569,26 @@ body.dark .logo-tile { background: #fff; }
 .mstats .v { font-family: var(--font-display); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .mid { display: contents; }
+.open-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  margin-left: auto;
+  text-align: right;
+}
 .open-cards { display: flex; flex-direction: column; }
+#open-card .live-tiles { margin-bottom: 0; }
+#open-card .open-cards:not(:empty),
+#open-card .open-empty:not([hidden]) {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(28, 31, 36, 0.08);
+}
+body.dark #open-card .open-cards:not(:empty),
+body.dark #open-card .open-empty:not([hidden]) { border-top-color: var(--border); }
+.open-empty { margin-bottom: 0; }
 .open-bet { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F3F4F6; }
 .open-bet:last-child { border-bottom: 0; padding-bottom: 0; }
 .open-bet:first-child { padding-top: 0; }
@@ -612,7 +639,7 @@ body.dark .chip { border-color: var(--border); }
 .hb.off { background: #9CA3AF; }
 body.dark .hb.off { background: #52525B; }
 .live-beat { display: inline-flex; align-items: center; gap: 8px; }
-.live-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); margin-bottom: 16px; }
+.live-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
 .live-log .c-sport { width: 7%; }
 .live-log .c-pick { width: 22%; }
 .live-log .c-status { width: 13%; }

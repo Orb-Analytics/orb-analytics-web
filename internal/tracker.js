@@ -768,17 +768,33 @@
       '<div class="id">Order ' + esc(bet.id) + '</div></div></div></td></tr>';
   }
 
+  function liveActive() {
+    return !!(state.live && state.live.status === 'live');
+  }
+
   function renderOpen() {
     const rows = state.book.pending.filter(function (b) {
       return state.focus === 'all' || b.sport === state.focus;
     }).sort(function (a, b) { return a.gameDate - b.gameDate || (a.id < b.id ? -1 : 1); });
     const card = $('open-card');
-    if (!rows.length) {
+    const live = liveActive();
+    if (!rows.length && !live) {
       card.hidden = true;
       return;
     }
     card.hidden = false;
-    $('open-count').textContent = rows.length + ' open · ' + formatMoney(sum(rows, 'stakeDollars') + sum(rows, 'feeDollars')) + ' at risk';
+    $('open-count').textContent = rows.length
+      ? rows.length + ' open · ' + formatMoney(sum(rows, 'stakeDollars') + sum(rows, 'feeDollars')) + ' at risk'
+      : '0 open';
+    const empty = $('open-empty');
+    if (!rows.length) {
+      $('open-list').innerHTML = '';
+      $('open-list').hidden = true;
+      if (empty) empty.hidden = false;
+      return;
+    }
+    $('open-list').hidden = false;
+    if (empty) empty.hidden = true;
     $('open-list').innerHTML = rows.map(function (bet) {
       return '<article class="open-bet">' +
         '<div class="ob-logos">' + exposureLogo(bet) + '</div>' +
@@ -891,9 +907,15 @@
     const live = state.live;
     if (!live || live.status !== 'live') {
       card.hidden = true;
+      if ($('live-tiles')) $('live-tiles').hidden = true;
+      if ($('live-beat')) $('live-beat').hidden = true;
+      if (state.book) renderOpen();
       return;
     }
     card.hidden = false;
+    if ($('open-card')) $('open-card').hidden = false;
+    if ($('live-tiles')) $('live-tiles').hidden = false;
+    if ($('live-beat')) $('live-beat').hidden = false;
     const statusDoc = live.statusDoc;
     const last = statusDoc ? parseTs(statusDoc.last_cycle_at) : null;
     const age = last ? Date.now() - last.getTime() : null;
@@ -1040,6 +1062,9 @@
     ['hero-picks', 'hero-since', 'hero-updated'].forEach(function (id) { if ($(id)) $(id).textContent = '—'; });
     if ($('app')) $('app').hidden = true;
     if ($('loading')) $('loading').hidden = true;
+    if ($('live-card')) $('live-card').hidden = true;
+    if ($('open-card')) $('open-card').hidden = true;
+    if ($('open-empty')) $('open-empty').hidden = true;
   }
 
   // Draw the account for approved partners; otherwise hide the dashboard and show the gate.
