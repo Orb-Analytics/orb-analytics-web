@@ -366,7 +366,7 @@ function laneClosure(ctx: Ctx): Layout {
 
 function signCalc({ c, b }: Ctx, dropped: boolean, names: string, cite: Citation) {
   const dual = c.median === 'divided' || c.median === 'oneway'
-  b.calc('signs', 'Work zone signs', `${b.signs.length}`,
+  b.calc('signs', 'Main road signs', `${b.signs.length}`,
     `${dual ? 'Both sides of the roadway' : 'Right side only'}${dropped ? `; ${names} omitted at ≤ 24 hours` : c.duration === 'multi' ? '; all signs required over 24 hours' : '; optional signs kept'}`, cite)
 }
 
