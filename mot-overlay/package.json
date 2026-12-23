@@ -16,9 +16,11 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
     "@turf/turf": "^7.5.1",
     "jspdf": "^4.2.1",
     "maplibre-gl": "^6.23.1",
+    "pbf": "^5.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.1"

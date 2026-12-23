@@ -46,6 +46,7 @@ export function SetupTab() {
           <h2>{site.name}</h2>
           {site.ref && site.ref !== site.name && <span>{site.ref}</span>}
         </div>
+        {site.net.source === 'tiles' && <p className="hint warn">The OpenStreetMap server was busy, so this road came from street tiles. Signals are missing and lane counts may be assumed. Pick again later for full data.</p>}
         <button type="button" className="wide" aria-pressed={mode.startsWith('pick')} onClick={startPicking}>Pick a new work zone on the map</button>
         <Segmented label="Direction of travel" value={dir} onChange={(v) => v !== dir && void flip()}
           options={canFlip(site) ? (['NB', 'EB'].includes(dir) ? [[dir, dir], [OPPOSITE[dir], OPPOSITE[dir]]] : [[OPPOSITE[dir], OPPOSITE[dir]], [dir, dir]]) : [[dir, `${dir} only`]]} />

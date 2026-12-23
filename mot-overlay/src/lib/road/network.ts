@@ -2,7 +2,7 @@ import { lineIntersect, lineString } from '@turf/turf'
 import { Alignment, angleDiff, dist, LocalFrame, type LngLat, type XY } from '../geo'
 
 export interface OsmWay { id: number; nodes: number[]; coords: LngLat[]; tags: Record<string, string> }
-export interface OsmNet { ways: OsmWay[]; nodes: Record<number, Record<string, string>>; center: LngLat; radiusM: number }
+export interface OsmNet { ways: OsmWay[]; nodes: Record<number, Record<string, string>>; center: LngLat; radiusM: number; source?: 'tiles' }
 
 interface OverpassElement {
   type: 'node' | 'way' | 'relation'
@@ -154,6 +154,21 @@ export interface RoadFeature {
 
 const MAX_APPROACH_FT = 900
 
+const nodeIndex = new WeakMap<OsmNet, Map<number, OsmWay[]>>()
+function waysAt(net: OsmNet, node: number): OsmWay[] {
+  let index = nodeIndex.get(net)
+  if (!index) {
+    index = new Map()
+    for (const w of net.ways) for (const n of w.nodes) {
+      const list = index.get(n)
+      if (!list) index.set(n, [w])
+      else if (!list.includes(w)) list.push(w)
+    }
+    nodeIndex.set(net, index)
+  }
+  return index.get(node) ?? []
+}
+
 function traceLeg(net: OsmNet, start: OsmWay, i: number, dir: 1 | -1, skip: Set<number>, frame: LocalFrame): { path: LngLat[]; length: number; inbound: boolean; name: string } {
   const path: LngLat[] = [start.coords[i]]
   let way = start
@@ -171,7 +186,7 @@ function traceLeg(net: OsmNet, start: OsmWay, i: number, dir: 1 | -1, skip: Set<
     const end = way.nodes[at]
     const heading = path.length > 1 ? headingAt(path.slice(-2), false) : 0
     let next: { way: OsmWay; at: number; dir: 1 | -1; turn: number } | null = null
-    for (const w of net.ways) {
+    for (const w of waysAt(net, end)) {
       if (used.has(w.id) || skip.has(w.id) || !(isMainRoad(w) || LINK.test(w.tags.highway ?? ''))) continue
       const k = w.nodes.indexOf(end)
       if (k < 0) continue
@@ -197,8 +212,6 @@ function traceLeg(net: OsmNet, start: OsmWay, i: number, dir: 1 | -1, skip: Set<
 export function findFeatures(net: OsmNet, chain: Chain, alignment: Alignment, divided: boolean): RoadFeature[] {
   const { frame } = alignment
   const mainIds = new Set(net.ways.filter((w) => chain.wayIds.has(w.id) || (isMainRoad(w) && sameRoad(w, chain.seed))).map((w) => w.id))
-  const attached = new Map<number, OsmWay[]>()
-  for (const w of net.ways) if (!mainIds.has(w.id)) for (const n of new Set(w.nodes)) attached.set(n, [...(attached.get(n) ?? []), w])
 
   const out: RoadFeature[] = []
   const signalChs = chain.nodes.flatMap((n, i) => (net.nodes[n]?.highway === 'traffic_signals' ? [alignment.project(chain.coords[i]).ch] : []))
@@ -206,7 +219,7 @@ export function findFeatures(net: OsmNet, chain: Chain, alignment: Alignment, di
 
   chain.nodes.forEach((node, i) => {
     const coord = chain.coords[i]
-    const ways = attached.get(node) ?? []
+    const ways = waysAt(net, node).filter((w) => !mainIds.has(w.id))
     const { ch } = alignment.project(coord)
     const tags = net.nodes[node] ?? {}
     if (tags.highway === 'crossing' || ways.some((w) => PATH.test(w.tags.highway ?? '') && w.tags.footway === 'crossing'))

@@ -9,6 +9,7 @@ import { compass, dist, type LngLat } from './lib/geo'
 import { buildOverlay, Projector, type Overlay } from './lib/overlay'
 import type { FeatureKind, OsmNet, OsmWay, RoadFeature } from './lib/road/network'
 import { fetchCorridor, fetchNearbyRoads, fetchStreets } from './lib/road/overpass'
+import { fetchTileNet } from './lib/road/tiles'
 import { fetchRci, type RciFacts } from './lib/road/rci'
 import { sideStreetSigns, type SideStreetSign } from './lib/sidestreets'
 import { buildSite, DEFAULT_CONFIG, deriveConfig, flipSite, seedNear, type RoadSite, type Sources } from './lib/site'
@@ -147,6 +148,7 @@ useStore.subscribe((s, p) => {
 
 // ---- Picking a road ----
 
+const TILE_REACH_M = 2400
 let road: AbortController | null = null
 let nearby: Promise<OsmNet> | null = null
 function cancelRoad() {
@@ -176,17 +178,41 @@ export function pick(at: LngLat) {
   }
 }
 
+/** How long to wait for the richer Overpass data before settling for street tiles. */
+const PATIENCE_MS = 15000
+
+/** Takes Overpass if it answers in time, otherwise the tile version. Fails only when both do. */
+function orTiles(full: Promise<OsmNet>, tiles: () => Promise<OsmNet>): Promise<OsmNet> {
+  return new Promise((resolve, reject) => {
+    let backup: Promise<void> | undefined
+    const settle = (reason?: Error) => (backup ??= tiles().then(resolve, (e: Error) => {
+      if (reason) reject(e)
+      else full.catch(() => reject(e))
+    }))
+    const timer = setTimeout(settle, PATIENCE_MS)
+    full.then(resolve, (e: Error) => {
+      if (e.name === 'AbortError') reject(e)
+      else void settle(e)
+    }).finally(() => clearTimeout(timer))
+  })
+}
+
+const corridor = async (at: LngLat, near: Promise<OsmNet>, signal: AbortSignal): Promise<OsmNet> => {
+  const seed = seedNear(await near, at)
+  if (!seed) throw new Error('No road within 150 ft of that point. Click closer to the road centerline.')
+  return fetchCorridor(at, seed.way.tags, seed.way.id, signal)
+}
+
 async function openRoad(a: LngLat, b: LngLat) {
   const control = road ?? new AbortController()
   road = control
   const { signal } = control
-  set({ busy: 'Reading the road', error: null })
+  set({ busy: 'Reading the road: lanes, driveways and side streets', error: null })
   try {
-    const near = seedNear(await nearby!, a)
-    if (!near) throw new Error('No road within 150 ft of that point. Click closer to the road centerline.')
-    set({ busy: `Reading ${near.way.tags.name ?? 'the road'}: lanes, driveways and side streets` })
-    const net = await fetchCorridor(a, near.way.tags, near.way.id, signal)
-    const seed = net.ways.find((w) => w.id === near.way.id) ?? near.way
+    const net = await orTiles(corridor(a, nearby!, signal), () => fetchTileNet(a, TILE_REACH_M, undefined, signal))
+    const near = seedNear(net, a)
+    if (!near || near.distance > 150) throw new Error('No road within 150 ft of that point. Click closer to the road centerline.')
+    const seed = near.way
     const { site, reverse } = orient(net, seed, a, b)
     const p = site.alignment.project(a).ch
     const q = site.alignment.project(b).ch
@@ -231,13 +257,18 @@ async function extendRoad() {
   road = control
   set({ busy: 'Reading more of the road' })
   try {
-    const seed = seedNear(site.net, mid)?.way ?? site.chain.seed
-    const net = await fetchCorridor(mid, seed.tags, seed.id, control.signal)
+    const old = site.net.source ? undefined : seedNear(site.net, mid)?.way
+    const net = await orTiles(
+      old ? fetchCorridor(mid, old.tags, old.id, control.signal) : corridor(mid, fetchNearbyRoads(mid, control.signal), control.signal),
+      () => fetchTileNet(mid, TILE_REACH_M, undefined, control.signal),
+    )
+    const seed = seedNear(net, mid)?.way
+    if (!seed) throw new Error('No road found here.')
     const now = get()
     if (now.site !== site) return
     const start = a.offset(now.workStart, 0)
     const bearing = a.bearing(now.workStart)
-    const next = [false, true].map((r) => ({ r, s: buildSite(net, net.ways.find((w) => w.id === seed.id) ?? seed, r, mid) }))
+    const next = [false, true].map((r) => ({ r, s: buildSite(net, seed, r, mid) }))
       .find(({ s }) => compass(s.alignment.bearing(s.alignment.project(start).ch)) === compass(bearing))
     if (next) set({ site: next.s, reverse: next.r, workStart: next.s.alignment.project(start).ch })
     set({ busy: null })
@@ -335,7 +366,7 @@ export async function updateDetour() {
     try {
       const net = get().project.name === SAMPLE.project().name && dist(site.alignment.frame.toXY(mid), site.alignment.frame.toXY(SAMPLE.start)) < 800
         ? ((await import('./data/sample-streets.json')).default as unknown as OsmNet)
-        : await fetchStreets(detourBox(site, a, b), detourBox(site, a, b, 2500))
+        : await orTiles(fetchStreets(detourBox(site, a, b), detourBox(site, a, b, 2500)), () => fetchTileNet(mid, 3000, (t) => /^(trunk|primary|secondary|tertiary|residential)/.test(t.highway ?? '')))
       streets = { net, key: mid.join() }
     } catch {
       if (run === detourRun) set({ detourStatus: 'failed' })
