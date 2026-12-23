@@ -7,7 +7,8 @@
   <title>Bankroll Portfolio · Orb Analytics</title>
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261222f" />
-  <link rel="stylesheet" href="tracker.css?v=20261222stk" />
+  <link rel="stylesheet" href="../css/ledger.css?v=20261223b" />
+  <link rel="stylesheet" href="tracker.css?v=20261223b" />
   <script>
     (function () {
       var theme = 'dark';
@@ -143,18 +144,18 @@
             <span class="cap" id="log-count"></span>
           </div>
         </div>
-        <div class="tw log-scroll">
-          <table class="log" id="log">
+        <div class="ledger-scroll is-tall scroll-hint">
+          <table class="log ledger pin-first" id="log">
             <colgroup>
               <col class="c-date">
               <col class="c-sport">
               <col class="c-pick">
-              <col class="c-num">
-              <col class="c-num">
-              <col class="c-num">
+              <col class="c-line">
+              <col class="c-line">
+              <col class="c-stake">
               <col class="c-result">
-              <col class="c-num">
-              <col class="c-num">
+              <col class="c-pnl">
+              <col class="c-time">
             </colgroup>
             <thead><tr id="log-head"></tr></thead>
             <tbody id="log-body"></tbody>
@@ -171,19 +172,8 @@
             <span class="cap" id="live-count"></span>
           </div>
         </div>
-        <div class="tw">
-          <table class="log live-log" id="live-table">
-            <colgroup>
-              <col class="c-sport">
-              <col class="c-pick">
-              <col class="c-status">
-              <col class="c-num">
-              <col class="c-num">
-              <col class="c-num">
-              <col class="c-num">
-              <col class="c-num">
-              <col class="c-num">
-            </colgroup>
+        <div class="ledger-scroll scroll-hint">
+          <table class="log ledger live-log" id="live-table">
             <thead><tr>
               <th scope="col" class="col-text">Sport</th>
               <th scope="col" class="col-text">Pick</th>
@@ -225,9 +215,9 @@
       document.head.appendChild(style);
     })();
   </script>
-  <script src="teams.js?v=20261221"></script>
+  <script src="teams.js?v=20261223b"></script>
   <script src="tracker-data.js?v=20261221"></script>
-  <script src="tracker.js?v=20261222stk"></script>
+  <script src="tracker.js?v=20261223b"></script>
   <script type="module" src="firebase-internal.js?v=20261222b"></script>
 </body>
 </html>

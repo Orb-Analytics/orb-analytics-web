@@ -1,0 +1,152 @@
+/* Shared ledger design: Model History (index.html, predictions.html) and
+   Bankroll Portfolio (internal/tracker.html). Type sizes, spacing, colors,
+   the table, and the team mark live here so the two pages cannot drift.
+   Page-only layout stays in css/model-history.css and internal/tracker.css. */
+
+/* Set on body, not :root, because the dark theme redefines --border there. */
+body {
+  --ledger-title: 20px;
+  --ledger-text: 14px;
+  --ledger-pick: 15px;
+  --ledger-sub: 13px;
+  --ledger-th: 12.5px;
+  --ledger-label: 12px;
+
+  --ledger-pad: 22px 24px;
+  --ledger-cell-x: 12px;
+  --ledger-cell-y: 12px;
+  --ledger-logo: 32px;
+  --ledger-gap: 12px;
+
+  --ledger-ink: #1C1F24;
+  --ledger-muted: #6B7280;
+  --ledger-win: var(--purple-600);
+  --ledger-loss: #3A3F47;
+  --ledger-rule: rgba(28, 31, 36, 0.12);
+  --ledger-row: #ECEDF0;
+  --ledger-hover: #F3F4F6;
+  --ledger-open: #F6EDFD;
+  --ledger-scrollbar: #C9CDD3;
+}
+body.dark {
+  --ledger-ink: var(--text);
+  --ledger-muted: #A1A1AA;
+  --ledger-win: #C084FC;
+  --ledger-loss: #E4E4E7;
+  --ledger-rule: var(--border);
+  --ledger-row: rgba(255, 255, 255, 0.06);
+  /* Opaque, so a pinned first column hides what scrolls under it. */
+  --ledger-hover: #252528;
+  --ledger-open: #2A2331;
+  --ledger-scrollbar: #4A4A50;
+}
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  body {
+    --ledger-title: 18px;
+    --ledger-pad: 16px;
+    --ledger-cell-x: 9px;
+    --ledger-cell-y: 11px;
+    --ledger-logo: 30px;
+    --ledger-gap: 10px;
+  }
+}
+
+/* ── Scroll box ────────────────────────────────────────────────── */
+/* The 6px gutter hangs outside the card's content edge, so the last column
+   lines up with the other cards whether or not there is a scrollbar. */
+.ledger-scroll { overflow: auto; margin: 0 -8px; padding: 0 8px; -webkit-overflow-scrolling: touch; }
+.ledger-scroll.is-tall { max-height: 640px; margin-right: -14px; scrollbar-gutter: stable; }
+.ledger-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+.ledger-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.ledger-scroll::-webkit-scrollbar-track { background: transparent; }
+.ledger-scroll::-webkit-scrollbar-thumb { background: var(--ledger-scrollbar); border-radius: 3px; }
+@supports not selector(::-webkit-scrollbar) {
+  .ledger-scroll { scrollbar-width: thin; scrollbar-color: var(--ledger-scrollbar) transparent; }
+}
+
+/* ── Table ─────────────────────────────────────────────────────── */
+.ledger {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-body);
+  font-size: var(--ledger-text);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ledger-ink);
+}
+.ledger th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0 var(--ledger-cell-x) 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--ledger-rule);
+  color: var(--ledger-muted);
+  font-family: var(--font-body);
+  font-size: var(--ledger-th);
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: right;
+  vertical-align: bottom;
+}
+.ledger td {
+  padding: var(--ledger-cell-y) var(--ledger-cell-x);
+  border-bottom: 1px solid var(--ledger-row);
+  color: inherit;
+  text-align: right;
+  vertical-align: middle;
+}
+.ledger .col-text { text-align: left; }
+/* A left-aligned column right after a right-aligned one needs more air. */
+.ledger :not(.col-text) + .col-text { padding-left: calc(var(--ledger-cell-x) + 16px); }
+.ledger tbody tr:last-child td { border-bottom: 1px solid var(--ledger-row); }
+.ledger tbody tr:hover td { background: var(--ledger-hover); }
+.ledger tbody tr:hover td:first-child { border-radius: 8px 0 0 8px; }
+.ledger tbody tr:hover td:last-child { border-radius: 0 8px 8px 0; }
+.ledger td.up { color: var(--ledger-win); font-weight: 700; }
+.ledger td.dn { color: var(--ledger-loss); font-weight: 700; }
+.ledger td.flat { color: var(--ledger-muted); font-weight: 500; }
+
+/* ── Pick cell ─────────────────────────────────────────────────── */
+.pick-with { display: flex; align-items: center; gap: var(--ledger-gap); }
+.pick-with .stack { min-width: 0; }
+.tk { font-size: var(--ledger-pick); line-height: 20px; font-weight: 700; }
+.nm, .side { font-size: var(--ledger-sub); line-height: 18px; font-weight: 500; color: var(--ledger-muted); }
+.stack .tk, .stack .nm, td > .nm { display: block; text-align: left; }
+
+/* ── Team mark (OrbTeams.logoHTML) ─────────────────────────────── */
+.team-mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--ledger-logo); height: var(--ledger-logo); }
+.team-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.team-mark span { font-size: 9px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--ledger-loss); }
+body:not(.dark) .team-mark .on-dark,
+body.dark .team-mark .on-light,
+.team-mark.no-team .team,
+.team-mark:not(.no-team) .league,
+.team-mark.no-league .league,
+.team-mark:not(.no-team) span,
+.team-mark:not(.no-league) span { display: none; }
+
+/* ── Phones ────────────────────────────────────────────────────── */
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .ledger-scroll, .ledger-scroll.is-tall { margin: 0; padding: 0; scrollbar-gutter: auto; }
+  .ledger { width: max-content; min-width: 100%; }
+  .ledger th:first-child, .ledger td:first-child { padding-left: 0; }
+  .ledger tbody tr:hover td:first-child, .ledger tbody tr:hover td:last-child { border-radius: 0; }
+
+  /* Date stays put while the rest of the row scrolls. */
+  .ledger.pin-first th:first-child,
+  .ledger.pin-first td:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--ledger-rule);
+  }
+  .ledger.pin-first th:first-child { z-index: 3; }
+  .ledger.pin-first tbody tr:hover td:first-child:not([colspan]) { background: var(--ledger-hover); }
+  .ledger.pin-first tbody tr.open td:first-child:not([colspan]) { background: var(--ledger-open); }
+}
