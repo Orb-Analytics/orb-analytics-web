@@ -1,8 +1,8 @@
-/* Team and league marks for the internal book.
+/* Team and league marks for the internal book and the public Model History.
    Same ESPN CDN the public pick cards already use
    (https://a.espncdn.com/i/teamlogos/...). Those files are ESPN's.
-   This page is internal. Using the URLs here is not a license to
-   reuse the marks on marketing or outside Orb.
+   Using the URLs here is not a license to reuse the marks on marketing
+   or outside Orb.
 */
 (function (global) {
   // nflverse abbreviations. LA and WAS are the two that differ from ESPN.
