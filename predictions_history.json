@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-22T14:05:47+00:00",
+  "generated_at": "2026-12-23T14:09:32+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 175,
-    "losses": 141,
-    "win_rate": 55.4,
-    "total_units": 29.34,
-    "total_picks": 316,
-    "mean_clv": 0.342,
+    "wins": 176,
+    "losses": 142,
+    "win_rate": 55.3,
+    "total_units": 29.32,
+    "total_picks": 318,
+    "mean_clv": 0.361,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 68,
-        "losses": 49,
-        "win_rate": 58.1,
-        "total_units": 17.2,
-        "total_picks": 117,
-        "mean_clv": 0.342
+        "wins": 69,
+        "losses": 50,
+        "win_rate": 58.0,
+        "total_units": 17.18,
+        "total_picks": 119,
+        "mean_clv": 0.361
       }
     }
   },
@@ -6030,6 +6030,44 @@
       "home_score": 88,
       "away_score": 126,
       "clv": -2.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718332,
+      "date": "2026-12-22",
+      "season": "2026-27",
+      "home_team": "WAS",
+      "away_team": "TOR",
+      "pick": "TOR",
+      "line": -111.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0072,
+      "edge_points": 1.47,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 109,
+      "away_score": 102,
+      "clv": 3.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718333,
+      "date": "2026-12-22",
+      "season": "2026-27",
+      "home_team": "OKC",
+      "away_team": "DET",
+      "pick": "DET",
+      "line": -102.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0139,
+      "edge_points": 1.409,
+      "result": "Win",
+      "units": 0.9804,
+      "home_score": 117,
+      "away_score": 127,
+      "clv": -0.0,
       "model": "nba-m1-open-v1"
     }
   ]
