@@ -138,6 +138,7 @@ jobs:
             --exclude='.firebaserc' \
             --exclude='.*' \
             --exclude='node_modules/' \
+            --exclude='mot-overlay/' \
             --exclude='README.md' \
             --exclude='assets/novig_promos/*.png' \
             ./ .deploy/dev/public/
