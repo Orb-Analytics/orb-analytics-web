@@ -1,0 +1,99 @@
+/* Model History layout (index.html and predictions.html). Sizes, colors and the
+   table come from css/ledger.css. Percentages keep green and red.
+   Scoped to #panel-history because tracker.html has its own .chart-card and
+   .split-card. */
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+#panel-history .chart-card,
+#panel-history .split-card,
+#panel-history .history-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--ledger-pad);
+  min-width: 0;
+  color: var(--ledger-ink);
+}
+#panel-history .chart-card,
+#panel-history .history-card { margin-bottom: var(--stack-gap); }
+
+#panel-history .chart-card-header,
+#panel-history .history-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+#panel-history .chart-card-title,
+#panel-history .split-card-title,
+#panel-history .history-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--ledger-title);
+  line-height: 28px;
+  font-weight: 700;
+}
+#panel-history .chart-card-title::before,
+#panel-history .split-card-title::before,
+#panel-history .history-card-title::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--purple-600);
+  flex: none;
+}
+.history-count { font-size: var(--ledger-sub); line-height: 18px; font-weight: 500; color: var(--ledger-muted); font-variant-numeric: tabular-nums; }
+
+/* ── Summary tiles ─────────────────────────────────────────────── */
+#panel-history .stat-card { border-radius: 12px; box-shadow: none; }
+#panel-history .stat-card:hover { border-color: var(--border); box-shadow: none; }
+#panel-history .stat-label { font-size: var(--ledger-label); font-weight: 600; letter-spacing: 0.05em; color: var(--ledger-muted); }
+#panel-history .stat-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* ── Splits ────────────────────────────────────────────────────── */
+.splits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack-gap); margin-bottom: var(--stack-gap); }
+#panel-history .split-card-title { margin-bottom: 8px; }
+.split-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--ledger-cell-y) 0;
+  border-bottom: 1px solid var(--ledger-row);
+  font-size: var(--ledger-text);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.split-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.split-label { flex: 1; font-weight: 600; }
+.split-label-break { display: none; }
+.split-record,
+.split-units,
+.split-winrate { flex: 1; text-align: right; }
+.split-winrate { font-weight: 600; }
+.split-winrate.good,
+.split-winrate.ok   { color: var(--green); }
+.split-winrate.bad  { color: var(--red); }
+
+/* ── Pick ledger ───────────────────────────────────────────────── */
+#history-table td.edge { color: var(--purple-300); }
+#history-table td.history-empty { padding: 28px 0; text-align: center; color: var(--ledger-muted); background: none; }
+
+/* ── Phones ────────────────────────────────────────────────────── */
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .splits-grid { grid-template-columns: minmax(0, 1fr); }
+  .split-label-break { display: block; }
+  .split-row { white-space: nowrap; }
+  .split-label { flex: 1.3; }
+  .split-winrate { flex: 0.8; }
+  #panel-history .chart-card-header { flex-direction: column; align-items: stretch; }
+
+  /* Matchup ellipsizes so the logo and pick are on screen. */
+  #history-table th:nth-child(2),
+  #history-table td:nth-child(2) { max-width: 7.25rem; overflow: hidden; text-overflow: ellipsis; }
+}
