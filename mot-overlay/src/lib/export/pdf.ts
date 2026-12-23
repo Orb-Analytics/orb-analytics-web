@@ -271,7 +271,7 @@ function drawLayout(s: Sheet, v: View, zoomed: boolean) {
   }
 }
 
-function drawConflicts(s: Sheet, v: View, callouts: boolean) {
+function drawConflicts(s: Sheet, v: View, callouts: [number, number] | null) {
   const { doc, plan } = s
   const { layout, conflicts, overlay } = plan
   const busy = layout.dims.filter((d) => d.row === 0).reduce((a, d) => a + d.side, 0) >= 0 ? 1 : -1
@@ -287,7 +287,8 @@ function drawConflicts(s: Sheet, v: View, callouts: boolean) {
     // Keep clear of the scale bar below, or of the strip label and north arrow above.
     const [x0, x1] = down ? [v.rect.x + 6, v.rect.x + v.rect.w - 196] : [v.rect.x + 130, v.rect.x + v.rect.w - 56]
     const edge = down ? v.rect.y + v.rect.h - 8 : v.rect.y + 8
-    for (const { c, i, at } of shown) {
+    // Strips overlap a little; each conflict is described only on the strip that owns its station.
+    for (const { c, i, at } of shown.filter(({ c }) => c.s >= callouts[0] && c.s <= callouts[1])) {
       const head = `${i + 1}  ${c.name}`
       const sub = `STA ${c.station} | ${c.zone}${plan.notes[c.id] ? ' | see note' : ''}`
       const w = Math.max(s.width(head, 7, true), s.width(sub, 6)) + 10
@@ -536,7 +537,7 @@ export async function planPdf(plan: Plan): Promise<{ blob: Blob; pages: number; 
   await s.imagery(over)
   s.clip(map, () => {
     drawLayout(s, over, false)
-    drawConflicts(s, over, false)
+    drawConflicts(s, over, null)
   })
   furniture(s, over, 'OVERVIEW')
   const by = map.y + map.h + 6
@@ -566,7 +567,7 @@ export async function planPdf(plan: Plan): Promise<{ blob: Blob; pages: number; 
     await s.imagery(v)
     s.clip(rect, () => {
       drawLayout(s, v, true)
-      drawConflicts(s, v, true)
+      drawConflicts(s, v, [i ? a : -Infinity, i < strips.ranges.length - 1 ? b : Infinity])
       for (const [edge, on] of [[a, i > 0], [b, i < strips.ranges.length - 1]] as const) {
         if (!on) continue
         const [x1, y1] = v.st(edge, -90)

@@ -6,11 +6,13 @@ export function Summary() {
   if (!d) return <div className="summary summary-empty">No work zone yet</div>
   const { layout, takeoff } = d
   const calc = (id: string) => layout.calcs.find((c) => c.id === id)?.value.replace(' ft', '') ?? '-'
-  const taper = layout.calcs.some((c) => c.id === 'F') ? 'F' : 'L'
+  const taper = ['L', 'F'].find((id) => layout.calcs.some((c) => c.id === id))
+  const count = (kind: string) => layout.equipment.filter((e) => e.kind === kind).length
   const signs = takeoff.filter((r) => r.category === 'Signs').reduce((a, r) => a + r.qty, 0)
   const cells: [string, string, string][] = [
-    ['X', calc('X'), 'sign spacing, ft'], [taper, calc(taper), 'taper, ft'], ['B', calc('B') === 'Omitted' ? '0' : calc('B'), 'buffer, ft'], ['Work', String(length), 'area, ft'],
-    [layout.device === 'cone' ? 'Cones' : 'Drums', String(layout.devices.length), 'placed'], ['Signs', String(signs), 'total'],
+    ['X', calc('X'), 'sign spacing, ft'], ...(taper ? [[taper === 'F' ? 'Taper' : 'L', calc(taper), 'taper, ft'] as [string, string, string]] : []), ['B', calc('B') === 'Omitted' ? '0' : calc('B'), 'buffer, ft'], ['Work', String(length), 'area, ft'],
+    layout.devices.length ? [layout.device === 'cone' ? 'Cones' : 'Drums', String(layout.devices.length), 'placed'] : count('officer') ? ['Officers', String(count('officer')), 'on site'] : ['Barricades', String(count('barricade')), 'Type III'],
+    ['Signs', String(signs), 'total'],
   ]
   return (
     <div className="summary" data-valid={layout.valid}>
