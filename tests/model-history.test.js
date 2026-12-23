@@ -16,8 +16,8 @@ function check(name, ok) {
   console.error(`FAIL ${name}`);
 }
 
-// Without the team map: letters only, no broken image.
-check('no map falls back to letters', !historyLogoHTML('nba', 'TOR').includes('<img') && historyLogoHTML('nba', 'TOR').includes('>TOR<'));
+// Without the team map the row still draws, with no broken image.
+check('no map gives no logo', historyLogoHTML('nba', 'TOR') === '');
 
 global.window = globalThis;
 require('../internal/teams.js');
@@ -32,7 +32,7 @@ check('same letters differ by sport', logo('nfl', 'DET') !== logo('nba', 'DET'))
 check('dark mode uses the dark mark', historyLogoHTML('mlb', 'SD').includes('class="team on-dark" src="https://a.espncdn.com/i/teamlogos/mlb/500-dark/sd.png"'));
 
 const unknown = historyLogoHTML('nba', 'XYZ');
-check('unknown team shows the league mark', unknown.includes('class="logo-tile no-team"') && unknown.includes('leagues/500/nba.png'));
+check('unknown team shows the league mark', unknown.includes('class="team-mark no-team"') && unknown.includes('leagues/500/nba.png'));
 check('team name is escaped', !historyLogoHTML('', '<b>').includes('<b>'));
 
 // Every pick in the published history has a team mark.
@@ -53,7 +53,15 @@ check('units text', historyUnitsText(0.977) === '+0.98u' && historyUnitsText(-1)
 // Both pages that host Model History load the shared files.
 for (const page of ['index.html', 'predictions.html']) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
-  for (const file of ['css/model-history.css', 'internal/teams.js', 'js/model-history.js']) check(`${page} loads ${file}`, html.includes(`"${file}?v=`));
+  for (const file of ['css/ledger.css', 'css/model-history.css', 'internal/teams.js', 'js/model-history.js']) check(`${page} loads ${file}`, html.includes(`"${file}?v=`));
+}
+
+// The Bankroll Portfolio shares the same ledger styles and team marks.
+const portfolio = fs.readFileSync(path.join(root, 'internal/tracker.html'), 'utf8');
+check('portfolio loads css/ledger.css', portfolio.includes('"../css/ledger.css?v='));
+check('both portfolio tables use the ledger class', (portfolio.match(/<table class="log ledger/g) || []).length === 2);
+for (const file of ['css/ledger.css', 'css/model-history.css', 'internal/tracker.css']) {
+  check(`${file} has no left accent stripe`, !/border-left\s*:|inset\s+\d+px 0 0/.test(fs.readFileSync(path.join(root, file), 'utf8')));
 }
 
 if (failures) { console.error(`${failures} failed`); process.exit(1); }

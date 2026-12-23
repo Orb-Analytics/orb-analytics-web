@@ -49,6 +49,9 @@
     live: null
   };
 
+  // The no-break space keeps a wrapped line from starting with the dot.
+  const SEP = '\u00a0· ';
+
   const $ = (id) => document.getElementById(id);
 
   function esc(value) {
@@ -147,23 +150,9 @@
     return Number(n) > 0 ? 'up' : 'dn';
   }
 
-  function logoHTML(sport, name, size) {
-    const teams = window.OrbTeams;
-    const url = teams ? teams.url(sport, name) : null;
-    const cls = size === 'inline' ? 'logo-inline' : (size >= 32 ? 'logo-lg' : 'logo-sm');
-    if (!url) return leagueHTML(sport, cls);
-    const league = teams.leagueUrl(sport);
-    const label = teams.short(name) || '?';
-    const leagueImg = league
-      ? '<img src="' + esc(league) + '" alt="" loading="lazy" decoding="async" hidden onerror="this.hidden=true;this.nextElementSibling.hidden=false">'
-      : '';
-    return '<span class="logo-tile ' + cls + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
-      leagueImg + '<span class="logo-fallback" hidden>' + esc(label) + '</span></span>';
-  }
-
-  function leagueHTML(sport, sizeClass) {
+  function leagueHTML(sport) {
     const url = window.OrbTeams ? OrbTeams.leagueUrl(sport) : null;
-    const cls = sizeClass || 'league';
+    const cls = 'league';
     const fb = '<span class="logo-fallback">' + esc(sport || '?') + '</span>';
     if (!url) return '<span class="logo-tile ' + cls + '">' + fb + '</span>';
     return '<span class="logo-tile ' + cls + '"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' +
@@ -171,11 +160,8 @@
   }
 
   // Only the side we are on. A total or a pick that is not a team gets the league mark.
-  // Inline marks have no tile: the same size in the log and in open bets.
   function exposureLogo(bet) {
-    const known = window.OrbTeams && OrbTeams.espn(bet.sport, bet.pick);
-    if (known) return logoHTML(bet.sport, bet.pick, 'inline');
-    return leagueHTML(bet.sport, 'logo-inline');
+    return window.OrbTeams ? OrbTeams.logoHTML(bet.sport, bet.pick) : '';
   }
 
   function lineText(bet) {
@@ -799,7 +785,7 @@
       return '<article class="open-bet">' +
         '<div class="ob-logos">' + exposureLogo(bet) + '</div>' +
         '<div class="ob-main"><div class="ob-pick">' + esc(bet.pick) + '</div>' +
-        '<div class="cap">' + (lineText(bet) ? esc(lineText(bet)) + ' · ' : '') + esc(bet.matchup) + ' · ' + esc(formatDate(bet.gameDate)) + ' · ' + esc(formatLatency(bet.latencyMs)) + '</div></div>' +
+        '<div class="cap">' + (lineText(bet) ? esc(lineText(bet)) + SEP : '') + esc(bet.matchup) + SEP + esc(formatDate(bet.gameDate)) + SEP + esc(formatLatency(bet.latencyMs)) + '</div></div>' +
         '<div class="ob-px"><div class="ob-price">' + esc(formatAmerican(bet.fillAmerican)) + '</div>' +
         '<div class="cap">' + esc(formatMoney(bet.stakeDollars)) + '</div></div>' +
         '</article>';
@@ -891,10 +877,10 @@
       }).reduce(function (s, o) { return s + (o.stake_usd || 0); }, 0);
     const pct = function (arr, p) { return arr.length ? formatLatency(percentile(arr, p)) : '—'; };
     return [
-      kpi('Time to trade', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + ' · p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), ''),
-      kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + ' · p90 ' + pct(filled, 0.9) : 'No fills yet'), ''),
+      kpi('Time to trade', esc(pct(placed, 0.5)), esc(placed.length ? 'Median of ' + placed.length + SEP + 'p90 ' + pct(placed, 0.9) : 'No confirmed orders yet'), ''),
+      kpi('Signal to filled', esc(pct(filled, 0.5)), esc(filled.length ? 'Median of ' + filled.length + SEP + 'p90 ' + pct(filled, 0.9) : 'No fills yet'), ''),
       kpi('Fill rate', confirmed.length ? esc((withFill.length / confirmed.length * 100).toFixed(0) + '%') : '—',
-        esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? ' · ' + rejected + ' rejected' : '')), ''),
+        esc(withFill.length + ' of ' + confirmed.length + ' placed' + (rejected ? SEP + rejected + ' rejected' : '')), ''),
       kpi('Open exposure', esc(formatMoney(resting)), 'Resting on the Novig book', ''),
       kpi('Staked today', esc(formatMoney(stakedToday)), 'Orders sent today', ''),
       kpi('Worst case', esc(formatMoney(worst)), 'Filled cost plus resting, games not final', worst > 0 ? 'dn' : '')

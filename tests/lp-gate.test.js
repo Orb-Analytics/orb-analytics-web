@@ -37,7 +37,7 @@ check('inline CSS hides portfolio before stylesheet load', html.includes('#portf
 check('tracker.js unlocks only on live staff status', js.includes("detail.status === 'live'") && js.includes('setPortfolioVisible(true)'));
 check('sign-out clears portfolio state', js.includes('function clearPortfolio') && firebase.includes("state.status = 'signed-out'"));
 check('allowlist stays in Firestore, not hardcoded emails', firebase.includes("staff_emails") && !/@[a-z0-9.-]+\.[a-z]{2,}/i.test(html + js + firebase.replace(/firebasejs\/[0-9.]+/g, '')));
-check('cache-busting query strings bumped', html.includes('tracker.css?v=20261222stk') && html.includes('tracker.js?v=20261222stk') && html.includes('firebase-internal.js?v=20261222b') && html.includes('nav.js?v=20261222f') && html.includes('style.css?v=20261222f'));
+check('cache-busting query strings bumped', html.includes('tracker.css?v=20261223b') && html.includes('tracker.js?v=20261223b') && html.includes('firebase-internal.js?v=20261222b') && html.includes('nav.js?v=20261222f') && html.includes('style.css?v=20261222f'));
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

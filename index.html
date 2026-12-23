@@ -13,7 +13,8 @@
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="css/style.css?v=20261222f" />
-  <link rel="stylesheet" href="css/model-history.css?v=20261223a" />
+  <link rel="stylesheet" href="css/ledger.css?v=20261223b" />
+  <link rel="stylesheet" href="css/model-history.css?v=20261223b" />
   <link rel="stylesheet" href="css/landing.css?v=20261208a" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
@@ -685,8 +686,8 @@
                 <h2 class="history-card-title" id="history-title">Pick Ledger</h2>
                 <span class="history-count" id="history-count"></span>
               </div>
-              <div class="history-table-wrap scroll-hint" id="history-scroll">
-                <table class="data-table" id="history-table">
+              <div class="history-table-wrap ledger-scroll is-tall scroll-hint" id="history-scroll">
+                <table class="data-table ledger pin-first" id="history-table">
                   <thead><tr>
                     <th class="col-text">Date</th><th class="col-text">Matchup</th><th class="col-text">Pick</th><th id="th-line">Line</th>
                     <th>Odds</th><th id="th-edge">Edge</th><th id="th-clv" title="Closing line value: points the spread moved toward the pick between the morning line and tip-off">CLV</th><th class="col-text">Result</th><th>Units</th>
@@ -847,8 +848,8 @@
   <script src="js/ats-record.js?v=20261221b"></script>
   <script src="js/nfl-picks.js?v=20261222e"></script>
   <script src="js/nba-picks.js?v=20261222e"></script>
-  <script src="internal/teams.js?v=20261223a"></script>
-  <script src="js/model-history.js?v=20261223a"></script>
+  <script src="internal/teams.js?v=20261223b"></script>
+  <script src="js/model-history.js?v=20261223b"></script>
   <script>
     buildNav('predictions.html');
 

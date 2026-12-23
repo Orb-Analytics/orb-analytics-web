@@ -87,5 +87,27 @@
     return raw.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
   }
 
-  global.OrbTeams = { espn: espn, url: url, leagueUrl: leagueUrl, short: short };
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  // Team mark, then the league mark if that file fails, then letters. Some marks
+  // (Padres, Yankees, Jets...) are near-black, so dark mode uses ESPN's 500-dark
+  // files. Both are lazy and CSS shows one, so the hidden one is never fetched.
+  // Styles: .team-mark in css/ledger.css.
+  function logoHTML(sport, name) {
+    const mark = url(sport, name);
+    const league = leagueUrl(sport);
+    const img = function (cls, src, failed) {
+      return '<img class="' + cls + '" src="' + esc(src) + '" alt="" width="32" height="32" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'' + failed + '\')">';
+    };
+    return '<span class="team-mark' + (mark ? '' : ' no-team') + (league ? '' : ' no-league') + '" aria-hidden="true">' +
+      (mark ? img('team on-light', mark, 'no-team') + img('team on-dark', mark.replace('/500/', '/500-dark/'), 'no-team') : '') +
+      (league ? img('league', league, 'no-league') : '') +
+      '<span>' + esc(short(name) || sport || '?') + '</span></span>';
+  }
+
+  global.OrbTeams = { espn: espn, url: url, leagueUrl: leagueUrl, short: short, logoHTML: logoHTML };
 })(window);
