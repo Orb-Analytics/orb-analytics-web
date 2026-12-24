@@ -262,6 +262,7 @@ body.dark .nav-social a { color: var(--text); }
 .nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
 body.dark .nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
 .footer-social { display: none; }
+.footer-social-defs { position: absolute; }
 .nav-social svg { width: var(--social-icon); height: var(--social-icon); fill: currentColor; }
 
 /* Substack icon — same proportions & light-fill / orange-stroke treatment as .substack-btn */
@@ -887,7 +888,18 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     padding: 0;
     justify-content: center;
   }
-  .footer-social a:not(.nav-substack) { border: 1px solid var(--purple-600); }
+  /* Each app's own colors, in the Substack button's tint + outline style. */
+  .footer-social a { border: 1px solid; }
+  .footer-social a.nav-tiktok,
+  .footer-social a.nav-x { color: #000; background: #F3F3F3; border-color: #000; }
+  .footer-social a.nav-tiktok svg { overflow: visible; filter: drop-shadow(-1px -1px 0 #25F4EE) drop-shadow(1px 1px 0 #FE2C55); }
+  .footer-social a.nav-instagram { background: #FDEDF4; border-color: #E1306C; }
+  .footer-social a.nav-instagram svg { fill: url(#instagram-gradient); }
+  .footer-social a.nav-youtube { color: #F00; background: #FFECEC; border-color: #F00; }
+  body.dark .footer-social a.nav-tiktok,
+  body.dark .footer-social a.nav-x { color: #FFF; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.55); }
+  body.dark .footer-social a.nav-instagram { background: rgba(225,48,108,0.16); border-color: rgba(225,48,108,0.7); }
+  body.dark .footer-social a.nav-youtube { color: #FF3B3B; background: rgba(255,0,0,0.16); border-color: rgba(255,59,59,0.65); }
   .footer-social svg,
   .footer-social a.nav-substack svg { width: 20px; height: 20px; }
   .email-signup-form { flex-direction: column; }
