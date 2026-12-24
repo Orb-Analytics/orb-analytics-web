@@ -57,7 +57,7 @@
   --social-icon: 19px;
   --social-gap: 0.5rem;
   --social-pad: 0.3rem;
-  --social-substack: 2.25rem;
+  --social-box: 2.25rem;
   --social-substack-icon: 16px;
   --nav-tools-gap: 0.4rem;
   --transition: 0.2s ease;
@@ -257,23 +257,37 @@ body.dark .nav-logo-text { color: var(--text); }
 .nav-links a.active { color: var(--purple-600); background: var(--gray-100); font-weight: 600; }
 
 .nav-social { display: flex; align-items: center; gap: var(--social-gap); }
-.nav-social a { color: #3F3F46; transition: var(--transition); display: flex; align-items: center; padding: var(--social-pad); border-radius: var(--radius-sm); }
-body.dark .nav-social a { color: var(--text); }
-.nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
-body.dark .nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
+.nav-social a { transition: var(--transition); display: flex; align-items: center; padding: var(--social-pad); border-radius: var(--radius-sm); }
 .footer-social { display: none; }
-.footer-social-defs { position: absolute; }
 .nav-social svg { width: var(--social-icon); height: var(--social-icon); fill: currentColor; }
 
-/* Substack icon — same proportions & light-fill / orange-stroke treatment as .substack-btn */
-.nav-social a.nav-substack {
-  width: var(--social-substack); height: var(--social-substack); padding: 0; justify-content: center;
-  color: #FF6719; background: #FFF1E7; border: 1px solid #FF6719;
+/* Every social link is a box: tint, outline and icon in the app's own colors.
+   Dark mode swaps in lighter outlines and icons so each box stays visible. */
+.nav-social a.nav-substack,
+.nav-social a.nav-tiktok,
+.nav-social a.nav-instagram,
+.nav-social a.nav-youtube,
+.nav-social a.nav-x {
+  width: var(--social-box); height: var(--social-box); padding: 0; justify-content: center;
+  color: var(--app-icon); background: var(--app-tint); border: 1px solid var(--app-line);
 }
+.nav-social a.nav-substack  { --app-icon: #FF6719; --app-line: #FF6719; --app-tint: #FFF1E7; --app-tint-hover: #FFE4D1; }
+.nav-social a.nav-tiktok,
+.nav-social a.nav-x         { --app-icon: #000;    --app-line: #000;    --app-tint: #F3F3F3; --app-tint-hover: #E4E4E7; }
+.nav-social a.nav-instagram { --app-icon: #E1306C; --app-line: #E1306C; --app-tint: #FDEDF4; --app-tint-hover: #FADAE7; }
+.nav-social a.nav-youtube   { --app-icon: #F00;    --app-line: #F00;    --app-tint: #FFECEC; --app-tint-hover: #FFD9D9; }
+body.dark .nav-social a.nav-substack  { --app-icon: #FF9A5C; --app-line: #FF7F3F; --app-tint: rgba(255,103,25,0.18); --app-tint-hover: rgba(255,103,25,0.28); }
+body.dark .nav-social a.nav-tiktok,
+body.dark .nav-social a.nav-x         { --app-icon: #FFF;    --app-line: #E4E4E7; --app-tint: rgba(255,255,255,0.08); --app-tint-hover: rgba(255,255,255,0.18); }
+body.dark .nav-social a.nav-instagram { --app-icon: #FF5C93; --app-line: #FF5C93; --app-tint: rgba(225,48,108,0.16); --app-tint-hover: rgba(225,48,108,0.28); }
+body.dark .nav-social a.nav-youtube   { --app-icon: #FF4B4B; --app-line: #FF4B4B; --app-tint: rgba(255,0,0,0.16); --app-tint-hover: rgba(255,0,0,0.28); }
+.nav-social a[class]:hover { background: var(--app-tint-hover); }
+.nav-social a.nav-tiktok svg { overflow: visible; filter: drop-shadow(-1px -1px 0 #25F4EE) drop-shadow(1px 1px 0 #FE2C55); }
+.nav-social a.nav-instagram svg { fill: url(#instagram-gradient); }
+body.dark #instagram-gradient stop:nth-child(2) { stop-color: #FF4D67; }
+body.dark #instagram-gradient stop:nth-child(3) { stop-color: #E455D2; }
+body.dark #instagram-gradient stop:nth-child(4) { stop-color: #9683FF; }
 .nav-social a.nav-substack svg { width: var(--social-substack-icon); height: var(--social-substack-icon); }
-.nav-social a.nav-substack:hover { color: #FF6719; background: #FFE4D1; }
-body.dark .nav-social a.nav-substack { color: #FF9A5C; background: rgba(255,103,25,0.18); border-color: rgba(255,103,25,0.5); }
-body.dark .nav-social a.nav-substack:hover { color: #FF9A5C; background: rgba(255,103,25,0.28); }
 
 /* ─── Page Shell ─────────────────────────────────────────────────── */
 .page { min-height: calc(100vh - var(--nav-height)); }
@@ -863,7 +877,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     --social-icon: 16px;
     --social-gap: 0.15rem;
     --social-pad: 0.15rem;
-    --social-substack: 1.7rem;
+    --social-box: 1.7rem;
     --social-substack-icon: 13px;
     --nav-tools-gap: 0.25rem;
     --nav-height: 68px;
@@ -881,27 +895,8 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     padding: 1rem 0 1.5rem;
   }
   .footer .footer-social { padding-top: 0; }
-  .footer-social a,
-  .footer-social a.nav-substack {
-    width: 48px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-  /* Each app's own colors, in the Substack button's tint + outline style. */
-  .footer-social a { border: 1px solid; }
-  .footer-social a.nav-tiktok,
-  .footer-social a.nav-x { color: #000; background: #F3F3F3; border-color: #000; }
-  .footer-social a.nav-tiktok svg { overflow: visible; filter: drop-shadow(-1px -1px 0 #25F4EE) drop-shadow(1px 1px 0 #FE2C55); }
-  .footer-social a.nav-instagram { background: #FDEDF4; border-color: #E1306C; }
-  .footer-social a.nav-instagram svg { fill: url(#instagram-gradient); }
-  .footer-social a.nav-youtube { color: #F00; background: #FFECEC; border-color: #F00; }
-  body.dark .footer-social a.nav-tiktok,
-  body.dark .footer-social a.nav-x { color: #FFF; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.55); }
-  body.dark .footer-social a.nav-instagram { background: rgba(225,48,108,0.16); border-color: rgba(225,48,108,0.7); }
-  body.dark .footer-social a.nav-youtube { color: #FF3B3B; background: rgba(255,0,0,0.16); border-color: rgba(255,59,59,0.65); }
-  .footer-social svg,
-  .footer-social a.nav-substack svg { width: 20px; height: 20px; }
+  .nav-social.footer-social a[class] { width: 48px; height: 44px; }
+  .footer-social a[class] svg { width: 20px; height: 20px; }
   .email-signup-form { flex-direction: column; }
   .email-signup-input { width: 100%; }
 
@@ -941,7 +936,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     min-width: 0;
     --social-gap: 0.05rem;
     --social-pad: 0.1rem;
-    --social-substack: 1.5rem;
+    --social-box: 1.5rem;
     --nav-tools-gap: 0.15rem;
   }
   .nav-wordmark { overflow: hidden; min-height: 44px; }

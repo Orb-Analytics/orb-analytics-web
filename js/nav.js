@@ -450,6 +450,7 @@ function buildNav(activePage = '', root = '') {
   }
 
   buildDisclaimer();
+  buildSocialGradient();
   buildFooterSocial();
   buildPartnerLabels();
   syncThemeButtons();
@@ -512,6 +513,19 @@ function buildDisclaimer() {
   `;
 }
 
+// Instagram's gradient, used as its icon's fill in css/style.css. It sits on
+// the body because a hidden social row could take the gradient down with it.
+function buildSocialGradient() {
+  if (document.getElementById('social-defs')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+    <svg id="social-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#FEC053"/><stop offset="0.35" stop-color="#F2203E"/>
+        <stop offset="0.65" stop-color="#B729A8"/><stop offset="1" stop-color="#5342D6"/>
+      </linearGradient>
+    </defs></svg>`);
+}
+
 // ── Social links at the bottom of every page (phones) ───────────────
 // The phone top bar has no room for them, and the desktop bar already shows
 // them, so css/style.css displays this row on phones only.
@@ -521,15 +535,7 @@ function buildFooterSocial() {
   el.id = 'footer-social';
   el.className = 'nav-social footer-social';
   el.setAttribute('aria-label', 'Social');
-  // Instagram's gradient, used as the icon's fill in css/style.css.
-  el.innerHTML = `
-    <svg class="footer-social-defs" width="0" height="0" aria-hidden="true"><defs>
-      <linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#FEC053"/><stop offset="0.35" stop-color="#F2203E"/>
-        <stop offset="0.65" stop-color="#B729A8"/><stop offset="1" stop-color="#5342D6"/>
-      </linearGradient>
-    </defs></svg>
-    ${socialLinksHTML()}`;
+  el.innerHTML = socialLinksHTML();
 
   const footer = document.querySelector('footer.footer');
   if (footer) { footer.prepend(el); return; }
