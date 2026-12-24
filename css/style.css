@@ -261,6 +261,8 @@ body.dark .nav-logo-text { color: var(--text); }
 body.dark .nav-social a { color: var(--text); }
 .nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
 body.dark .nav-social a:hover { color: var(--purple-500); background: var(--hover-tint); }
+.footer-social { display: none; }
+.footer-social-defs { position: absolute; }
 .nav-social svg { width: var(--social-icon); height: var(--social-icon); fill: currentColor; }
 
 /* Substack icon — same proportions & light-fill / orange-stroke treatment as .substack-btn */
@@ -843,7 +845,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
 @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
   .nav {
     padding: 0 0.75rem;
-    padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
     padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
     height: 68px;
@@ -857,7 +859,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   }
   .section-title { font-size: 1.5rem; }
   :root {
-    --wordmark-size: clamp(0.75rem, 3.4vw, 0.95rem);
+    --wordmark-size: clamp(1rem, 5.2vw, 1.35rem);
     --social-icon: 16px;
     --social-gap: 0.15rem;
     --social-pad: 0.15rem;
@@ -866,11 +868,40 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     --nav-tools-gap: 0.25rem;
     --nav-height: 68px;
   }
-  .nav-orb-center,
-  .nav-logo-mark { width: 40px; height: 40px; }
+  /* Menu button, name, light/dark button. */
+  .nav { justify-content: space-between; }
+  .nav-orb-center { display: none; }
   .nav-theme-toggle { display: flex; }
   #theme-toggle { display: none; }
   .nav .nav-social { display: none; }
+  .footer-social {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem 0 1.5rem;
+  }
+  .footer .footer-social { padding-top: 0; }
+  .footer-social a,
+  .footer-social a.nav-substack {
+    width: 48px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  /* Each app's own colors, in the Substack button's tint + outline style. */
+  .footer-social a { border: 1px solid; }
+  .footer-social a.nav-tiktok,
+  .footer-social a.nav-x { color: #000; background: #F3F3F3; border-color: #000; }
+  .footer-social a.nav-tiktok svg { overflow: visible; filter: drop-shadow(-1px -1px 0 #25F4EE) drop-shadow(1px 1px 0 #FE2C55); }
+  .footer-social a.nav-instagram { background: #FDEDF4; border-color: #E1306C; }
+  .footer-social a.nav-instagram svg { fill: url(#instagram-gradient); }
+  .footer-social a.nav-youtube { color: #F00; background: #FFECEC; border-color: #F00; }
+  body.dark .footer-social a.nav-tiktok,
+  body.dark .footer-social a.nav-x { color: #FFF; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.55); }
+  body.dark .footer-social a.nav-instagram { background: rgba(225,48,108,0.16); border-color: rgba(225,48,108,0.7); }
+  body.dark .footer-social a.nav-youtube { color: #FF3B3B; background: rgba(255,0,0,0.16); border-color: rgba(255,59,59,0.65); }
+  .footer-social svg,
+  .footer-social a.nav-substack svg { width: 20px; height: 20px; }
   .email-signup-form { flex-direction: column; }
   .email-signup-input { width: 100%; }
 
@@ -890,6 +921,7 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
     box-shadow: 4px 0 20px rgba(0,0,0,0.15);
   }
 
+  .sidebar:not(.open) { box-shadow: none; }
   .sidebar.open { transform: translateX(0); }
   .sidebar-toggle {
     display: flex;
@@ -907,7 +939,6 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
 
   .nav {
     min-width: 0;
-    /* Room for the 44px theme button beside the centered logo. */
     --social-gap: 0.05rem;
     --social-pad: 0.1rem;
     --social-substack: 1.5rem;
@@ -915,18 +946,9 @@ body.dark .badge-push { background: rgba(217,119,6,0.2);   color: #FBBF24; borde
   }
   .nav-wordmark { overflow: hidden; min-height: 44px; }
   .nav-logo-text { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .nav-orb-center::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 44px;
-    height: 44px;
-    transform: translate(-50%, -50%);
-  }
-  .nav-end { min-width: 0; }
+  .nav-end { min-width: 0; margin-left: 0; }
   /* Icons stay their visual size. The hit box grows to 44px without
-     widening the row into the centered logo. */
+     widening the row. */
   .nav-social a { position: relative; }
   .nav-social a::before {
     content: "";
