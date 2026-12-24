@@ -383,6 +383,9 @@ function buildNav(activePage = '', root = '') {
   const topNav = document.getElementById('main-nav');
   if (topNav) {
     topNav.innerHTML = `
+      <button type="button" class="sidebar-toggle nav-menu-toggle" id="sidebar-toggle" aria-label="Open menu" title="Menu">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
       <a class="nav-wordmark" href="${asset('index.html')}" aria-label="Orb Analytics Home">
         <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
       </a>
@@ -393,9 +396,6 @@ function buildNav(activePage = '', root = '') {
         <div class="nav-social scroll-hint">
           ${socialLinksHTML()}
         </div>
-        <button type="button" class="sidebar-toggle nav-menu-toggle" id="sidebar-toggle" aria-label="Open menu" title="Menu">
-          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
         <button type="button" class="theme-toggle nav-theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">${document.body.classList.contains('dark') ? '☀️' : '🌙'}</button>
       </div>
     `;
@@ -450,6 +450,7 @@ function buildNav(activePage = '', root = '') {
   }
 
   buildDisclaimer();
+  buildFooterSocial();
   buildPartnerLabels();
   syncThemeButtons();
   initHeaderOffset();
@@ -509,6 +510,25 @@ function buildDisclaimer() {
       <p class="partner-disclosure-text">${PARTNER_DISCLOSURE_HTML}</p>
     </div>
   `;
+}
+
+// ── Social links at the bottom of every page (phones) ───────────────
+// The phone top bar has no room for them, and the desktop bar already shows
+// them, so css/style.css displays this row on phones only.
+function buildFooterSocial() {
+  if (document.getElementById('footer-social')) return;
+  const el = document.createElement('nav');
+  el.id = 'footer-social';
+  el.className = 'nav-social footer-social';
+  el.setAttribute('aria-label', 'Social');
+  el.innerHTML = socialLinksHTML();
+
+  const footer = document.querySelector('footer.footer');
+  if (footer) { footer.prepend(el); return; }
+  const last = document.querySelector('.email-signup') || document.getElementById('site-disclaimer');
+  if (last) { last.after(el); return; }
+  const main = document.querySelector('.sidebar-content main') || document.querySelector('.sidebar-content');
+  if (main) main.append(el);
 }
 
 // ── Novig paid-partnership disclosure ───────────────────────────────
