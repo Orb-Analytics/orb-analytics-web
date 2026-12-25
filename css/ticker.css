@@ -1,0 +1,84 @@
+/* Odds ticker: a thin strip under the top bar (js/ticker.js). Load after style.css.
+   --nav-height is what the page layouts subtract from the screen, so it covers
+   the bar and the strip. html.no-ticker gives the space back. */
+:root {
+  --bar-height: 104px;
+  --ticker-height: 42px;
+  --nav-height: calc(var(--bar-height) + var(--ticker-height));
+  --ticker-up: #047857;
+  --ticker-down: #C81E1E;
+}
+body.dark { --ticker-up: #34D399; --ticker-down: #F87171; }
+html.no-ticker { --ticker-height: 0px; }
+html.no-ticker .odds-ticker { display: none; }
+
+.nav { height: var(--bar-height); }
+.odds-ticker {
+  position: sticky;
+  top: var(--bar-height);
+  z-index: 140; /* under the phone menu (150) and its backdrop (149) */
+  display: flex;
+  align-items: stretch;
+  height: var(--ticker-height);
+  box-sizing: border-box;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+.ticker-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0.9rem 0 1.5rem;
+  border-right: 1px solid var(--border);
+  color: var(--purple-600);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.ticker-label small { color: var(--gray-600); font-size: 0.6875rem; font-weight: 500; }
+body.dark .ticker-label { color: var(--purple-300); }
+.ticker-view { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ticker-view::-webkit-scrollbar { display: none; }
+.ticker-view:focus-visible { outline: 2px solid var(--purple-600); outline-offset: -2px; }
+.ticker-row { display: flex; width: max-content; height: 100%; }
+.ticker-status { display: flex; align-items: center; padding: 0 1.1rem; color: var(--gray-600); }
+.ticker-game {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 1.1rem;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ticker-game img { width: 20px; height: 20px; object-fit: contain; }
+.ticker-game .logo-dark, body.dark .ticker-game .logo-light { display: none; }
+body.dark .ticker-game .logo-dark { display: block; }
+.ticker-game b { font-weight: 700; }
+.ticker-game .muted { color: var(--gray-600); }
+.ticker-game .when { margin-right: 0.35rem; }
+.ticker-move { display: inline-flex; }
+.ticker-move svg { width: 9px; height: 9px; fill: currentColor; }
+.ticker-move.up { color: var(--ticker-up); }
+.ticker-move.down { color: var(--ticker-down); }
+.ticker-pause {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: var(--gray-600);
+  cursor: pointer;
+}
+.ticker-pause:hover { background: var(--hover-tint); }
+.ticker-pause svg { width: 14px; height: 14px; fill: currentColor; }
+
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  :root { --bar-height: 68px; --ticker-height: 38px; }
+  .ticker-label { padding: 0 0.75rem; padding-left: calc(0.75rem + env(safe-area-inset-left, 0px)); }
+  .ticker-game { padding: 0 0.85rem; }
+}

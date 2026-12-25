@@ -306,7 +306,8 @@ function friendlyError(code) {
 function syncHeaderOffset() {
   var nav = document.getElementById('main-nav');
   if (!nav) return;
-  var bottom = nav.getBoundingClientRect().bottom;
+  var ticker = document.querySelector('.odds-ticker'); // sits under the bar; no height when hidden
+  var bottom = Math.max(nav.getBoundingClientRect().bottom, ticker ? ticker.getBoundingClientRect().bottom : 0);
   if (!isFinite(bottom)) return;
   document.documentElement.style.setProperty('--header-bottom', Math.max(0, Math.round(bottom)) + 'px');
 }
