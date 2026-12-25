@@ -462,7 +462,7 @@ body.dark .landing-layer {
 }
 body.dark .landing-layer .pager { box-shadow: none; }
 
-/* Phone intro: no particle stage, no tabs, no landing socials.
+/* Phone intro: no particle stage, no tabs.
    Desktop rules above this query are unchanged. */
 @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
   .landing-layer {
@@ -485,13 +485,15 @@ body.dark .landing-layer .pager { box-shadow: none; }
   .landing-layer #orbCanvas,
   .landing-layer #solidCanvas,
   .landing-stage { display: none !important; }
-  .landing-top {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: "brand logo tools";
-    column-gap: 8px;
-    row-gap: 0;
-  }
-  .landing-logo .nav-logo-mark { width: 40px; height: 40px; }
+  /* Same as the phone bar on every other page: the name centered with no orb,
+     and the social links at the bottom of the page. */
+  .landing-top { display: contents; }
+  .landing-lockup { align-self: center; justify-content: center; max-width: 100%; }
+  .landing-logo { display: none; }
+  .landing-tools { order: 1; align-self: center; }
+  .landing-tools .nav-social { display: flex; gap: 0.6rem; }
+  .landing-tools .nav-social a[class] { width: 48px; height: 44px; }
+  .landing-tools .nav-social a[class] svg { width: 20px; height: 20px; }
   .landing-theme-row { order: 4; }
   .landing-split {
     display: flex;
