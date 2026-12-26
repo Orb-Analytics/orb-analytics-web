@@ -308,12 +308,11 @@
     .refresh-btn:hover { color: var(--text); border-color: var(--hover-border); background: var(--hover-tint); }
     .refresh-btn svg { width: 13px; height: 13px; fill: currentColor; }
     .refresh-btn.spinning svg { animation: spin 0.75s linear infinite; }
-    /* Phones: icon only, so the tabs keep their room */
+    /* Phones: top right of the page, next to the title, so the tabs keep the full width */
     @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
-      .league-row { gap: 0.5rem; }
-      .league-row .refresh-btn { align-self: flex-start; width: 44px; height: 44px; justify-content: center; padding: 0; }
-      .league-row .refresh-btn span { display: none; }
-      .league-row .refresh-btn svg { width: 18px; height: 18px; }
+      .league-row { display: block; }
+      main .container { position: relative; }
+      .league-row .refresh-btn { position: absolute; top: 0; right: calc(1rem + env(safe-area-inset-right, 0px)); }
     }
   </style>
 </head>
