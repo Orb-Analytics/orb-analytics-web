@@ -304,7 +304,7 @@ function renderTodayPicksNFL(picks, liveInfoAll = []) {
       ${liveBarHTML}
       <div class="pick-stats">
         <div class="pick-main">
-          <div class="pick-label">${cardText('Win Probability', 'Win Prob')}</div>
+          <div class="pick-label">${cardText('Cover Probability', 'Cover Prob')}</div>
           <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--gray-600)">${(conf*100).toFixed(1)}%</div>
         </div>
         <div class="pick-main">
