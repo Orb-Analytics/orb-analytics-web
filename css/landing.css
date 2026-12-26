@@ -188,6 +188,7 @@
 }
 .landing-roi { margin-top: 16px; }
 .landing-roi:empty { display: none; }
+.landing-stats { display: none; }
 .landing-layer .faq-a .orb-roi-chip {
   font-size: 12px;
   padding: 0.08rem 0.45rem;
@@ -497,7 +498,7 @@ body.dark .landing-layer .pager { box-shadow: none; }
   .landing-tools .nav-social { display: flex; gap: 0.6rem; }
   .landing-tools .nav-social a[class] { width: 48px; height: 44px; }
   .landing-tools .nav-social a[class] svg { width: 20px; height: 20px; }
-  .landing-theme-row { order: 4; }
+  .landing-theme-row { display: none; }
   .landing-split {
     display: flex;
     flex-direction: column;
@@ -522,6 +523,27 @@ body.dark .landing-layer .pager { box-shadow: none; }
     white-space: nowrap;
   }
   .landing-sub { font-size: 15px; margin-top: 0; line-height: 1.4; }
+  /* Overall stats take the place of the ORB pill. */
+  .landing-roi { display: none; }
+  .landing-stats { display: block; margin-top: 16px; }
+  .landing-stats:empty { display: none; }
+  .orb-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px 0;
+    background: var(--land-surface);
+    border: 1px solid var(--land-line);
+    border-radius: var(--radius-lg);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+  }
+  .orb-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .orb-stat + .orb-stat { border-left: 1px solid var(--land-line); }
+  .orb-stat-value { font-size: clamp(17px, 5vw, 20px); white-space: nowrap; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .orb-stat-value.is-up { color: var(--green); }
+  .orb-stat-value.is-down { color: var(--red); }
+  .orb-stat-label { font-size: 11px; line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
   .landing-faq-scroll {
     order: 2;
     width: 100%;
@@ -562,7 +584,6 @@ body.dark .landing-layer .pager { box-shadow: none; }
     padding-top: 14px;
   }
   .landing-legal { font-size: 12px; }
-  .landing-theme-btn { min-height: 44px; }
 }
 
 /* iPhone SE and other short phones: keep Enter site on the first screen. */
@@ -575,13 +596,13 @@ body.dark .landing-layer .pager { box-shadow: none; }
   .landing-split { gap: 6px; }
   .landing-lockup { margin-top: 0; }
   .landing-sub { font-size: 14px; line-height: 1.3; }
-  .landing-roi { margin-top: 6px; }
+  .landing-stats { margin-top: 8px; }
+  .orb-stats { padding: 8px 0; }
   .landing-kicker { margin: 6px 0 2px; }
   .landing-layer .faq-item button {
     min-height: 44px;
     padding: 6px 0;
   }
-  .landing-theme-row { margin-top: 6px; }
   .landing-dock { padding-top: 0; margin-top: 4px; }
   .landing-actions { gap: 6px; }
   .g-btn, .enter-site { height: 44px; }

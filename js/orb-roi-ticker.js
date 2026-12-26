@@ -44,6 +44,8 @@
       groups.forEach(function (group) {
         if (group) picks = picks.concat(group);
       });
+      // The pick count is only right when every league loaded.
+      picks.complete = groups.every(function (group) { return group != null; });
       return picks;
     });
   }
@@ -135,6 +137,35 @@
     writeStored(formatted);
   }
 
+  // Phone landing stats: ROI, every pick given out (pushes included) and
+  // the leagues covered. Left as is when a league's history fails to load.
+  function paintStats(picks, formatted) {
+    if (!picks || !picks.complete || !formatted) return;
+    var count = picks.length.toLocaleString('en-US');
+    var tone = parseFloat(formatted) > 0 ? ' is-up' : (parseFloat(formatted) < 0 ? ' is-down' : '');
+    var mounts = document.querySelectorAll('[data-orb-stats-mount]');
+    Array.prototype.forEach.call(mounts, function (mount) {
+      var link = mount.querySelector('.orb-stats');
+      if (!link) {
+        link = document.createElement('a');
+        link.className = 'orb-stats';
+        link.href = HISTORY_HREF;
+        link.addEventListener('click', openHistory);
+        mount.appendChild(link);
+      }
+      link.setAttribute('aria-label', formatted + ' all-time ROI, ' + count +
+        ' picks given out, across the NFL, NBA and MLB. Open Model History.');
+      link.innerHTML = [
+        [formatted, 'All-time ROI', tone],
+        [count, 'Picks given out', ''],
+        [HISTORY_URLS.length + ' leagues', 'NFL \u00b7 NBA \u00b7 MLB', '']
+      ].map(function (stat) {
+        return '<span class="orb-stat"><span class="orb-stat-value' + stat[2] + '">' + stat[0] +
+          '</span><span class="orb-stat-label">' + stat[1] + '</span></span>';
+      }).join('');
+    });
+  }
+
   var refreshing = false;
   function refresh() {
     if (refreshing || !global.OrbModelRoi) return Promise.resolve(null);
@@ -143,6 +174,7 @@
     return loadPicks().then(function (picks) {
       var formatted = combinedRoi(picks);
       if (formatted) apply(formatted, stored);
+      paintStats(picks, formatted);
       return formatted;
     }).catch(function () {
       return null;
