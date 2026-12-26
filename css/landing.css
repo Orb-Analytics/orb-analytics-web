@@ -529,8 +529,8 @@ body.dark .landing-layer .pager { box-shadow: none; }
   .landing-stats:empty { display: none; }
   .orb-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 14px 0;
+    grid-template-columns: repeat(3, auto);
+    padding: 22px 0;
     background: var(--land-surface);
     border: 1px solid var(--land-line);
     border-radius: var(--radius-lg);
@@ -538,12 +538,12 @@ body.dark .landing-layer .pager { box-shadow: none; }
     text-align: center;
     text-decoration: none;
   }
-  .orb-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .orb-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .orb-stat + .orb-stat { border-left: 1px solid var(--land-line); }
-  .orb-stat-value { font-size: clamp(17px, 5vw, 20px); white-space: nowrap; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .orb-stat-value { font-size: clamp(19px, 6.2vw, 28px); white-space: nowrap; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .orb-stat-value.is-up { color: var(--green); }
   .orb-stat-value.is-down { color: var(--red); }
-  .orb-stat-label { font-size: 11px; line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
+  .orb-stat-label { font-size: clamp(11px, 3.35vw, 15px); line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
   .landing-faq-scroll {
     order: 2;
     width: 100%;
@@ -597,7 +597,7 @@ body.dark .landing-layer .pager { box-shadow: none; }
   .landing-lockup { margin-top: 0; }
   .landing-sub { font-size: 14px; line-height: 1.3; }
   .landing-stats { margin-top: 8px; }
-  .orb-stats { padding: 8px 0; }
+  .orb-stats { padding: 14px 0; }
   .landing-kicker { margin: 6px 0 2px; }
   .landing-layer .faq-item button {
     min-height: 44px;
