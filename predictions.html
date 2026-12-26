@@ -346,6 +346,11 @@
     .pick-stats .pick-main { padding: 0.6rem 0.8rem; }
     .meta-chip .card-full { color: inherit; font-weight: inherit; }
     .card-short { display: none; }
+    /* Room for the day and time ("TODAY · 5:00 PM") in the middle pill. */
+    @container (max-width: 350px) {
+      .pick-card-header { gap: 0.3rem; }
+      .pick-card-header .badge { min-width: 18cqi; }
+    }
     @container (max-width: 335px) {
       .pick-stats .pick-main { padding: 0.6rem 0.5rem; }
     }
@@ -353,12 +358,19 @@
       .pick-stats .card-full { display: none; }
       .pick-stats .card-short { display: inline; }
     }
-    @container (max-width: 300px) {
-      .pick-card-header .badge { min-width: 20cqi; }
+    @container (max-width: 285px) {
+      .pick-card-header .card-full { display: none; }
+      .pick-card-header .card-short { display: inline; }
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
     }
     @container (max-width: 275px) {
-      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
       .pick-card-header .badge-live { gap: 0.3rem; }
+    }
+    @container (max-width: 265px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { min-width: 0; padding-left: 0.3rem; padding-right: 0.3rem; }
+    }
+    @container (max-width: 240px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.35rem; padding-right: 0.35rem; font-size: 0.625rem; letter-spacing: 0; }
     }
     @container (max-width: 255px) {
       .card-full { display: none; }
@@ -765,7 +777,7 @@
 
   <script src="js/nav.js?v=20261224d"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261222d"></script>
+  <script src="js/pick-card-header.js?v=20261226a"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
   <script src="js/nfl-picks.js?v=20261226a"></script>
   <script src="js/nba-picks.js?v=20261222e"></script>
