@@ -105,22 +105,14 @@
   function ensureChip(mount) {
     var chip = mount.querySelector('.orb-roi-chip');
     if (chip) return chip;
-    var variant = mount.getAttribute('data-orb-roi-mount') || 'hero';
     chip = document.createElement('a');
     chip.className = 'orb-roi-chip';
     chip.href = HISTORY_HREF;
-    // The FAQ chip is only the percent. The hero chip keeps the ORB symbol.
-    chip.innerHTML = variant === 'faq'
-      ? '<span class="orb-roi-value"></span>'
-      : '<span class="orb-roi-symbol">ORB</span><span class="orb-roi-value"></span>';
+    chip.innerHTML = '<span class="orb-roi-value"></span>';
     chip.addEventListener('click', openHistory);
-    if (variant === 'faq') {
-      mount.textContent = '';
-      mount.appendChild(chip);
-      mount.appendChild(document.createTextNode(' ROI'));
-    } else {
-      mount.appendChild(chip);
-    }
+    mount.textContent = '';
+    mount.appendChild(chip);
+    mount.appendChild(document.createTextNode(' ROI'));
     return chip;
   }
 
@@ -137,7 +129,7 @@
     writeStored(formatted);
   }
 
-  // Phone landing stats: ROI, every pick given out (pushes included) and
+  // Landing stats: ROI, every pick given out (pushes included) and
   // the leagues covered. Left as is when a league's history fails to load.
   function paintStats(picks, formatted) {
     if (!picks || !picks.complete || !formatted) return;
