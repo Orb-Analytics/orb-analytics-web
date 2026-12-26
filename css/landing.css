@@ -186,8 +186,27 @@
   line-height: 1.4;
   color: var(--land-muted);
 }
-.landing-roi { margin-top: 16px; }
-.landing-roi:empty { display: none; }
+/* Overall stats: ROI, picks given out, leagues. Filled by js/orb-roi-ticker.js. */
+.landing-stats { margin-top: 16px; }
+.landing-stats:empty { display: none; }
+.orb-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16px 0;
+  background: var(--land-surface);
+  border: 1px solid var(--land-line);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.orb-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.orb-stat + .orb-stat { border-left: 1px solid var(--land-line); }
+.orb-stat-value { font-size: 24px; white-space: nowrap; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.orb-stat-value.is-up { color: var(--green); }
+.orb-stat-value.is-down { color: var(--red); }
+.orb-stat-label { font-size: 13px; line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
+.orb-stats:hover { border-color: var(--land-purple); }
 .landing-layer .faq-a .orb-roi-chip {
   font-size: 12px;
   padding: 0.08rem 0.45rem;
@@ -405,6 +424,9 @@
   .landing-split { padding: 12px 0; }
   .landing-copy h1 { font-size: clamp(32px, 4vw, 48px); }
   .landing-sub { margin-top: 14px; font-size: 15px; }
+  .landing-stats { margin-top: 12px; }
+  .orb-stats { padding: 10px 0; }
+  .orb-stat-value { font-size: 20px; }
   .landing-faq-scroll { margin-top: 18px; }
   .landing-layer .faq-item button { padding: 14px 0; }
   .landing-dock { padding-top: 24px; }
@@ -488,19 +510,22 @@ body.dark .landing-layer .pager { box-shadow: none; }
   /* Same as the phone bar on every other page: the name centered with no orb,
      and the social links at the bottom of the page. */
   .landing-top { display: contents; }
-  .landing-lockup { align-self: center; justify-content: center; max-width: 100%; }
+  /* The site name is the headline on phones: it spans the column, and the
+     tagline stays in the page for screen readers only. */
+  .landing-lockup { align-self: center; justify-content: center; max-width: 100%; margin-top: 8px; }
+  .landing-lockup .nav-logo-text { font-size: min(calc((100vw - 32px) / 10.3), 56px); line-height: 1.2; }
   .landing-logo { display: none; }
   .landing-tools { order: 1; align-self: center; }
   .landing-tools .nav-social { display: flex; gap: 0.6rem; }
   .landing-tools .nav-social a[class] { width: 48px; height: 44px; }
   .landing-tools .nav-social a[class] svg { width: 20px; height: 20px; }
-  .landing-theme-row { order: 4; }
+  .landing-theme-row { display: none; }
   .landing-split {
     display: flex;
     flex-direction: column;
     height: auto;
     padding: 0;
-    gap: 20px;
+    gap: 14px;
   }
   .landing-left {
     display: contents;
@@ -510,8 +535,19 @@ body.dark .landing-layer .pager { box-shadow: none; }
     overflow: visible;
   }
   .landing-copy { order: 1; width: 100%; max-width: none; }
-  .landing-copy h1 { font-size: clamp(32px, 8.6vw, 40px); }
-  .landing-sub { font-size: 15px; margin-top: 10px; line-height: 1.4; }
+  .landing-copy h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .landing-sub { font-size: 15px; margin-top: 0; line-height: 1.4; }
+  .landing-stats { margin-top: 16px; }
+  .orb-stats { padding: 14px 0; }
+  .orb-stat-value { font-size: clamp(17px, 5vw, 20px); }
+  .orb-stat-label { font-size: 11px; }
   .landing-faq-scroll {
     order: 2;
     width: 100%;
@@ -519,7 +555,7 @@ body.dark .landing-layer .pager { box-shadow: none; }
     overflow: visible;
     padding-right: 0;
   }
-  .landing-kicker { margin: 18px 0 14px; }
+  .landing-kicker { margin: 0 0 12px; }
   .landing-layer .faq { grid-template-columns: 1fr; }
   .landing-layer .faq-item button {
     min-height: 44px;
@@ -552,7 +588,6 @@ body.dark .landing-layer .pager { box-shadow: none; }
     padding-top: 14px;
   }
   .landing-legal { font-size: 12px; }
-  .landing-theme-btn { min-height: 44px; }
 }
 
 /* iPhone SE and other short phones: keep Enter site on the first screen. */
@@ -563,15 +598,15 @@ body.dark .landing-layer .pager { box-shadow: none; }
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
   .landing-split { gap: 6px; }
-  .landing-copy h1 { font-size: 28px; line-height: 0.95; }
-  .landing-sub { margin-top: 4px; font-size: 14px; line-height: 1.3; }
-  .landing-roi { margin-top: 6px; }
+  .landing-lockup { margin-top: 0; }
+  .landing-sub { font-size: 14px; line-height: 1.3; }
+  .landing-stats { margin-top: 8px; }
+  .orb-stats { padding: 8px 0; }
   .landing-kicker { margin: 6px 0 2px; }
   .landing-layer .faq-item button {
     min-height: 44px;
     padding: 6px 0;
   }
-  .landing-theme-row { margin-top: 6px; }
   .landing-dock { padding-top: 0; margin-top: 4px; }
   .landing-actions { gap: 6px; }
   .g-btn, .enter-site { height: 44px; }

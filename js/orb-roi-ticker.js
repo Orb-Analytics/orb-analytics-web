@@ -44,6 +44,8 @@
       groups.forEach(function (group) {
         if (group) picks = picks.concat(group);
       });
+      // The pick count is only right when every league loaded.
+      picks.complete = groups.every(function (group) { return group != null; });
       return picks;
     });
   }
@@ -103,22 +105,14 @@
   function ensureChip(mount) {
     var chip = mount.querySelector('.orb-roi-chip');
     if (chip) return chip;
-    var variant = mount.getAttribute('data-orb-roi-mount') || 'hero';
     chip = document.createElement('a');
     chip.className = 'orb-roi-chip';
     chip.href = HISTORY_HREF;
-    // The FAQ chip is only the percent. The hero chip keeps the ORB symbol.
-    chip.innerHTML = variant === 'faq'
-      ? '<span class="orb-roi-value"></span>'
-      : '<span class="orb-roi-symbol">ORB</span><span class="orb-roi-value"></span>';
+    chip.innerHTML = '<span class="orb-roi-value"></span>';
     chip.addEventListener('click', openHistory);
-    if (variant === 'faq') {
-      mount.textContent = '';
-      mount.appendChild(chip);
-      mount.appendChild(document.createTextNode(' ROI'));
-    } else {
-      mount.appendChild(chip);
-    }
+    mount.textContent = '';
+    mount.appendChild(chip);
+    mount.appendChild(document.createTextNode(' ROI'));
     return chip;
   }
 
@@ -135,6 +129,35 @@
     writeStored(formatted);
   }
 
+  // Landing stats: ROI, every pick given out (pushes included) and
+  // the leagues covered. Left as is when a league's history fails to load.
+  function paintStats(picks, formatted) {
+    if (!picks || !picks.complete || !formatted) return;
+    var count = picks.length.toLocaleString('en-US');
+    var tone = parseFloat(formatted) > 0 ? ' is-up' : (parseFloat(formatted) < 0 ? ' is-down' : '');
+    var mounts = document.querySelectorAll('[data-orb-stats-mount]');
+    Array.prototype.forEach.call(mounts, function (mount) {
+      var link = mount.querySelector('.orb-stats');
+      if (!link) {
+        link = document.createElement('a');
+        link.className = 'orb-stats';
+        link.href = HISTORY_HREF;
+        link.addEventListener('click', openHistory);
+        mount.appendChild(link);
+      }
+      link.setAttribute('aria-label', formatted + ' all-time ROI, ' + count +
+        ' picks given out, across the NFL, NBA and MLB. Open Model History.');
+      link.innerHTML = [
+        [formatted, 'All-time ROI', tone],
+        [count, 'Picks given out', ''],
+        [HISTORY_URLS.length + ' leagues', 'NFL \u00b7 NBA \u00b7 MLB', '']
+      ].map(function (stat) {
+        return '<span class="orb-stat"><span class="orb-stat-value' + stat[2] + '">' + stat[0] +
+          '</span><span class="orb-stat-label">' + stat[1] + '</span></span>';
+      }).join('');
+    });
+  }
+
   var refreshing = false;
   function refresh() {
     if (refreshing || !global.OrbModelRoi) return Promise.resolve(null);
@@ -143,6 +166,7 @@
     return loadPicks().then(function (picks) {
       var formatted = combinedRoi(picks);
       if (formatted) apply(formatted, stored);
+      paintStats(picks, formatted);
       return formatted;
     }).catch(function () {
       return null;
