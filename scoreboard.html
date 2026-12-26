@@ -52,7 +52,8 @@
     }
 
     /* ── Tabs ──────────────────────────────────────────────────── */
-    /* League tabs with Refresh on their right */
+    /* League tabs with Refresh on their right. The tabs stretch to fill the row;
+       when they don't fit, they stay on one row and scroll sideways. */
     .league-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: var(--stack-gap); }
     .league-row .refresh-btn { align-self: stretch; }
     .league-tabs {
@@ -64,14 +65,13 @@
       padding: 0.25rem;
       flex-wrap: nowrap;
       overflow-x: auto;
+      flex: 1;
       min-width: 0;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
     .league-tabs::-webkit-scrollbar { display: none; }
     @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
-      /* One row: the tabs scroll sideways */
-      .league-tabs { width: fit-content; max-width: 100%; }
       .league-tab { min-height: 44px; }
       .team-rank { font-size: 0.75rem; }
       .tennis-board { table-layout: fixed; width: 100%; }
@@ -90,12 +90,8 @@
         padding-right: 0.15rem !important;
       }
     }
-    @media (min-width: 769px) {
-      /* fit-content, but never wider than the page: extra tabs scroll inside the row */
-      .league-tabs { width: fit-content; max-width: 100%; }
-    }
     .league-tab {
-      display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; gap: 0.4rem; flex: 1 0 auto;
       padding: 0.45rem 1.1rem;
       border: none; border-radius: var(--radius-sm);
       background: transparent; color: var(--muted);
