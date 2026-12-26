@@ -3,7 +3,7 @@
 //
 // Run:
 //     node tests/pick-card-header.test.js
-const { shortGameStatus, pickCardHeaderHTML } = require('../js/pick-card-header.js');
+const { shortGameStatus, gameDayText, pickCardHeaderHTML } = require('../js/pick-card-header.js');
 
 const cases = [
   // Quarters (NFL, NBA, CFB, women's CBB)
@@ -65,6 +65,19 @@ check('upcoming card shows its start time and matchup', pre.includes('8:15 PM') 
 const mlb = pickCardHeaderHTML({ sport: 'MLB', tag: 'NYY @ BOS', li: { isLive: true, statusText: 'Bottom 7th' } });
 check('live MLB card shows the matchup and the inning', mlb.includes('NYY @ BOS') && mlb.includes('>Bot 7<') && !mlb.includes('>ML<'), true);
 check('unmatched card renders the matchup', pickCardHeaderHTML({ sport: 'NBA', tag: 'LAL @ BOS', li: null }).includes('LAL @ BOS'), true);
+
+const now = new Date(2026, 11, 26, 12, 41);
+const dayOf = (...at) => gameDayText(new Date(...at).toISOString(), now);
+check('game later today', dayOf(2026, 11, 26, 23, 59), 'TODAY');
+check('game earlier today', dayOf(2026, 11, 26, 0, 0), 'TODAY');
+check('game just after midnight', dayOf(2026, 11, 27, 0, 0), '27/12');
+check('single digits are padded', dayOf(2027, 0, 3, 13, 0), '03/01');
+check('same date next year is not today', dayOf(2027, 11, 26, 13, 0), '26/12');
+check('bad date', gameDayText('x', now), '');
+const today = pickCardHeaderHTML({ sport: 'NFL', tag: 'WAS @ MIN', li: { startTime: new Date().toISOString() } });
+check('upcoming card shows the day and time', today.includes('>TODAY · 8:15 PM<'), true);
+check('narrow cards get a shorter form', today.includes('>TODAY 8:15PM<'), true);
+check('live card has no day', live.includes('TODAY'), false);
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nAll passed');

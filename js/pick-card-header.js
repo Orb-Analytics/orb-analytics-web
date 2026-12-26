@@ -46,17 +46,27 @@ function cardText(full, short) {
   return `<span class="card-full">${full}</span>${short ? `<span class="card-short">${short}</span>` : ''}`;
 }
 
+// Game day for the start-time pill, in the viewer's time zone: "TODAY", or
+// day/month ("28/12") for any other day.
+function gameDayText(iso, now = new Date()) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  if (d.toDateString() === now.toDateString()) return 'TODAY';
+  return [d.getDate(), d.getMonth() + 1].map(n => String(n).padStart(2, '0')).join('/');
+}
+
 // sport: 'NFL', 'NBA' or 'MLB', also the right pill's text.
 // tag: left pill text ("SPREAD"), usually from cardText(). MLB has none: it shows "Upcoming", then "ML" (moneyline) once the game starts.
 // li:  live info for the pick (isLive, isFinal, statusText, startTime), or null when no ESPN game matched.
 function pickCardHeaderHTML({ sport, tag = '', li }) {
   const started = !!(li && (li.isLive || li.isFinal));
   const time    = !started && li?.startTime ? fmtGameTime(li.startTime) : '';
+  const day     = time ? gameDayText(li.startTime) : '';
   const pill    = (cls, text, dot = '') => `<span class="badge ${cls}">${dot}<span class="badge-text">${text}</span></span>`;
   const left    = tag || (sport !== 'MLB' ? '' : started ? 'ML' : cardText('Upcoming', 'Pre'));
   const middle  = started
     ? pill(li.isLive ? 'badge-live' : 'badge-final', shortGameStatus(li.statusText, sport), li.isLive ? '<span class="live-dot"></span>' : '')
-    : (time ? pill('badge-final', time) : '');
+    : (time ? pill('badge-final', day ? cardText(`${day} · ${time}`, `${day} ${time.replace(' ', '')}`) : time) : '');
   return `<div class="pick-card-header">
         <div class="pick-card-left">${left ? pill('badge-final', left) : ''}</div>
         <div class="pick-card-middle">${middle}</div>
@@ -64,4 +74,4 @@ function pickCardHeaderHTML({ sport, tag = '', li }) {
       </div>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { shortGameStatus, cardText, pickCardHeaderHTML };
+if (typeof module !== 'undefined') module.exports = { shortGameStatus, cardText, gameDayText, pickCardHeaderHTML };

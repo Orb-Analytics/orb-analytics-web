@@ -106,9 +106,13 @@
         grid-template-columns: 1fr !important;
       }
 
-      .predictions-header .refresh-btn { display: none; }
+      .page-controls .refresh-btn { display: none; }
 
-      /* Header card: label, title, timestamp and partner label centered */
+      .page-controls > .sport-row { overflow: visible; }
+      .sport-row .main-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .sport-row .main-tabs::-webkit-scrollbar { display: none; }
+
+      /* Header: label, title, timestamp and partner label centered */
       .predictions-header .predictions-header-top { justify-content: center; }
       .predictions-header-inner { text-align: center; }
 
@@ -197,12 +201,9 @@
     }
 
     /* ── Predictions header ──────────────────────────────────── */
+    /* No box: the text lines up with the tabs and cards below it */
     .predictions-header {
-      padding: 1.5rem 1.75rem;
       margin: var(--page-top) 0 var(--stack-gap);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
     }
     .predictions-header-top {
       display: flex;
@@ -210,20 +211,27 @@
       justify-content: space-between;
       gap: 1rem;
     }
-    /* Refresh (same button as the Scoreboard header) */
+    /* Refresh, right of the league tabs (same button as the Scoreboard) */
+    .sport-row { display: flex; align-items: stretch; gap: 0.75rem; min-width: 0; }
     .refresh-btn {
       display: flex; align-items: center; gap: 0.4rem;
-      background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       color: var(--gray-600); font-size: 0.75rem; font-family: var(--font-body);
       padding: 0.4rem 0.8rem; cursor: pointer; transition: var(--transition);
       flex-shrink: 0; white-space: nowrap;
     }
     .refresh-btn:hover { color: var(--text); border-color: var(--hover-border); background: var(--hover-tint); }
     .refresh-btn svg { width: 13px; height: 13px; fill: currentColor; }
+    /* Icon only where the full button would push the tabs onto a second line */
+    @media (max-width: 1150px) {
+      .refresh-btn { width: 42px; justify-content: center; }
+      .refresh-btn span { display: none; }
+      .refresh-btn svg { width: 16px; height: 16px; }
+    }
     .refresh-btn.spinning svg { animation: spin 0.75s linear infinite; }
 
     @media (hover: none) and (pointer: coarse) {
-      .predictions-header .refresh-btn { display: none; }
+      .page-controls .refresh-btn { display: none; }
     }
     /* Close button on the Bet Tracker panel (nothing on the page opens the panel now) */
     .tracker-close-btn {
@@ -248,10 +256,6 @@
     }
     @media (min-width: 769px) {
       .predictions-header-inner .section-title { font-size: clamp(2rem, 3.5vw, 2.75rem); }
-    }
-    /* Same inner padding on phones as the Scoreboard header card */
-    @media (max-width: 580px), (max-height: 500px) and (orientation: landscape) {
-      .predictions-header { padding: 1rem 1.1rem; }
     }
 
     .main-tabs {
@@ -346,6 +350,11 @@
     .pick-stats .pick-main { padding: 0.6rem 0.8rem; }
     .meta-chip .card-full { color: inherit; font-weight: inherit; }
     .card-short { display: none; }
+    /* Room for the day and time ("TODAY · 5:00 PM") in the middle pill. */
+    @container (max-width: 350px) {
+      .pick-card-header { gap: 0.3rem; }
+      .pick-card-header .badge { min-width: 18cqi; }
+    }
     @container (max-width: 335px) {
       .pick-stats .pick-main { padding: 0.6rem 0.5rem; }
     }
@@ -353,17 +362,27 @@
       .pick-stats .card-full { display: none; }
       .pick-stats .card-short { display: inline; }
     }
-    @container (max-width: 300px) {
-      .pick-card-header .badge { min-width: 20cqi; }
+    @container (max-width: 295px) {
+      .pick-card-header .card-full { display: none; }
+      .pick-card-header .card-short { display: inline; }
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
     }
     @container (max-width: 275px) {
-      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.45rem; padding-right: 0.45rem; }
       .pick-card-header .badge-live { gap: 0.3rem; }
+    }
+    @container (max-width: 265px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { min-width: 0; padding-left: 0.3rem; padding-right: 0.3rem; }
+    }
+    @container (max-width: 240px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.35rem; padding-right: 0.35rem; font-size: 0.625rem; letter-spacing: 0; }
+    }
+    @container (max-width: 210px) {
+      .pick-card-header .badge, .pick-card-header .badge-live { padding-left: 0.2rem; padding-right: 0.2rem; }
     }
     @container (max-width: 255px) {
       .card-full { display: none; }
       .card-short { display: inline; }
-      .pick-card-header { gap: 0.3rem; }
+      .pick-card-header { gap: 0.2rem; }
       .pick-stats .pick-main { padding: 0.6rem 0.45rem; }
       .pick-meta-row .meta-chip { padding-left: 0.3rem; padding-right: 0.3rem; }
       .live-status-bar { padding: 0.75rem 0.6rem; }
@@ -515,10 +534,6 @@
               <div class="page-header-lead">
                 <div class="section-label">Model vs. Market</div>
               </div>
-              <button class="refresh-btn" id="refresh-btn" onclick="refreshPredictions()">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                Refresh
-              </button>
             </div>
             <div class="predictions-header-inner">
               <div class="section-title">MLB Predictions</div>
@@ -533,11 +548,17 @@
               <button class="main-tab active" onclick="switchView('today')" id="view-tab-today">Today's Picks</button>
               <button class="main-tab" onclick="switchView('history')" id="view-tab-history">Model History</button>
             </div>
-            <div class="main-tabs">
-              <button class="main-tab active" onclick="switchSport('all')" id="sport-tab-all">All</button>
-              <button class="main-tab" onclick="switchSport('nfl')" id="sport-tab-nfl" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" height="16" style="border-radius:2px"> NFL</button>
-              <button class="main-tab" onclick="switchSport('nba')" id="sport-tab-nba" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" height="16" style="border-radius:2px"> NBA</button>
-              <button class="main-tab" onclick="switchSport('mlb')" id="sport-tab-mlb" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" height="16" style="border-radius:2px"> MLB</button>
+            <div class="sport-row">
+              <div class="main-tabs">
+                <button class="main-tab active" onclick="switchSport('all')" id="sport-tab-all">All</button>
+                <button class="main-tab" onclick="switchSport('nfl')" id="sport-tab-nfl" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" height="16" style="border-radius:2px"> NFL</button>
+                <button class="main-tab" onclick="switchSport('nba')" id="sport-tab-nba" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" height="16" style="border-radius:2px"> NBA</button>
+                <button class="main-tab" onclick="switchSport('mlb')" id="sport-tab-mlb" style="display:inline-flex;align-items:center;gap:0.3rem"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png" height="16" style="border-radius:2px"> MLB</button>
+              </div>
+              <button class="refresh-btn" id="refresh-btn" onclick="refreshPredictions()" aria-label="Refresh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                <span>Refresh</span>
+              </button>
             </div>
           </div>
 
@@ -765,9 +786,9 @@
 
   <script src="js/nav.js?v=20261224d"></script>
   <script src="js/odds-source.js?v=20261205"></script>
-  <script src="js/pick-card-header.js?v=20261222d"></script>
+  <script src="js/pick-card-header.js?v=20261226a"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
-  <script src="js/nfl-picks.js?v=20261222e"></script>
+  <script src="js/nfl-picks.js?v=20261226a"></script>
   <script src="js/nba-picks.js?v=20261222e"></script>
   <script src="internal/teams.js?v=20261223b"></script>
   <script src="js/model-history.js?v=20261223b"></script>
@@ -1928,7 +1949,7 @@
       document.getElementById('page-split').classList.toggle('tracker-collapsed');
     }
 
-    // ── Refresh (desktop header button) ─────────────────────────────
+    // ── Refresh (desktop button) ─────────────────────────────
     async function refreshPredictions() {
       const btn = document.getElementById('refresh-btn');
       btn.classList.add('spinning'); btn.disabled = true;
