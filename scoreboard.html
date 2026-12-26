@@ -69,14 +69,8 @@
     }
     .league-tabs::-webkit-scrollbar { display: none; }
     @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
-      .league-tabs {
-        flex-wrap: wrap;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        row-gap: 0.35rem;
-        overflow-x: auto;
-      }
+      /* One row: the tabs scroll sideways */
+      .league-tabs { width: fit-content; max-width: 100%; }
       .league-tab { min-height: 44px; }
       .team-rank { font-size: 0.75rem; }
       .tennis-board { table-layout: fixed; width: 100%; }
@@ -100,7 +94,7 @@
       .league-tabs { width: fit-content; max-width: 100%; }
     }
     .league-tab {
-      display: flex; align-items: center; gap: 0.4rem;
+      display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
       padding: 0.45rem 1.1rem;
       border: none; border-radius: var(--radius-sm);
       background: transparent; color: var(--muted);
