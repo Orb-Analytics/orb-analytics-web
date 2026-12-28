@@ -5,6 +5,7 @@
   --bar-height: 104px;
   --ticker-height: 42px;
   --nav-height: calc(var(--bar-height) + var(--ticker-height));
+  --header-bottom: var(--bar-height); /* the phone menu opens over the strip */
   --ticker-up: #047857;
   --ticker-down: #C81E1E;
 }
