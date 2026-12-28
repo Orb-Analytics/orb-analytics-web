@@ -121,6 +121,7 @@ async function loadTodayNBA() {
     const games = data.picks || [];
     const picks = games.filter(p => p.has_pick === true);
     const liveInfo = picks.length ? await buildLiveInfoNBA(picks, await fetchNBAScoreboard(data.date)) : [];
+    window.orbLandingPicks?.('NBA', picks, liveInfo); // the landing intro's list, on index.html only
     renderTodayPicksNBA(picks, games.length, liveInfo);
     if (liveInfo.some(info => info?.isLive)) nbaTodayRefreshTimer = setTimeout(loadTodayNBA, 30000);
   } catch (e) {

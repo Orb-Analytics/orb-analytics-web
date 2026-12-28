@@ -215,6 +215,7 @@ async function loadTodayNFL() {
       .map(p => p.edge != null ? { ...p, edge: Math.abs(p.edge) } : p);
     const scoreboardEvents = await fetchNFLScoreboard(picks);
     const liveInfo = await buildLiveInfoNFL(picks, scoreboardEvents);
+    window.orbLandingPicks?.('NFL', picks, liveInfo); // the landing intro's list, on index.html only
     renderTodayPicksNFL(picks, liveInfo);
     todayModelLoadState.nfl = 'loaded';
     updateAllPredictionsEmptyState();
