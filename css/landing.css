@@ -120,7 +120,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   color: var(--land-text);
 }
 .landing-copy h1 .hl { color: var(--land-purple); }
-.landing-sub { margin: 14px 0 0; font-size: 17px; line-height: 1.4; color: var(--land-muted); }
+.landing-sub { margin: 14px 0 0; font-size: 16px; line-height: 1.4; text-wrap: balance; color: var(--land-muted); }
 
 /* Overall stats: ROI, picks given out, leagues. Filled by js/orb-roi-ticker.js. */
 .landing-stats { margin-top: 26px; }
@@ -324,7 +324,7 @@ body.dark .live-logo-dark { display: inline; }
   .landing-copy { order: 1; margin-top: -18px; text-align: center; }
   /* The headline stays in the page for screen readers only. */
   .landing-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .landing-sub { margin: 0; font-size: clamp(11.5px, 3.6vw, 15px); white-space: nowrap; }
+  .landing-sub { margin: 0; font-size: 15px; }
   .landing-stats { margin-top: 28px; }
   .orb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
   .orb-stat-value { font-size: clamp(17px, 5.4vw, 24px); }
