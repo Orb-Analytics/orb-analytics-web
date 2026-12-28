@@ -13,7 +13,6 @@
   const MIN_TRADES = 10;     // fewer than this is not a real opening price
   const SPEED = 45;          // pixels per second
   const SHOW_MS = 3000;      // phones: time per game
-  const SLIDE_MS = 350;      // phones: same as the transition in css/ticker.css
   const PHONE = matchMedia('(max-width: 768px), (max-height: 500px) and (orientation: landscape)');
   const CACHE_KEY = 'orb-ticker-games';
   const OPENS_KEY = 'orb-ticker-opens';
@@ -146,17 +145,29 @@
       d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
 
-  function gameEl(g) {
+  // Each game keeps its element, and a refresh changes only the text after the
+  // teams. Rebuilding the logos made them flicker.
+  const cards = new Map();
+  function gameEl(g, copy) {
     const homeFav = g.homeAsk >= g.awayAsk;
     const fav = homeFav ? g.home : g.away;
     const now = homeFav ? g.homeAsk : g.awayAsk;
-    const e = el('div', 'ticker-game');
-    e.dataset.id = g.id;
-    e.append(...logos(g.league, g.away), el('b', 'team', g.away), el('span', 'muted', '@'),
-      ...logos(g.league, g.home), el('b', 'team', g.home), el('span', 'muted when', startText(g.starts)));
+    const key = g.id + (copy ? ' copy' : '');
+    let e = cards.get(key);
+    if (!e) {
+      e = el('div', 'ticker-game');
+      e.dataset.id = g.id;
+      if (copy) e.ariaHidden = 'true';
+      e.append(...logos(g.league, g.away), el('b', 'team', g.away), el('span', 'muted', '@'),
+        ...logos(g.league, g.home), el('b', 'team', g.home));
+      cards.set(key, e);
+    }
+    e.querySelectorAll('.when, .when ~ *').forEach(c => c.remove());
+    e.classList.toggle('has-spread', g.spread != null);
+    e.removeAttribute('title');
+    e.append(el('span', 'muted when', startText(g.starts)));
     if (g.spread != null) {
       e.append(el('span', '', `${fav} ${spreadText(homeFav ? g.spread : -g.spread)}`), el('span', 'muted dot', '·'));
-      e.classList.add('has-spread');
     }
     e.append(el('b', 'money', (g.spread == null ? fav + ' ' : '') + american(now)));
 
@@ -179,42 +190,51 @@
   let view, row, loopWidth = 0;
   let shownId = read(sessionStorage, CACHE_KEY, {}).shownId; // phones; carries on from the last page
   let shownFor = 0;
-  let renderLater = 0;
   function render() {
-    clearTimeout(renderLater);
-    if (PHONE.matches && shownFor < SLIDE_MS && row.querySelector('.is-leaving')) {
-      renderLater = setTimeout(render, SLIDE_MS); // let the slide finish
-      return;
-    }
     const upcoming = games.filter(g => g.starts > Date.now());
     document.documentElement.classList.toggle('no-ticker', !upcoming.length);
     if (!upcoming.length) return;
-    row.replaceChildren(...upcoming.map(gameEl));
+    cards.forEach((e, key) => {
+      if (upcoming.some(g => g.id === e.dataset.id)) return;
+      e.remove();
+      cards.delete(key);
+    });
+    row.querySelector('.ticker-status')?.remove();
+    place(upcoming.map(g => gameEl(g)));
     measure();
+  }
+  // Moves only what is out of place, so nothing on screen is touched.
+  function place(list, from = 0) {
+    list.forEach((e, i) => {
+      const there = row.children[from + i];
+      if (there !== e) row.insertBefore(e, there || null);
+    });
   }
   // The games are repeated once so the strip can loop. Too few to fill the
   // strip: show them once and stand still.
   function measure() {
-    const all = [...row.children];
-    all.filter(c => c.ariaHidden === 'true').forEach(c => c.remove());
+    const all = [...row.children].filter(c => c.ariaHidden !== 'true');
+    const dropCopies = () => row.querySelectorAll('[aria-hidden="true"].ticker-game').forEach(c => c.remove());
     if (PHONE.matches) {
+      dropCopies();
       if (!row.querySelector('.is-shown')) {
         const shown = all.find(c => c.dataset.id === shownId) || all[0];
         shown.classList.add('is-shown');
         shownId = shown.dataset.id;
       }
-      loopWidth = view.scrollLeft = 0; // after the class, or a refresh would slide the game in again
+      loadLogos(nextGame(row.querySelector('.is-shown')));
+      loopWidth = view.scrollLeft = 0; // after the class, or the first game would slide in
       return;
     }
-    const width = row.offsetWidth;
+    const width = all[all.length - 1].getBoundingClientRect().right - all[0].getBoundingClientRect().left;
     loopWidth = width > view.clientWidth ? width : 0;
-    if (!loopWidth) return;
-    row.append(...[...row.children].map(c => {
-      const copy = c.cloneNode(true);
-      copy.ariaHidden = 'true';
-      return copy;
-    }));
+    if (!loopWidth) return dropCopies();
+    place(all.map(c => gameEl(games.find(g => g.id === c.dataset.id), true)), all.length);
   }
+
+  function nextGame(card) { return card.nextElementSibling || row.firstElementChild; }
+  // Logos load when they come into view, which is too late for a game about to drop in.
+  function loadLogos(card) { card.querySelectorAll('img').forEach(img => { img.loading = 'eager'; }); }
 
   // Phones: the shown game drops out of the strip as the next one drops in.
   function showNext() {
@@ -222,10 +242,11 @@
     const shown = row.querySelector('.is-shown');
     if (!shown || row.children.length < 2) return;
     row.querySelector('.is-leaving')?.classList.remove('is-leaving');
-    const next = shown.nextElementSibling || row.firstElementChild;
+    const next = nextGame(shown);
     shown.classList.replace('is-shown', 'is-leaving');
     next.classList.add('is-shown');
     shownId = next.dataset.id;
+    loadLogos(nextGame(next));
   }
 
   function build() {
