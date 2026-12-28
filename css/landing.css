@@ -105,7 +105,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   pointer-events: none; /* lets a drag beside the text reach the orb */
 }
 /* Centers the usual content, but stays put when the FAQ opens. */
-.landing-left { min-width: 0; margin-top: max(0px, calc(50dvh - 355px)); }
+.landing-left { min-width: 0; margin-top: max(0px, calc(50dvh - 385px)); }
 .landing-left > * { pointer-events: auto; }
 .landing-stage { position: sticky; top: 24px; height: calc(100dvh - 180px); min-height: 220px; max-height: 760px; }
 
@@ -117,7 +117,6 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   font-size: clamp(36px, 4vw, 60px);
   letter-spacing: -0.03em;
   line-height: 1;
-  white-space: nowrap;
   color: var(--land-text);
 }
 .landing-copy h1 .hl { color: var(--land-purple); }
@@ -296,7 +295,7 @@ body.dark .live-logo-dark { display: inline; }
   .landing-hero { padding-top: 16px; padding-bottom: 16px; }
   .landing-split { padding: 12px 0; }
   .landing-left { margin-top: max(0px, calc(50dvh - 320px)); }
-  .landing-copy h1 { font-size: clamp(36px, 4vw, 44px); }
+  .landing-copy h1 { font-size: 36px; }
   .landing-sub { margin-top: 10px; font-size: 15px; }
   .landing-stats, .landing-actions { margin-top: 18px; }
   .orb-stat-value { font-size: 22px; }
