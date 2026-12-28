@@ -1,6 +1,8 @@
 // Odds ticker: upcoming NFL and NBA games on Novig, in a strip under the top bar.
 // Each game shows the favorite's spread and moneyline, and an arrow when its
 // moneyline has moved since the first trade. Styles: css/ticker.css.
+// Computers: the games drift left. Phones: one game at a time, each dropping in
+// from above for three seconds.
 // Everything comes from Novig's public market data, read straight from the
 // browser. If that can't be loaded, the strip hides itself.
 (function () {
@@ -10,6 +12,9 @@
   const NOTABLE_MOVE = 0.02; // win probability
   const MIN_TRADES = 10;     // fewer than this is not a real opening price
   const SPEED = 45;          // pixels per second
+  const SHOW_MS = 3000;      // phones: time per game
+  const SLIDE_MS = 350;      // phones: same as the transition in css/ticker.css
+  const PHONE = matchMedia('(max-width: 768px), (max-height: 500px) and (orientation: landscape)');
   const CACHE_KEY = 'orb-ticker-games';
   const OPENS_KEY = 'orb-ticker-opens';
   const ESPN_ABBR = {
@@ -146,12 +151,14 @@
     const fav = homeFav ? g.home : g.away;
     const now = homeFav ? g.homeAsk : g.awayAsk;
     const e = el('div', 'ticker-game');
-    e.append(...logos(g.league, g.away), el('b', '', g.away), el('span', 'muted', '@'),
-      ...logos(g.league, g.home), el('b', '', g.home), el('span', 'muted when', startText(g.starts)));
+    e.dataset.id = g.id;
+    e.append(...logos(g.league, g.away), el('b', 'team', g.away), el('span', 'muted', '@'),
+      ...logos(g.league, g.home), el('b', 'team', g.home), el('span', 'muted when', startText(g.starts)));
     if (g.spread != null) {
-      e.append(el('span', '', `${fav} ${spreadText(homeFav ? g.spread : -g.spread)}`), el('span', 'muted', '·'));
+      e.append(el('span', '', `${fav} ${spreadText(homeFav ? g.spread : -g.spread)}`), el('span', 'muted dot', '·'));
+      e.classList.add('has-spread');
     }
-    e.append(el('b', '', (g.spread == null ? fav + ' ' : '') + american(now)));
+    e.append(el('b', 'money', (g.spread == null ? fav + ' ' : '') + american(now)));
 
     const open = opens[g.id];
     if (open && !open.thin) {
@@ -162,7 +169,7 @@
         arrow.innerHTML = icon(move > 0 ? 'M12 4 22 20H2Z' : 'M12 20 2 4h20Z');
         arrow.setAttribute('role', 'img');
         arrow.setAttribute('aria-label', move > 0 ? 'more favored than at open' : 'less favored than at open');
-        e.append(arrow, el('span', 'muted', 'from ' + american(was)));
+        e.append(arrow, el('span', 'muted from', 'from ' + american(was)));
         e.title = `${fav} moneyline: ${american(was)} at the first trade on Novig, ${american(now)} now`;
       }
     }
@@ -170,7 +177,15 @@
   }
 
   let view, row, loopWidth = 0;
+  let shownId = read(sessionStorage, CACHE_KEY, {}).shownId; // phones; carries on from the last page
+  let shownFor = 0;
+  let renderLater = 0;
   function render() {
+    clearTimeout(renderLater);
+    if (PHONE.matches && shownFor < SLIDE_MS && row.querySelector('.is-leaving')) {
+      renderLater = setTimeout(render, SLIDE_MS); // let the slide finish
+      return;
+    }
     const upcoming = games.filter(g => g.starts > Date.now());
     document.documentElement.classList.toggle('no-ticker', !upcoming.length);
     if (!upcoming.length) return;
@@ -182,6 +197,15 @@
   function measure() {
     const all = [...row.children];
     all.filter(c => c.ariaHidden === 'true').forEach(c => c.remove());
+    if (PHONE.matches) {
+      if (!row.querySelector('.is-shown')) {
+        const shown = all.find(c => c.dataset.id === shownId) || all[0];
+        shown.classList.add('is-shown');
+        shownId = shown.dataset.id;
+      }
+      loopWidth = view.scrollLeft = 0; // after the class, or a refresh would slide the game in again
+      return;
+    }
     const width = row.offsetWidth;
     loopWidth = width > view.clientWidth ? width : 0;
     if (!loopWidth) return;
@@ -190,6 +214,18 @@
       copy.ariaHidden = 'true';
       return copy;
     }));
+  }
+
+  // Phones: the shown game drops out of the strip as the next one drops in.
+  function showNext() {
+    shownFor = 0;
+    const shown = row.querySelector('.is-shown');
+    if (!shown || row.children.length < 2) return;
+    row.querySelector('.is-leaving')?.classList.remove('is-leaving');
+    const next = shown.nextElementSibling || row.firstElementChild;
+    shown.classList.replace('is-shown', 'is-leaving');
+    next.classList.add('is-shown');
+    shownId = next.dataset.id;
   }
 
   function build() {
@@ -211,7 +247,7 @@
     bar.append(label, view, button);
     nav.after(bar);
 
-    // Drifts left. Hover, touch, keyboard focus or the button stops it.
+    // Hover, touch, keyboard focus or the button stops it. Phones have no button.
     let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let held = false, resume = 0, last = 0;
     let x = read(sessionStorage, CACHE_KEY, {}).x || 0; // carry on from the last page
@@ -234,13 +270,16 @@
     view.addEventListener('focus', () => { if (view.matches(':focus-visible')) hold(); });
     view.addEventListener('blur', () => release(150));
     window.addEventListener('resize', () => { if (games.length) measure(); });
+    PHONE.addEventListener('change', render);
     window.addEventListener('pagehide', () => {
-      write(sessionStorage, CACHE_KEY, { ...read(sessionStorage, CACHE_KEY, {}), x: view.scrollLeft });
+      write(sessionStorage, CACHE_KEY, { ...read(sessionStorage, CACHE_KEY, {}), x: view.scrollLeft, shownId });
     });
     requestAnimationFrame(function step(t) {
       const dt = Math.min(60, t - last);
       last = t;
-      if (loopWidth) {
+      if (PHONE.matches) {
+        if (!held && (shownFor += dt) >= SHOW_MS) showNext();
+      } else if (loopWidth) {
         if (!paused && !held) {
           x = (x + dt * SPEED / 1000) % loopWidth;
           view.scrollLeft = x;
