@@ -43,7 +43,7 @@
         block.parentNode.insertBefore(signed, block);
       }
       signed.hidden = false;
-      signed.textContent = "Signed in as " + (u.displayName || u.email) + ".";
+      signed.textContent = "Signed in as " + (u.displayName || u.email);
       return;
     }
     if (signed) signed.hidden = true;
