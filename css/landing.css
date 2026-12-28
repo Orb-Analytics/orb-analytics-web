@@ -13,17 +13,15 @@
   --land-purple-hover: color-mix(in srgb, var(--purple-600) 78%, #000);
   --land-note: var(--purple-600);
   --land-on-purple: #fff;
-  --land-grid: color-mix(in srgb, var(--purple-600) 6%, transparent);
-  --land-glow: color-mix(in srgb, var(--purple-600) 28%, transparent);
   --land-notice-bg: var(--purple-100);
   --land-notice-line: var(--purple-200);
   --land-google-bg: #fff;
   --land-google-ink: #1f1f1f;
-  --land-gap: 32px;
   position: fixed;
   inset: 0;
   z-index: 4000;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--land-bg);
   color: var(--land-text);
   font-family: var(--font-body), Inter, sans-serif;
@@ -34,32 +32,24 @@
 .landing-layer.is-leaving { transform: translateY(-100%); pointer-events: none; }
 .landing-layer.is-gone { display: none; }
 .landing-layer :focus-visible { outline: 2px solid var(--land-purple); outline-offset: 3px; }
+body.dark .landing-layer {
+  --land-wash: var(--surface);
+  --land-note: var(--purple-300);
+  --land-purple-hover: color-mix(in srgb, var(--purple-600) 82%, #fff);
+  --land-notice-bg: var(--card);
+  --land-notice-line: color-mix(in srgb, var(--purple-600) 45%, var(--border));
+}
 
+/* Computer: copy, picks and FAQ on the left, the orb on the right. */
 .landing-hero {
-  --pad-x: 56px;
   position: relative;
-  height: 100vh;
-  height: 100dvh;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  align-content: stretch;
-  padding: 20px var(--pad-x) 32px;
-  box-sizing: border-box;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 56px;
   background: linear-gradient(180deg, var(--land-bg) 0%, var(--land-wash) 100%);
   isolation: isolate;
-}
-.landing-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(var(--land-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--land-grid) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(70% 70% at 68% 46%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(70% 70% at 68% 46%, #000 10%, transparent 75%);
 }
 .landing-layer #orbCanvas,
 .landing-layer #solidCanvas {
@@ -79,174 +69,89 @@
 .landing-top {
   position: relative;
   z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas: "brand logo tools";
-  align-items: center;
-  column-gap: 16px;
-  padding: 0;
-  pointer-events: auto;
-  min-width: 0;
-}
-.landing-brand {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 16px;
 }
-.landing-lockup {
-  grid-area: brand;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  text-decoration: none;
-  color: inherit;
-}
-.landing-logo {
-  grid-area: logo;
-  justify-self: center;
-  display: block;
-  line-height: 0;
-}
-.landing-logo .nav-logo-mark { width: 66px; height: 66px; }
-.landing-tools {
-  grid-area: tools;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: var(--nav-tools-gap);
-  min-width: 0;
-}
-.landing-top .nav-social { flex: none; }
-.landing-theme-row { pointer-events: auto; margin-top: 22px; }
+.landing-lockup { text-decoration: none; color: inherit; }
+.landing-lockup .nav-logo-text { overflow: visible; }
+.landing-mark { display: none; }
+.landing-tools { display: flex; align-items: center; gap: var(--nav-tools-gap); }
 .landing-theme-btn {
-  font-family: var(--font-body), Inter, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--land-text);
-  background: transparent;
-  border: 1px solid var(--land-line);
-  border-radius: var(--radius-pill);
-  padding: 8px 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--land-muted);
   cursor: pointer;
 }
-.landing-theme-btn:hover { border-color: var(--land-purple); color: var(--land-purple); }
+.landing-theme-btn:hover { color: var(--land-text); }
+.landing-theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.landing-theme-btn .is-sun, body.dark .landing-theme-btn .is-moon { display: none; }
+body.dark .landing-theme-btn .is-sun { display: block; }
+
 .landing-split {
   position: relative;
   z-index: 1;
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 32px 0;
-  box-sizing: border-box;
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(220px, 0.95fr);
-  align-items: center;
-  column-gap: 80px;
-  pointer-events: none;
+  grid-template-columns: minmax(0, 30rem) minmax(200px, 1fr);
+  align-items: start;
+  column-gap: 64px;
+  padding: 24px 0;
+  pointer-events: none; /* lets a drag beside the text reach the orb */
 }
-.landing-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  justify-self: start;
-  align-self: center;
-  width: min(100%, 36rem);
-  min-width: 0;
-  min-height: 0;
-  max-width: 36rem;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-}
-.landing-copy { pointer-events: auto; width: 100%; min-width: 0; max-width: none; }
+/* Centers the usual content, but stays put when the FAQ opens. */
+.landing-left { min-width: 0; margin-top: max(0px, calc(50dvh - 385px)); }
+.landing-left > * { pointer-events: auto; }
+.landing-stage { position: sticky; top: 24px; height: calc(100dvh - 180px); min-height: 220px; max-height: 760px; }
+
 .landing-copy h1 {
+  margin: 0;
   font-family: "DM Sans", sans-serif;
   font-weight: 800;
   font-style: italic;
+  font-size: clamp(36px, 4vw, 60px);
   letter-spacing: -0.03em;
-  line-height: 0.92;
-  font-size: clamp(44px, 4.6vw, 76px);
-  margin: 0;
+  line-height: 1;
   color: var(--land-text);
 }
 .landing-copy h1 .hl { color: var(--land-purple); }
-.landing-sub {
-  margin: 18px 0 0;
-  max-width: none;
-  font-family: var(--font-body), Inter, sans-serif;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--land-muted);
-}
+.landing-sub { margin: 14px 0 0; font-size: 16px; line-height: 1.4; text-wrap: balance; color: var(--land-muted); }
+
 /* Overall stats: ROI, picks given out, leagues. Filled by js/orb-roi-ticker.js. */
-.landing-stats { margin-top: 16px; }
+.landing-stats { margin-top: 26px; }
 .landing-stats:empty { display: none; }
-.orb-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 16px 0;
-  background: var(--land-surface);
-  border: 1px solid var(--land-line);
-  border-radius: var(--radius-lg);
-  color: inherit;
-  text-align: center;
-  text-decoration: none;
-}
+.orb-stats { display: inline-flex; gap: 40px; color: inherit; text-decoration: none; }
 .orb-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.orb-stat + .orb-stat { border-left: 1px solid var(--land-line); }
-.orb-stat-value { font-size: 24px; white-space: nowrap; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.orb-stat-value { font-size: 26px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .orb-stat-value.is-up { color: var(--green); }
 .orb-stat-value.is-down { color: var(--red); }
 .orb-stat-label { font-size: 13px; line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
-.orb-stats:hover { border-color: var(--land-purple); }
-.landing-layer .faq-a .orb-roi-chip {
-  font-size: 12px;
-  padding: 0.08rem 0.45rem;
-  margin: 0 0.15rem;
-}
-.landing-stage {
-  min-width: 0;
-  min-height: 220px;
-  justify-self: center;
-  align-self: center;
-  width: 100%;
-  height: min(100%, 560px);
-}
-.landing-faq-scroll {
-  pointer-events: auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin-top: var(--land-gap);
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--land-purple) transparent;
-}
+.orb-stats:hover .orb-stat-label { color: var(--land-purple); }
 
-.landing-dock {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: var(--land-gap) 0 4px;
+.landing-actions { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+.enter-site {
+  flex: 0 1 240px;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--land-purple);
+  color: var(--land-on-purple);
+  font-family: var(--font-body), Inter, sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
-.landing-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-}
+.enter-site:hover { background: var(--land-purple-hover); }
+.google-signed { order: 1; margin: 0; font-size: 13px; color: var(--land-muted); }
+.google-signed[hidden] { display: none; }
 .cta-block,
 .cta-block [data-google-slot] { display: flex; }
 .cta-block[hidden] { display: none !important; }
@@ -259,7 +164,7 @@
   justify-content: center;
   gap: 10px;
   box-sizing: border-box;
-  width: 240px;
+  width: 228px;
   height: 48px;
   background: var(--land-google-bg);
   color: var(--land-google-ink);
@@ -272,9 +177,7 @@
 .g-btn:hover { border-color: var(--land-purple); }
 .g-btn svg { width: 18px; height: 18px; flex: none; }
 .g-notice {
-  margin: 0;
-  max-width: 520px;
-  text-align: center;
+  margin: 12px 0 0;
   font-size: 13.5px;
   color: var(--land-note);
   background: var(--land-notice-bg);
@@ -284,67 +187,51 @@
 }
 .g-notice[hidden] { display: none; }
 .g-notice code { background: var(--land-bg); color: var(--land-text); border: 1px solid var(--land-line); padding: 1px 6px; border-radius: var(--radius-sm); font-size: 12.5px; }
-.google-signed { margin: 0; color: var(--land-note); font-size: 14px; font-weight: 600; }
-.landing-layer .pager {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--land-surface);
-  border: 1px solid var(--land-line);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-}
-.landing-layer .pager button {
-  font-family: var(--font-body), Inter, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--land-muted);
-  background: none;
+
+/* Games with a live pick, the pick itself hidden. Filled by js/landing/live-picks.js. */
+.landing-picks {
+  display: block;
+  width: 100%;
+  margin-top: 30px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
-  padding: 6px 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.landing-layer .pager button:hover { color: var(--land-purple); }
-.landing-layer .pager button[aria-pressed="true"] { background: var(--land-purple); color: var(--land-on-purple); }
+.landing-picks[hidden] { display: none; }
+.live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+.live-count { color: var(--land-muted); }
+.live-link { font-weight: 600; color: var(--land-note); }
+.landing-picks:hover .live-link { text-decoration: underline; text-underline-offset: 3px; }
+.live-card { display: block; padding: 6px 0; border-radius: var(--radius-lg); background: var(--land-surface); }
+.live-game { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; white-space: nowrap; }
+.live-game img { width: 30px; height: 30px; flex: none; }
+.live-logo-dark, body.dark .live-logo-light { display: none; }
+body.dark .live-logo-dark { display: inline; }
+.live-at { color: var(--land-muted); }
+.live-when { margin-left: 8px; font-size: 14px; color: var(--land-muted); }
+.live-lock { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.live-lock i { width: 60px; height: 14px; border-radius: 5px; background: linear-gradient(90deg, #8b8b95 0 52%, transparent 52% 62%, #8b8b95 62%); filter: blur(4px); opacity: 0.75; }
+.live-lock svg { width: 14px; height: 14px; fill: none; stroke: var(--land-note); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.live-more { display: block; padding: 6px 20px 8px; font-size: 14px; color: var(--land-muted); }
 
-.enter-site {
-  font-family: var(--font-body), Inter, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  box-sizing: border-box;
-  width: 240px;
-  height: 48px;
-  display: inline-flex;
+/* FAQ: one row that opens the questions. */
+.landing-faq { margin-top: 14px; }
+.landing-faq summary {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--land-on-purple);
-  background: var(--land-purple);
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 0 18px;
-  cursor: pointer;
-  box-shadow: 0 8px 22px var(--land-glow);
-  transition: background 0.2s ease, transform 0.15s ease;
-}
-.enter-site:hover { background: var(--land-purple-hover); transform: translateY(-1px); }
-
-.landing-kicker {
-  margin: 8px 0 16px;
-  color: var(--land-purple);
-  font-family: var(--font-body), Inter, sans-serif;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 15px;
   font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
 }
-.landing-layer .faq {
-  display: grid;
-  grid-template-columns: 1fr;
-  row-gap: 0;
-  border-top: 1px solid var(--land-line);
-}
-.landing-layer .faq-item { border-bottom: 1px solid var(--land-line); min-width: 0; }
+.landing-faq summary::-webkit-details-marker { display: none; }
+.landing-layer .faq-item { border-top: 1px solid var(--land-line); }
 .landing-layer .faq-item h3 { margin: 0; font-size: inherit; font-weight: inherit; }
 .landing-layer .faq-item button {
   width: 100%;
@@ -352,27 +239,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: none;
+  min-height: 44px;
+  padding: 11px 0;
   border: 0;
+  background: none;
   color: var(--land-text);
   font-family: var(--font-body), Inter, sans-serif;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 15px;
   line-height: 1.4;
   text-align: left;
-  padding: 18px 0;
   cursor: pointer;
 }
-.landing-layer .faq-item button:hover { color: var(--land-purple); }
-.landing-layer .chev {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--land-line);
-  border-radius: 50%;
-  position: relative;
-  background: var(--land-surface);
-}
+.landing-layer .faq-item button:hover { color: var(--land-note); }
+.landing-layer .chev { flex: none; position: relative; width: 22px; height: 22px; }
 .landing-layer .chev::before,
 .landing-layer .chev::after {
   content: "";
@@ -387,9 +267,7 @@
   transition: transform 0.35s ease;
 }
 .landing-layer .chev::after { transform: translate(-50%, -50%) rotate(90deg); }
-.landing-layer button[aria-expanded="true"] .chev { background: var(--land-purple); border-color: var(--land-purple); }
-.landing-layer button[aria-expanded="true"] .chev::before,
-.landing-layer button[aria-expanded="true"] .chev::after { background: var(--land-on-purple); }
+.landing-faq[open] summary .chev::after,
 .landing-layer button[aria-expanded="true"] .chev::after { transform: translate(-50%, -50%) rotate(0); }
 .landing-layer .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.38s cubic-bezier(.4, 0, .2, 1); }
 .landing-layer .faq-a > div { overflow: hidden; }
@@ -399,218 +277,95 @@
 .landing-layer .faq-a .note { display: block; margin-top: 14px; font-size: 13px; color: var(--land-note); }
 .landing-layer button[aria-expanded="true"] + .faq-a,
 .landing-layer .faq-item.open .faq-a { grid-template-rows: 1fr; }
-.landing-legal-wrap {
-  width: min(560px, 100%);
-  margin-top: var(--land-gap);
-  padding-top: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--land-muted) 35%, transparent);
-}
-.landing-legal {
-  margin: 0 auto;
-  max-width: 560px;
-  text-align: center;
-  color: var(--land-muted);
-  font-size: 11px;
-  line-height: 1.45;
+.landing-layer .faq-a .orb-roi-chip {
+  font-size: 12px;
+  padding: 0.08rem 0.45rem;
+  margin: 0 0.15rem;
 }
 
-@media (max-width: 1200px) {
-  .landing-copy h1 { font-size: clamp(36px, 4.6vw, 52px); }
-  .landing-split { column-gap: 64px; }
-  .landing-stage { height: min(72%, 440px); min-height: 200px; }
+.landing-legal { position: relative; z-index: 1; margin: 0; text-align: center; font-size: 12px; line-height: 1.45; color: var(--land-muted); }
+.landing-legal a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+@media (max-width: 1000px) {
+  .landing-hero { padding: 20px 32px; }
+  .landing-split { column-gap: 32px; }
 }
-@media (max-height: 860px) {
-  .landing-hero { padding-top: 14px; padding-bottom: 22px; }
+/* Short laptop windows. */
+@media (max-height: 760px) {
+  .landing-hero { padding-top: 16px; padding-bottom: 16px; }
   .landing-split { padding: 12px 0; }
-  .landing-copy h1 { font-size: clamp(32px, 4vw, 48px); }
-  .landing-sub { margin-top: 14px; font-size: 15px; }
-  .landing-stats { margin-top: 12px; }
-  .orb-stats { padding: 10px 0; }
-  .orb-stat-value { font-size: 20px; }
-  .landing-faq-scroll { margin-top: 18px; }
-  .landing-layer .faq-item button { padding: 14px 0; }
-  .landing-dock { padding-top: 24px; }
-  .landing-legal-wrap { margin-top: 18px; padding-top: 14px; }
+  .landing-left { margin-top: max(0px, calc(50dvh - 320px)); }
+  .landing-copy h1 { font-size: 36px; }
+  .landing-sub { margin-top: 10px; font-size: 15px; }
+  .landing-stats, .landing-actions { margin-top: 18px; }
+  .orb-stat-value { font-size: 22px; }
+  .landing-picks { margin-top: 20px; }
+  .live-game { min-height: 38px; }
+  .live-game img { width: 26px; height: 26px; }
+  .landing-faq { margin-top: 6px; }
 }
-@media (max-width: 900px) {
-  .landing-top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brand tools"
-      "logo logo";
-    row-gap: 10px;
-  }
-  .landing-logo { justify-self: center; }
-}
-@media (max-width: 800px) {
-  .landing-layer { overflow-x: hidden; overflow-y: auto; }
-  .landing-hero {
-    height: auto;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
-    --pad-x: 16px;
-    padding: 16px var(--pad-x) 28px;
-    gap: 24px;
-  }
-  .landing-split {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    padding: 0;
-    gap: 24px;
-  }
-  .landing-left { display: contents; }
-  .landing-copy { order: 1; }
-  .landing-copy h1 { font-size: clamp(40px, 12vw, 56px); }
-  .landing-sub { font-size: 15px; margin-top: 16px; }
-  .landing-stage { order: 2; width: 100%; height: auto; min-height: min(62vw, 260px); margin: 12px 0; }
-  .landing-faq-scroll { order: 3; margin-top: 8px; overflow: visible; width: 100%; }
-  .landing-left { width: 100%; max-width: none; }
-  .landing-dock { padding-top: 28px; padding-bottom: 8px; }
-  .landing-actions { flex-direction: column; align-items: stretch; width: min(100%, 360px); gap: 12px; }
-  .cta-block, .cta-block [data-google-slot] { width: 100%; }
-  .g-btn, .enter-site { width: 100%; }
-  .landing-legal-wrap { margin-top: 22px; }
-}
-body.dark .landing-layer {
-  --land-wash: var(--surface);
-  --land-note: var(--purple-300);
-  --land-purple-hover: color-mix(in srgb, var(--purple-600) 82%, #fff);
-  --land-grid: color-mix(in srgb, var(--purple-600) 18%, transparent);
-  --land-notice-bg: var(--card);
-  --land-notice-line: color-mix(in srgb, var(--purple-600) 45%, var(--border));
-}
-body.dark .landing-layer .pager { box-shadow: none; }
 
-/* Phone intro: no particle stage, no tabs.
-   Desktop rules above this query are unchanged. */
+/* Phone: one column with the logo on top, no orb animation. The wrappers are flattened so "order" can move
+   the sign-in line and the social links to the bottom. */
 @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
-  .landing-layer {
-    overflow-x: hidden;
-    overflow-y: auto;
-    height: 100dvh;
-    -webkit-overflow-scrolling: touch;
-  }
   .landing-hero {
-    --pad-x: 16px;
-    height: auto;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 20px;
-    overflow: visible;
-    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    gap: 28px;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
   .landing-layer #orbCanvas,
   .landing-layer #solidCanvas,
-  .landing-stage { display: none !important; }
-  /* Same as the phone bar on every other page: the name centered with no orb,
-     and the social links at the bottom of the page. */
-  .landing-top { display: contents; }
-  /* The site name is the headline on phones: it spans the column, and the
-     tagline stays in the page for screen readers only. */
-  .landing-lockup { align-self: center; justify-content: center; max-width: 100%; margin-top: 8px; }
-  .landing-lockup .nav-logo-text { font-size: min(calc((100vw - 32px) / 10.3), 56px); line-height: 1.2; }
-  .landing-logo { display: none; }
-  .landing-tools { order: 1; align-self: center; }
+  .landing-stage,
+  .landing-theme-btn { display: none !important; }
+  .landing-top, .landing-split, .landing-left, .landing-actions { display: contents; }
+
+  .landing-lockup { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: center; margin-top: 12px; }
+  .landing-mark { display: block; width: 72px; height: 72px; }
+  .landing-lockup .nav-logo-text { font-size: 24px; line-height: 1.2; }
+  .landing-copy { order: 1; margin-top: -18px; text-align: center; }
+  /* The headline stays in the page for screen readers only. */
+  .landing-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .landing-sub { margin: 0; font-size: 15px; }
+  .landing-stats { margin-top: 28px; }
+  .orb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .orb-stat-value { font-size: clamp(17px, 5.4vw, 24px); }
+  .orb-stat-label { font-size: 12px; }
+
+  .enter-site { order: 2; flex: none; }
+  .cta-block { order: 2; margin-top: -16px; }
+  .cta-block, .cta-block [data-google-slot], .g-btn { width: 100%; }
+  .g-notice { order: 2; margin-top: -12px; }
+  .landing-picks { order: 3; margin: 0; }
+  .live-head { font-size: 13px; }
+  .live-game { gap: 10px; min-height: 46px; padding: 0 16px; }
+  .live-game img { width: 32px; height: 32px; }
+  .live-when { margin-left: 6px; font-size: 13px; }
+  .live-lock { gap: 6px; }
+  .live-lock i { width: 50px; }
+  .live-more { padding: 6px 16px 8px; font-size: 13px; }
+  .landing-faq { order: 4; margin: 0; }
+  .google-signed { order: 5; margin-top: auto; text-align: center; font-size: 12px; }
+  .landing-legal { order: 6; margin-top: auto; }
+  .google-signed:not([hidden]) + .cta-block { display: none; }
+  .landing-hero:has(.google-signed:not([hidden])) .landing-legal { margin-top: -20px; }
+  .landing-tools { order: 7; align-self: center; }
   .landing-tools .nav-social { display: flex; gap: 0.6rem; }
   .landing-tools .nav-social a[class] { width: 48px; height: 44px; }
   .landing-tools .nav-social a[class] svg { width: 20px; height: 20px; }
-  .landing-theme-row { display: none; }
-  .landing-split {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    padding: 0;
-    gap: 14px;
-  }
-  .landing-left {
-    display: contents;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    overflow: visible;
-  }
-  .landing-copy { order: 1; width: 100%; max-width: none; }
-  .landing-copy h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .landing-sub { font-size: 15px; margin-top: 0; line-height: 1.4; }
-  .landing-stats { margin-top: 16px; }
-  .orb-stats { padding: 14px 0; }
-  .orb-stat-value { font-size: clamp(17px, 5vw, 20px); }
-  .orb-stat-label { font-size: 11px; }
-  .landing-faq-scroll {
-    order: 2;
-    width: 100%;
-    margin-top: 0;
-    overflow: visible;
-    padding-right: 0;
-  }
-  .landing-kicker { margin: 0 0 12px; }
-  .landing-layer .faq { grid-template-columns: 1fr; }
-  .landing-layer .faq-item button {
-    min-height: 44px;
-    padding: 16px 0;
-    font-size: 15px;
-  }
-  /* The 0fr/1fr accordion needs a fixed parent height. On a scrolling phone, size to the answer. */
-  .landing-layer .faq-a { display: block; grid-template-rows: none; }
-  .landing-layer .faq-a > div { overflow: hidden; max-height: 0; }
-  .landing-layer .faq-item.open .faq-a > div { max-height: none; overflow: visible; }
-  .landing-dock {
-    width: 100%;
-    padding: 4px 0 0;
-    margin-top: auto;
-  }
-  .landing-actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    max-width: none;
-    gap: 10px;
-  }
-  .cta-block,
-  .cta-block [data-google-slot] { width: 100%; }
-  .g-btn,
-  .enter-site { width: 100%; max-width: none; }
-  .landing-legal-wrap {
-    width: min(560px, 100%);
-    margin-top: 16px;
-    padding-top: 14px;
-  }
-  .landing-legal { font-size: 12px; }
 }
-
-/* iPhone SE and other short phones: keep Enter site on the first screen. */
+@media (max-width: 359px) {
+  .orb-stat-label { font-size: 11px; }
+  .live-game { gap: 7px; padding: 0 12px; }
+  .live-game img { width: 28px; height: 28px; }
+  .live-lock i { width: 34px; }
+}
 @media (max-width: 768px) and (max-height: 700px) {
-  .landing-hero {
-    gap: 6px;
-    padding-top: max(8px, env(safe-area-inset-top));
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .landing-split { gap: 6px; }
-  .landing-lockup { margin-top: 0; }
-  .landing-sub { font-size: 14px; line-height: 1.3; }
-  .landing-stats { margin-top: 8px; }
-  .orb-stats { padding: 8px 0; }
-  .landing-kicker { margin: 6px 0 2px; }
-  .landing-layer .faq-item button {
-    min-height: 44px;
-    padding: 6px 0;
-  }
-  .landing-dock { padding-top: 0; margin-top: 4px; }
-  .landing-actions { gap: 6px; }
-  .g-btn, .enter-site { height: 44px; }
-  .landing-legal-wrap { margin-top: 6px; padding-top: 6px; }
+  .landing-hero { gap: 20px; padding-top: max(12px, env(safe-area-inset-top)); }
+  .landing-lockup { gap: 6px; margin-top: 4px; }
+  .landing-mark { width: 60px; height: 60px; }
+  .landing-lockup .nav-logo-text { font-size: 22px; }
+  .landing-copy { margin-top: -12px; }
+  .landing-stats { margin-top: 20px; }
+  .cta-block { margin-top: -10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

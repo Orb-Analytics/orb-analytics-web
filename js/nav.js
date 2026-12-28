@@ -43,11 +43,6 @@ function syncThemeButtons() {
     mobile.textContent = icon;
     mobile.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
   }
-  var landing = document.getElementById('landing-theme-toggle');
-  if (landing) {
-    landing.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
-    landing.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-  }
 }
 
 applyPreferredTheme();

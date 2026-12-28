@@ -19,14 +19,16 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 `index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Enter site slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
 
-The layer uses the site's light brand (DM Sans italic headlines, Inter, purple `#9A29E9`). On a wide screen the tagline, overall stats and FAQ fill the left half and the particle orb fills the right. Sphere, Logo, and Hybrid sit in the top-right. The top-left of the intro groups the static logo, the Orbanalytics.limited wordmark, and the same social icons as the site header. Enter site and Continue with Google sit together at the bottom. On a phone there is no tagline or orb: the Orbanalytics.limited wordmark is the headline, followed by the overall stats (ROI, picks given out, leagues), the FAQ, then the buttons. The light/dark button is hidden there too. A short legal line stays under the FAQ.
+The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. On a wide screen the left column holds the headline, tagline, overall stats (ROI, picks given out, leagues), Enter site and Continue with Google, the live picks and the FAQ; the particle orb fills the right. The social icons and the light/dark button are at the top right. On a phone it is one column: the logo and the Orbanalytics.limited wordmark replace the headline, there is no particle orb or light/dark button, and the social links sit at the bottom.
+
+The live picks list shows every game with a current pick (NFL, NBA, MLB) that hasn't finished, with the pick itself hidden: team logos and "Today" or the weekday with the start time, four rows at most, then "+N more". The three pick loaders pass their picks and ESPN game info to `window.orbLandingPicks` (`js/landing/live-picks.js`). The list is hidden when there are no live picks. The picks are only hidden visually; anyone can enter the site and see them.
 
 Continue with Google signs in through Firebase Auth (`signInWithGoogle` in `js/firebase.js`), the same account the sidebar's sign-in modal uses. `index.html` passes auth changes to the intro through `window.orbLandingAuth`.
 
 Landing files:
 
 - `css/landing.css` (scoped to `.landing-layer`)
-- `js/landing/` (`app.js`, `hero.js`, `solid.js`, `mini-orb.js`)
+- `js/landing/` (`app.js`, `live-picks.js`, `hero.js`, `solid.js`, `mini-orb.js`)
 - `assets/landing/` (logo particle data, solid textures, vendored three.js)
 - `scripts/landing/` regenerates the logo and solid textures
 
