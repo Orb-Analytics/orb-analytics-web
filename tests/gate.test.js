@@ -13,6 +13,14 @@ for (const file of fs.readdirSync(root).filter(f => f.endsWith('.html'))) {
   assert.equal(!!tag[1], file === 'index.html', `${file}: only index.html is the landing page`);
 }
 
+// One address for js/firebase.js everywhere: a different ?v= would load a second copy with its own sign-in state,
+// and none at all lets browsers mix an hour-old copy with new pages.
+const addresses = [...fs.readdirSync(root).filter(f => f.endsWith('.html')), 'js/gate.js']
+  .flatMap(f => fs.readFileSync(path.join(root, f), 'utf8').match(/\/firebase\.js[^']*(?=')/g) || []);
+assert.equal(addresses.length, 12);
+assert.equal(new Set(addresses).size, 1);
+assert(addresses[0].includes('?v='));
+
 // Where to go after signing in survives the round trip.
 const url = landingFor('/game.html', '?sport=nba&id=1', '#top');
 assert.equal(safeNext(url.slice(url.indexOf('?'))), 'game.html?sport=nba&id=1#top');

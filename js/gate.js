@@ -52,6 +52,6 @@
   function noAnswer() {
     if (!answered && remembered() !== 'in') location.replace(landingFor(location.pathname, location.search, location.hash));
   }
-  import('./firebase.js').then(fb => fb.onAuthChange(onAuth)).catch(noAnswer);
+  import('./firebase.js?v=20261229b').then(fb => fb.onAuthChange(onAuth)).catch(noAnswer);
   setTimeout(noAnswer, 8000);
 })(typeof window !== 'undefined' ? window : globalThis);
