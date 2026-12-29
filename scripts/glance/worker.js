@@ -15,6 +15,7 @@ const ALIAS = {
   NBA: { GSW: 'GS', NOP: 'NO', NYK: 'NY', SAS: 'SA', UTA: 'UTAH', WAS: 'WSH', PHO: 'PHX' },
   MLB: { OAK: 'ATH', CWS: 'CHW', WAS: 'WSH' },
 };
+const ZONE = 'America/Los_Angeles'; // start times and "TODAY" are shown in this time zone
 const DEFAULT_SLOTS = 5;        // how many addresses the display has; SLOTS variable overrides it
 const SWAP_MS = 4 * 60e3;       // with more picks than addresses, how often the others swap in
 const DROP_FINAL_MS = 18 * 36e5; // a finished game leaves this long after it started
@@ -230,13 +231,13 @@ async function getJSON(url, seconds, now) {
   }
 }
 
-const inET = (ms, opts) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...opts }).format(ms);
-const dayKey = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(ms).replace(/-/g, '');
+const local = (ms, opts) => new Intl.DateTimeFormat('en-US', { timeZone: ZONE, ...opts }).format(ms);
+const dayKey = (ms, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(ms).replace(/-/g, '');
 function dateKey(s, now) { // "2026-12-29" or "9/9/2026"
   let m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || '');
   if (m) return m[1] + m[2] + m[3];
   m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(s || '');
-  return m ? m[3] + m[1].padStart(2, '0') + m[2].padStart(2, '0') : dayKey(now);
+  return m ? m[3] + m[1].padStart(2, '0') + m[2].padStart(2, '0') : dayKey(now, 'America/New_York'); // the leagues' game days are Eastern
 }
 
 function boardURL(league, pick, now) {
@@ -281,8 +282,8 @@ export function toPick(league, p, event, now) {
   const side = s => comp.competitors.find(c => c.homeAway === s);
   out.start = Date.parse(event.date);
   if (st.type.state === 'pre') {
-    out.day = dayKey(out.start) === dayKey(now) ? 'TODAY' : inET(out.start, { weekday: 'short' }).toUpperCase();
-    if (comp.timeValid !== false) out.time = inET(out.start, { hour: 'numeric', minute: '2-digit' }).replace(/\s*[AP]M/i, '');
+    out.day = dayKey(out.start, ZONE) === dayKey(now, ZONE) ? 'TODAY' : local(out.start, { weekday: 'short' }).toUpperCase();
+    if (comp.timeValid !== false) out.time = local(out.start, { hour: 'numeric', minute: '2-digit' }).replace(/\s*[AP]M/i, '');
     return out;
   }
   const away = +side('away').score, home = +side('home').score;
@@ -343,13 +344,15 @@ export function forSlot(picks, slot, slots, now) {
 
 export default {
   async fetch(request, env) {
-    const m = /^\/(\d+)(?:\.png)?$/.exec(new URL(request.url).pathname);
-    if (!m || +m[1] < 1 || +m[1] > 10) return new Response('Orb Analytics picks for Glance: /1.png to /10.png', { status: 404 });
+    // Always a picture, never a 404: the Glance app refuses an address that doesn't return one, and
+    // a stray slash or space is easy to type on a phone. Anything without a number is pick 1.
+    const n = parseInt((/\d+/.exec(new URL(request.url).pathname.replace(/%[0-9a-f]{2}/gi, ' ')) || [1])[0], 10);
+    const slot = n >= 1 && n <= 10 ? n - 1 : 0;
     const slots = Math.min(10, Math.max(1, parseInt(env && env.SLOTS, 10) || DEFAULT_SLOTS));
     let px;
     try {
       const now = Date.now(), { reached, picks } = await loadPicks(now);
-      px = picks.length ? drawPick(forSlot(picks, (+m[1] - 1) % slots, slots, now))
+      px = picks.length ? drawPick(forSlot(picks, slot % slots, slots, now))
         : reached ? drawMessage('NO PICKS', 'CHECK BACK SOON') : drawMessage('OFFLINE', 'TRYING AGAIN');
     } catch (e) {
       console.error(e);

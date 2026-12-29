@@ -26,7 +26,7 @@ const pick = (away, home, side, spread, line, more = {}) => ({ away_team: away, 
   const nfl = pick('DET', 'CHI', 'DET', 4.5, 111);
 
   let p = g.toPick('NFL', nfl, game('DET', 'CHI'), now);
-  assert.deepEqual([p.day, p.time, p.pick, p.bet, p.odds, p.score], ['TODAY', '4:25', 'DET', '+4.5', '+111', undefined]);
+  assert.deepEqual([p.day, p.time, p.pick, p.bet, p.odds, p.score], ['TODAY', '1:25', 'DET', '+4.5', '+111', undefined]);
   p = g.toPick('NFL', nfl, game('DET', 'CHI'), now - 2 * 864e5);
   assert.equal(p.day, 'SUN');
 
@@ -81,7 +81,6 @@ const pick = (away, home, side, spread, line, more = {}) => ({ away_team: away, 
   assert.deepEqual([offline.body.readUInt32BE(16), offline.body.readUInt32BE(20)], [64, 32]);
   feeds = {};
   assert.notDeepEqual((await get()).body, offline.body); // "NO PICKS" isn't "OFFLINE"
-  assert.equal((await get('/11.png')).status, 404);
 
   const later = now + 60 * 60e3;
   feeds = { nfl: { picks: [
@@ -96,6 +95,17 @@ const pick = (away, home, side, spread, line, more = {}) => ({ away_team: away, 
   const { picks } = await g.loadPicks(later);
   assert.deepEqual(picks.map(x => x.pick), ['DET', 'WAS']);
   assert.equal(picks[1].awayKey, 'WSH');
+
+  // Any address gives a picture: the Glance app rejects one that answers 404.
+  Date.now = () => later + 20 * 60e3; // past the memory of the empty feeds above
+  const first = (await get('/1.png')).body, second = (await get('/2.png')).body;
+  assert.notDeepEqual(first, second);
+  for (const at of ['/', '/1', '/1.png/', '/1.png%20', '//1.png', '/1.png?x=2', '/favicon.ico']) {
+    const r = await get(at);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body, first, at);
+  }
+  assert.deepEqual((await get('/2.png/')).body, second);
 
   // Every team the feeds have used has a logo, so a renamed one shows up here.
   const src = fs.readFileSync(file, 'utf8');

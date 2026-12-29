@@ -2,7 +2,7 @@
 
 `worker.js` is a small image server for a Glance LED V2 (64x32). Each address, `/1.png` to `/10.png`, is one of today's picks:
 
-- **Upcoming:** logos, matchup, the pick, its odds, and the start time (US Eastern).
+- **Upcoming:** logos, matchup, the pick, its odds, and the start time (US Pacific; change `ZONE` in `worker.js`).
 - **Live:** the same, with the score and clock instead of the start time. NFL games mark who has the ball.
 - **Finished:** the final score and WIN, LOSS or PUSH, until 18 hours after the start.
 
@@ -17,6 +17,8 @@ It isn't part of the website. It runs as a Cloudflare Worker because Glance's Pr
 3. In the Glance Setup app: Apps > Private Apps > +. Add `http://<worker address>/1.png` with width 64, then `/2.png` and so on up to 5.
 
 With fewer picks than addresses, picks repeat. With more, live games stay and the others take turns every 4 minutes. For a different number of addresses, set a `SLOTS` variable on the Worker (up to 10).
+
+Any address answers with a picture, so a 404 comes from Cloudflare, not from this code. A brand-new `workers.dev` name can take a few hours to start working; until then browsers show an SSL error.
 
 After changing `worker.js`, paste it into Cloudflare again; nothing deploys it automatically.
 
