@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 
-const { historyLogoHTML, historyResultClass, historyUnitsClass, historyUnitsText } = require('../js/model-history.js');
+const { historyLogoHTML, historyResultClass, historyUnitsClass, historyUnitsText, historyDay, filterHistoryByRange } = require('../js/model-history.js');
 
 let failures = 0;
 function check(name, ok) {
@@ -63,6 +63,23 @@ check('both portfolio tables use the ledger class', (portfolio.match(/<table cla
 for (const file of ['css/ledger.css', 'css/model-history.css', 'internal/tracker.css']) {
   check(`${file} has no left accent stripe`, !/border-left\s*:|inset\s+\d+px 0 0/.test(fs.readFileSync(path.join(root, file), 'utf8')));
 }
+
+// Time range filter, on the combined All tab and on one sport.
+check('both date styles give the same day', historyDay('12/28/2026') === historyDay('2026-12-28'));
+const now = new Date(2026, 11, 29);
+const all = [
+  { id: 'nba', _sport: 'nba', date: '2026-12-28' }, { id: 'nfl', _sport: 'nfl', date: '12/28/2026' },
+  { id: 'nfl-edge', _sport: 'nfl', date: '12/22/2026' }, { id: 'nfl-8', _sport: 'nfl', date: '12/21/2026' },
+  { id: 'nba-old', _sport: 'nba', date: '2026-04-07' }, { id: 'mlb', _sport: 'mlb', date: '4/7/2026' },
+  { id: 'nfl-old', _sport: 'nfl', date: '9/17/2023' },
+];
+const ids = (range, picks = all, sport = 'all') => filterHistoryByRange(picks, range, sport, now).map(p => p.id).join();
+check('all time keeps everything', ids('all') === all.map(p => p.id).join());
+check('last 1 day is the latest day in every sport', ids('1') === 'nba,nfl');
+check('last 7 days is inclusive', ids('7') === 'nba,nfl,nfl-edge');
+check('season to date uses each sport\'s own season', ids('season') === 'nba,nfl,nfl-edge,nfl-8,mlb');
+check('season to date on one sport', ids('season', [{ id: 'a', date: '2026-12-01' }, { id: 'b', date: '2026-04-07' }], 'nba') === 'a');
+check('no picks', ids('7', []) === '');
 
 if (failures) { console.error(`${failures} failed`); process.exit(1); }
 console.log('model-history: all passed');

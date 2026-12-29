@@ -142,7 +142,6 @@
         font-size: 0.875rem;
         padding: 0.35rem 1.4rem 0.35rem 0.5rem;
       }
-      .history-controls.all-history-filter { grid-template-columns: 1fr !important; }
       .history-controls.nfl-history-filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
       .history-controls.nfl-history-filters .filter-select {
         min-width: 0;
@@ -793,7 +792,7 @@
   <script src="js/nfl-picks.js?v=20261228a"></script>
   <script src="js/nba-picks.js?v=20261228a"></script>
   <script src="internal/teams.js?v=20261223b"></script>
-  <script src="js/model-history.js?v=20261223b"></script>
+  <script src="js/model-history.js?v=20261229a"></script>
   <script>
     buildNav('predictions.html');
 
@@ -974,18 +973,11 @@
 
     function updateHistoryTimeframeOptions() {
       const isNFL = activeSport === 'nfl';
-      const isAll = activeSport === 'all';
       const controls = document.querySelector('.history-controls');
-      controls.classList.toggle('all-history-filter', isAll);
       controls.classList.toggle('nfl-history-filters', isNFL);
-      // No time-range filter for the combined All view -- picks span three
-      // different models/seasons with no single comparable date axis, so
-      // just hide all three time-range controls and leave the category
-      // filter (Home/Away/Fav/Dog/etc.) as the only one.
-      document.getElementById('filter-date').style.display = (isNFL || isAll) ? 'none' : '';
+      document.getElementById('filter-date').style.display = isNFL ? 'none' : '';
       document.getElementById('filter-nfl-season').style.display = isNFL ? '' : 'none';
       document.getElementById('filter-nfl-week').style.display = isNFL ? '' : 'none';
-      if (isAll) return;
       if (isNFL) {
         populateNFLSeasonOptions();
       } else {
@@ -1382,23 +1374,11 @@
       }
     }
 
-    // Season start heuristic per sport (used by the "Season to Date" date-range option)
-    const SEASON_START_MONTH = { mlb: 2, nfl: 8, nba: 9 }; // Mar, Sep, Oct (0-indexed)
-    function getSeasonStartDate() {
-      const now = new Date();
-      const month = SEASON_START_MONTH[activeSport] ?? 0;
-      let year = now.getFullYear();
-      if (now.getMonth() < month) year -= 1;
-      return new Date(year, month, 1);
-    }
-
     // Single set of filters (category + date range) drives stats, chart, splits and table together
     function getFilteredHistory() {
       const categoryVal = document.getElementById('filter-category').value;
       let filtered = historyData;
-      if (activeSport === 'all') {
-        // No time-range filter for the combined view -- just apply the category filter below.
-      } else if (activeSport === 'nfl') {
+      if (activeSport === 'nfl') {
         const seasonVal = document.getElementById('filter-nfl-season').value;
         const weekVal   = document.getElementById('filter-nfl-week').value;
         if (seasonVal !== 'all') {
@@ -1408,19 +1388,7 @@
           filtered = filtered.filter(p => String(p.week) === weekVal);
         }
       } else {
-        const dateVal = document.getElementById('filter-date').value;
-        if (dateVal !== 'all' && filtered.length) {
-          let cutoff;
-          if (dateVal === 'season') {
-            cutoff = getSeasonStartDate().getTime();
-          } else {
-            const days = parseInt(dateVal, 10);
-            const maxDate = Math.max(...historyData.map(p => new Date(p.date).getTime()));
-            // -1 so "days" counts inclusively (e.g. "Last 1 Day" = just the latest day)
-            cutoff = maxDate - (days - 1) * 24 * 60 * 60 * 1000;
-          }
-          filtered = filtered.filter(p => new Date(p.date).getTime() >= cutoff);
-        }
+        filtered = filterHistoryByRange(filtered, document.getElementById('filter-date').value, activeSport);
       }
       if (categoryVal === 'home')      filtered = filtered.filter(p => p.pick === p.home_team);
       else if (categoryVal === 'away') filtered = filtered.filter(p => p.pick === p.away_team);
@@ -1663,6 +1631,8 @@
           .filter(Number.isFinite);
         if (!dates.length) return [];
         const start = Math.min(...dates);
+        // On a shorter time range, a model that started before it has no marker.
+        if (document.getElementById('filter-date').value !== 'all' && start < new Date(labels[0]).getTime()) return [];
         const index = labels.findIndex(date => new Date(date).getTime() >= start);
         const date = new Date(start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         return index === -1 ? [] : [{ ...marker, index, detail: `${marker.name} Model Started: ${date}` }];
