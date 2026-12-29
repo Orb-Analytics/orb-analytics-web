@@ -1,0 +1,23 @@
+# Picks on a Glance LED V2
+
+`worker.js` is a small image server for a Glance LED V2 (64x32). Each address, `/1.png` to `/10.png`, is one of today's picks:
+
+- **Upcoming:** logos, matchup, the pick, its odds, and the start time (US Eastern).
+- **Live:** the same, with the score and clock instead of the start time. NFL games mark who has the ball.
+- **Finished:** the final score and WIN, LOSS or PUSH, until 18 hours after the start.
+
+Picks come from this site's public `/data/*/predictions.json`, games from ESPN. Live games come first, then upcoming, then finished.
+
+It isn't part of the website. It runs as a Cloudflare Worker because Glance's Private Apps load images over plain `http://`, and our site redirects that to `https://`.
+
+## Setup
+
+1. In the Cloudflare dashboard, create a Worker, replace its code with all of `worker.js`, and deploy.
+2. Open `http://<worker address>/1.png`. It should show a pick.
+3. In the Glance Setup app: Apps > Private Apps > +. Add `http://<worker address>/1.png` with width 64, then `/2.png` and so on up to 5.
+
+With fewer picks than addresses, picks repeat. With more, live games stay and the others take turns every 4 minutes. For a different number of addresses, set a `SLOTS` variable on the Worker (up to 10).
+
+After changing `worker.js`, paste it into Cloudflare again; nothing deploys it automatically.
+
+`make_logos.py` redraws the team logos inside `worker.js`. Tests: `node tests/glance.test.js`.
