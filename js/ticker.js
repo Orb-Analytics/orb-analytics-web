@@ -266,7 +266,10 @@
     const button = el('button', 'ticker-pause');
     button.type = 'button';
     bar.append(label, view, button);
-    nav.after(bar);
+    // On the home page the landing intro shows it first; js/landing/app.js moves it here on the way in.
+    const intro = document.getElementById('landingTicker');
+    if (intro) intro.append(bar);
+    else nav.after(bar);
 
     // Hover, touch, keyboard focus or the button stops it. Phones have no button.
     let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;

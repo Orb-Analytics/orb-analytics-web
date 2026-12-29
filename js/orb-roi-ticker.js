@@ -167,6 +167,7 @@
       var formatted = combinedRoi(picks);
       if (formatted) apply(formatted, stored);
       paintStats(picks, formatted);
+      if (picks && picks.complete && global.orbLandingHistory) global.orbLandingHistory(picks);
       return formatted;
     }).catch(function () {
       return null;
