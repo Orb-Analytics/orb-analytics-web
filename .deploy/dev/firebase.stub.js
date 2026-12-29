@@ -14,7 +14,8 @@
 //
 // Every page needs a signed-in visitor (js/gate.js), so signing in here is pretend: any
 // email and password work, Google signs in without its popup, and the "account" is only
-// an email in this browser's localStorage. Passwords are not kept. Saving a bet fails
+// an email in this browser's localStorage. Passwords are not kept, and a
+// password reset sends no email. Saving a bet fails
 // loudly instead of writing real rows into the production database.
 
 const DISABLED = () => {
@@ -39,6 +40,7 @@ function setUser(next) {
 export async function signUp(email)      { return setUser({ uid: 'dev', email, displayName: '' }); }
 export async function signIn(email)      { return setUser({ uid: 'dev', email, displayName: '' }); }
 export async function signInWithGoogle() { return setUser({ uid: 'dev', email: 'dev@example.com', displayName: 'Dev Tester' }); }
+export async function resetPassword()    {} // no email is sent
 export async function logOut()           { setUser(null); }
 export function onAuthChange(callback) {
   listeners.add(callback);

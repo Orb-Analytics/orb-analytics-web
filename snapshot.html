@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Snapshot Analysis · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <script src="js/gate.js?v=20261229b"></script>
+  <script src="js/gate.js?v=20261229c"></script>
   <link rel="stylesheet" href="css/style.css?v=20261224d" />
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -403,7 +403,7 @@
     </div>
   </div>
 
-  <script src="js/nav.js?v=20261228a"></script>
+  <script src="js/nav.js?v=20261229a"></script>
   <script src="js/ticker.js?v=20261229a"></script>
   <script>
     buildNav('snapshot.html');
@@ -1326,7 +1326,7 @@
 
   <!-- Firebase (kept for parity with other pages; snapshot page itself needs no auth) -->
   <script type="module">
-    import { onAuthChange } from './js/firebase.js?v=20261229b';
+    import { onAuthChange } from './js/firebase.js?v=20261229c';
     onAuthChange(user => {
       window.currentUser = user;
       if (window.updateAuthUI) window.updateAuthUI(user);

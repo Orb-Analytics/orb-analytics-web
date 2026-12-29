@@ -19,7 +19,7 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 `index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Entering slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
 
-Entering needs an account. The main button says "Sign up or in" and opens the sign-in modal for signed-out visitors, and "Enter site" for signed-in ones. Every other page loads `js/gate.js` in its `<head>`, which sends signed-out visitors here and brings them back to that page after they sign in (`tests/gate.test.js` fails if a new page doesn't). `internal/tracker.html` keeps its own Limited Partner gate. The gate is a door, not a lock: the pick files under `/data` can still be opened directly.
+Entering needs an account. The main button says "Sign up or in" and opens the sign-in modal for signed-out visitors, and "Enter site" for signed-in ones. The modal's "Forgot password?" has Firebase email a reset link. Every other page loads `js/gate.js` in its `<head>`, which sends signed-out visitors here and brings them back to that page after they sign in (`tests/gate.test.js` fails if a new page doesn't). `internal/tracker.html` keeps its own Limited Partner gate. The gate is a door, not a lock: the pick files under `/data` can still be opened directly.
 
 The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views; the odds ticker, the overall stats (ROI, picks given out, leagues), Enter site, Continue with Google and the FAQ sit below it.
 
@@ -90,7 +90,7 @@ Changes ship through a `dev` environment before reaching prod:
    `noindex` header, injected at deploy time only (not present in the repo source),
    and talks to a stubbed-out Firebase SDK so dev never writes to the production
    Firestore/Auth project: sign-in is pretend (any email and password work, no real
-   account is made) and bet-saving is disabled.
+   account is made), a password reset sends no email, and bet-saving is disabled.
 4. When it's ready, open a PR **from `dev` into `main`**. Merging that is what
    actually ships to production (`firebase-hosting-merge.yml`, unchanged by any of
    this) and to GitHub Pages.

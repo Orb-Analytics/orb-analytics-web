@@ -13,7 +13,7 @@
   <title>Player Stats · Orb Analytics</title>
   <meta name="description" content="Player season stats, game log and career stats." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <script src="js/gate.js?v=20261229b"></script>
+  <script src="js/gate.js?v=20261229c"></script>
   <link rel="stylesheet" href="css/style.css?v=20261224d" />
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <link rel="stylesheet" href="css/stats.css?v=20261222g" />
@@ -52,7 +52,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261228a"></script>
+  <script src="js/nav.js?v=20261229a"></script>
   <script src="js/ticker.js?v=20261229a"></script>
   <script src="js/stats.js?v=20261222g"></script>
   <script>
@@ -62,12 +62,13 @@
 
   <!-- Firebase auth so the sidebar reflects the signed-in state here too -->
   <script type="module">
-    import { signUp, signIn, signInWithGoogle, logOut, onAuthChange } from './js/firebase.js?v=20261229b';
+    import { signUp, signIn, signInWithGoogle, resetPassword, logOut, onAuthChange } from './js/firebase.js?v=20261229c';
     // The sign-in modal (js/nav.js) calls these; without them, signing in
     // from this page failed.
     window.orbSignUp   = signUp;
     window.orbSignIn   = signIn;
     window.orbSignInWithGoogle = signInWithGoogle;
+    window.orbResetPassword = resetPassword;
     window.orbSignOut  = logOut;
     onAuthChange(user => {
       window.currentUser = user;

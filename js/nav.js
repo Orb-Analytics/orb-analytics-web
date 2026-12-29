@@ -160,6 +160,7 @@ function injectAuthModal() {
             onfocus="this.style.borderColor='var(--purple-500)'"
             onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')handleSignIn()" />
+          <button type="button" onclick="switchAuthTab('reset')" style="background:none;border:none;padding:0.4rem 0;font-family:var(--font-body);font-size:0.85rem;font-weight:600;color:var(--purple-600);cursor:pointer;display:block;margin-left:auto">Forgot password?</button>
         </div>
         <div id="signin-error" style="color:var(--red);font-size:0.82rem;margin-bottom:0.75rem;display:none"></div>
         <button onclick="handleSignIn()"
@@ -170,6 +171,33 @@ function injectAuthModal() {
           onmouseout="this.style.background='var(--purple-600)'">
           Sign In
         </button>
+      </div>
+
+      <!-- Forgot password -->
+      <div id="auth-form-reset" style="display:none">
+        <h2 style="font-family:var(--font-body);font-size:1.05rem;font-weight:700;color:var(--text);margin:0 0 0.4rem">Reset your password</h2>
+        <p style="font-size:0.875rem;line-height:1.5;color:var(--gray-600);margin:0 0 1.25rem">Enter your email and we'll send you a link to choose a new one.</p>
+        <div style="margin-bottom:1.25rem">
+          <label for="reset-email" style="font-size:0.78rem;font-weight:600;color:var(--gray-600);
+                        text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:0.35rem">Email</label>
+          <input id="reset-email" type="email" autocomplete="email" placeholder="you@example.com"
+            style="width:100%;padding:0.65rem 0.9rem;border:1px solid var(--border);border-radius:8px;
+                   font-family:var(--font-body);font-size:0.9rem;background:var(--gray-50);
+                   color:var(--text);outline:none;transition:border-color 0.2s"
+            onfocus="this.style.borderColor='var(--purple-500)'"
+            onblur="this.style.borderColor='var(--border)'"
+            onkeydown="if(event.key==='Enter')handleResetPassword()" />
+        </div>
+        <div id="reset-message" role="status" style="font-size:0.85rem;line-height:1.5;margin-bottom:0.75rem;overflow-wrap:anywhere;display:none"></div>
+        <button id="reset-send" onclick="handleResetPassword()"
+          style="width:100%;padding:0.7rem;background:var(--purple-600);color:white;border:none;
+                 border-radius:8px;font-family:var(--font-body);font-size:0.9rem;font-weight:600;
+                 cursor:pointer;transition:background 0.2s"
+          onmouseover="this.style.background='var(--purple-500)'"
+          onmouseout="this.style.background='var(--purple-600)'">
+          Send reset link
+        </button>
+        <button type="button" onclick="switchAuthTab('signin')" style="background:none;border:none;padding:0.4rem 0;font-family:var(--font-body);font-size:0.85rem;font-weight:600;color:var(--purple-600);cursor:pointer;display:block;margin:0.5rem auto 0">Back to sign in</button>
       </div>
 
       <!-- Sign Up Form -->
@@ -222,14 +250,22 @@ function injectAuthModal() {
   modal.addEventListener('click', e => { if (e.target === modal) closeAuthModal(); });
 }
 
+// tab: 'signin', 'signup', or 'reset' (forgot password, under the Sign In tab)
 function switchAuthTab(tab) {
-  const isSignin = tab === 'signin';
-  document.getElementById('auth-form-signin').style.display = isSignin ? 'block' : 'none';
-  document.getElementById('auth-form-signup').style.display = isSignin ? 'none' : 'block';
+  ['signin', 'signup', 'reset'].forEach(name => {
+    document.getElementById(`auth-form-${name}`).style.display = name === tab ? 'block' : 'none';
+  });
+  const isSignin = tab !== 'signup';
   document.getElementById('auth-tab-signin').style.color = isSignin ? 'var(--purple-600)' : 'var(--gray-500)';
   document.getElementById('auth-tab-signup').style.color = isSignin ? 'var(--gray-500)' : 'var(--purple-600)';
   document.getElementById('auth-tab-signin').style.borderBottomColor = isSignin ? 'var(--purple-600)' : 'transparent';
   document.getElementById('auth-tab-signup').style.borderBottomColor = isSignin ? 'transparent' : 'var(--purple-600)';
+  if (tab === 'reset') {
+    document.getElementById('reset-message').style.display = 'none';
+    const email = document.getElementById('reset-email');
+    email.value = document.getElementById('signin-email').value || email.value;
+    email.focus();
+  }
 }
 
 window.openAuthModal  = function(tab = 'signin') { injectAuthModal(); switchAuthTab(tab); document.getElementById('auth-modal').style.display = 'flex'; };
@@ -267,6 +303,29 @@ window.handleSignUp = async function() {
     errEl.textContent = friendlyError(e.code);
     errEl.style.display = 'block';
   }
+};
+
+window.handleResetPassword = async function() {
+  const email = document.getElementById('reset-email').value.trim();
+  const msgEl = document.getElementById('reset-message');
+  const btn   = document.getElementById('reset-send');
+  const show = (text, ok) => {
+    msgEl.textContent = text;
+    msgEl.style.color = ok ? 'var(--text)' : 'var(--red)';
+    msgEl.style.display = 'block';
+  };
+  if (!email) { show('Please enter your email.'); return; }
+  if (!document.getElementById('reset-email').checkValidity()) { show(friendlyError('auth/invalid-email')); return; }
+  btn.disabled = true;
+  try {
+    await window.orbResetPassword(email).catch(e => {
+      if (e.code !== 'auth/user-not-found') throw e; // same answer either way, so this can't reveal who has an account
+    });
+    show(`If ${email} has an account, a reset link is on its way. It can take a few minutes, so check your spam folder too.`, true);
+  } catch(e) {
+    show(friendlyError(e.code));
+  }
+  btn.disabled = false;
 };
 
 window.handleGoogleSignIn = async function(tab) {
