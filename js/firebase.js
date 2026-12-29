@@ -1,6 +1,6 @@
 // ─── Orb Analytics Firebase ───────────────────────────────────────
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js';
 
@@ -55,6 +55,11 @@ export async function signInWithGoogle() {
   const isNew = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
   await logAuthEvent(result.user, isNew ? 'sign_up_google' : 'sign_in_google');
   return result;
+}
+
+// Firebase emails a link to its own "choose a new password" page, which then links back to the site.
+export function resetPassword(email) {
+  return sendPasswordResetEmail(auth, email, { url: location.origin + '/' });
 }
 
 export async function logOut() {

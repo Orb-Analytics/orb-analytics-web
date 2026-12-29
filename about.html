@@ -12,8 +12,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>About Us · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
+  <script src="js/gate.js?v=20261229c"></script>
   <link rel="stylesheet" href="css/style.css?v=20261224d" />
-  <link rel="stylesheet" href="css/ticker.css?v=20261228a" />
+  <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <style>
     /* ── Page layout ─────────────────────────────────────────────── */
     .about-page {
@@ -574,13 +575,13 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261228a"></script>
-  <script src="js/ticker.js?v=20261224a"></script>
+  <script src="js/nav.js?v=20261229a"></script>
+  <script src="js/ticker.js?v=20261229a"></script>
   <script>buildNav('about.html');</script>
 
   <!-- Firebase auth so the sidebar reflects the signed-in state here too -->
   <script type="module">
-    import { onAuthChange } from './js/firebase.js';
+    import { onAuthChange } from './js/firebase.js?v=20261229c';
     onAuthChange(user => {
       window.currentUser = user;
       if (window.updateAuthUI) window.updateAuthUI(user);

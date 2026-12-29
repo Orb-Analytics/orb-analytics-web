@@ -4,8 +4,12 @@
 
 .landing-layer {
   --land-bg: var(--bg);
-  --land-surface: var(--card);
-  --land-wash: var(--purple-100);
+  --land-field: var(--purple-100);
+  --land-low: var(--bg);
+  --land-more: #ECEAF0;
+  --land-loss: #CFCAD6;
+  --land-push: #8C8794;
+  --land-up: #047857;
   --land-text: var(--text);
   --land-muted: var(--gray-600);
   --land-line: var(--border);
@@ -31,53 +35,41 @@
 }
 .landing-layer.is-leaving { transform: translateY(-100%); pointer-events: none; }
 .landing-layer.is-gone { display: none; }
+#auth-modal { z-index: 4100 !important; } /* js/nav.js sets it inline, under this layer */
 .landing-layer :focus-visible { outline: 2px solid var(--land-purple); outline-offset: 3px; }
 body.dark .landing-layer {
-  --land-wash: var(--surface);
+  --land-field: #1A0B2B;
+  --land-more: #2A2A30;
+  --land-loss: #4A3A5C;
+  --land-push: #85779A;
+  --land-up: var(--green);
   --land-note: var(--purple-300);
   --land-purple-hover: color-mix(in srgb, var(--purple-600) 82%, #fff);
   --land-notice-bg: var(--card);
   --land-notice-line: color-mix(in srgb, var(--purple-600) 45%, var(--border));
 }
 
-/* Computer: copy, picks and FAQ on the left, the orb on the right. */
-.landing-hero {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+/* The page is a color field on top, the odds ticker, then the record, sign-in and small print.
+   data-view on .landing-hero says what the field holds: loading, picks or dots. */
+.landing-hero { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--land-low); }
+.landing-field {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 24px 56px;
-  background: linear-gradient(180deg, var(--land-bg) 0%, var(--land-wash) 100%);
-  isolation: isolate;
+  min-height: 460px;
+  padding: 28px max(48px, env(safe-area-inset-right)) 40px max(48px, env(safe-area-inset-left));
+  background: var(--land-field);
 }
-.landing-layer #orbCanvas,
-.landing-layer #solidCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  display: block;
-  touch-action: pan-y;
-  transition: opacity 0.7s ease;
-}
-.landing-layer #solidCanvas { opacity: 0; pointer-events: none; }
-.landing-hero.solid-on #orbCanvas { opacity: 0; }
-.landing-hero.solid-on #solidCanvas { opacity: 1; }
+[data-view="picks"] .landing-field { background: linear-gradient(115deg, var(--away) 50%, var(--home) calc(50% + 1px)); color: #fff; }
 
-.landing-top {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+.landing-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .landing-lockup { text-decoration: none; color: inherit; }
 .landing-lockup .nav-logo-text { overflow: visible; }
-.landing-mark { display: none; }
-.landing-tools { display: flex; align-items: center; gap: var(--nav-tools-gap); }
+[data-view="picks"] .nav-logo-text, [data-view="picks"] .nav-logo-accent { color: #fff; }
+.landing-tools { display: flex; align-items: center; gap: 12px; }
+.landing-faq-btn { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.landing-faq-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.landing-actions .landing-faq-btn { display: none; }
 .landing-theme-btn {
   width: 36px;
   height: 36px;
@@ -85,99 +77,127 @@ body.dark .landing-layer {
   place-items: center;
   border: 0;
   background: none;
-  color: var(--land-muted);
+  color: inherit;
   cursor: pointer;
 }
-.landing-theme-btn:hover { color: var(--land-text); }
 .landing-theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .landing-theme-btn .is-sun, body.dark .landing-theme-btn .is-moon { display: none; }
 body.dark .landing-theme-btn .is-sun { display: block; }
 
-.landing-split {
+
+/* Before the picks load. */
+.landing-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.landing-wait h1 { margin: 0; font-size: clamp(32px, 4vw, 52px); }
+.landing-wait h1, .next-when, .dots-text h2, .tile-more b { font-family: "DM Sans", sans-serif; font-style: italic; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+/* Afterwards the headline stays for screen readers only. */
+.landing-hero:not([data-view="loading"]) .landing-wait { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Next game with a pick. */
+.next-game[hidden], .landing-tiles[hidden], .landing-dots[hidden], .landing-faq[hidden] { display: none; }
+.next-game, .landing-tiles { border: 0; background: none; color: #fff; font: inherit; padding: 0; cursor: pointer; }
+.next-game {
+  --disc: min(290px, 22vw, 38vh);
   position: relative;
-  z-index: 1;
   flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 30rem) minmax(200px, 1fr);
-  align-items: start;
-  column-gap: 64px;
-  padding: 24px 0;
-  pointer-events: none; /* lets a drag beside the text reach the orb */
-}
-/* Centers the usual content, but stays put when the FAQ opens. */
-.landing-left { min-width: 0; margin-top: max(0px, calc(50dvh - 385px)); }
-.landing-left > * { pointer-events: auto; }
-.landing-stage { position: sticky; top: 24px; height: calc(100dvh - 180px); min-height: 220px; max-height: 760px; }
-
-.landing-copy h1 {
-  margin: 0;
-  font-family: "DM Sans", sans-serif;
-  font-weight: 800;
-  font-style: italic;
-  font-size: clamp(36px, 4vw, 60px);
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--land-text);
-}
-.landing-copy h1 .hl { color: var(--land-purple); }
-.landing-sub { margin: 14px 0 0; font-size: 16px; line-height: 1.4; text-wrap: balance; color: var(--land-muted); }
-
-/* Overall stats: ROI, picks given out, leagues. Filled by js/orb-roi-ticker.js. */
-.landing-stats { margin-top: 26px; }
-.landing-stats:empty { display: none; }
-.orb-stats { display: inline-flex; gap: 40px; color: inherit; text-decoration: none; }
-.orb-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.orb-stat-value { font-size: 26px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.orb-stat-value.is-up { color: var(--green); }
-.orb-stat-value.is-down { color: var(--red); }
-.orb-stat-label { font-size: 13px; line-height: 1.3; color: var(--land-muted); white-space: nowrap; }
-.orb-stats:hover .orb-stat-label { color: var(--land-purple); }
-
-.landing-actions { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
-.enter-site {
-  flex: 0 1 240px;
-  height: 48px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--land-purple);
-  color: var(--land-on-purple);
-  font-family: var(--font-body), Inter, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-.enter-site:hover { background: var(--land-purple-hover); }
-.google-signed { order: 1; margin: 0; font-size: 13px; color: var(--land-muted); }
-.google-signed[hidden] { display: none; }
-.cta-block,
-.cta-block [data-google-slot] { display: flex; }
-.cta-block[hidden] { display: none !important; }
-.g-btn {
-  font-family: var(--font-body), Inter, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  box-sizing: border-box;
-  width: 228px;
-  height: 48px;
-  background: var(--land-google-bg);
-  color: var(--land-google-ink);
-  border: 1px solid var(--land-line);
-  border-radius: var(--radius-pill);
-  padding: 0 18px;
-  cursor: pointer;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  gap: 20px;
 }
+.next-text { display: flex; flex-direction: column; }
+.next-label { font-size: 20px; font-weight: 600; }
+.next-when { font-size: clamp(36px, 4.4vw, 56px); white-space: nowrap; }
+.next-logos { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 max(min(6vw, 80px), 50% - 560px); pointer-events: none; }
+.team { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: none; }
+.team-abbr { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: 0.01em; }
+.disc { display: grid; place-items: center; flex: none; width: var(--disc); height: var(--disc); border-radius: 50%; background: #fff; color: #18181B; }
+.disc img { width: 68%; height: 68%; object-fit: contain; }
+.next-pick { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 20px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.42); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.next-pick i { width: 104px; height: 16px; border-radius: 5px; background: #fff; opacity: 0.75; filter: blur(5px); }
+.next-pick svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The other picks. */
+.landing-tiles { display: flex; gap: 10px; }
+.tile {
+  --disc: 38px;
+  flex: 1;
+  min-width: 0;
+  height: 128px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, var(--away) 50%, var(--home) calc(50% + 1px));
+}
+.tile .team { gap: 5px; }
+.tile .team-abbr { font-size: 13px; }
+.tile-info { order: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.tile-pick { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.42); }
+.tile-pick i { width: 42px; height: 9px; border-radius: 3px; background: #fff; opacity: 0.75; filter: blur(3px); }
+.tile-pick svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tile-when { font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.is-single .tile { --disc: 56px; height: 112px; justify-content: space-between; padding: 0 28px; }
+.is-single .team-abbr { font-size: 15px; }
+.is-single .tile-info { order: 0; width: auto; gap: 8px; }
+.is-single .tile-when { font-size: 17px; font-weight: 700; }
+.is-single .tile-pick { height: 30px; padding: 0 13px; gap: 8px; }
+.is-single .tile-pick i { width: 64px; height: 12px; filter: blur(4px); }
+.is-single .tile-pick svg { width: 15px; height: 15px; }
+.tile-more { flex-direction: column; flex-wrap: nowrap; gap: 0; background: var(--land-more); color: var(--land-text); font-size: 13px; font-weight: 600; }
+.tile-more b { font-size: 30px; }
+
+/* No live picks: one dot per past pick. */
+.landing-dots { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 56px; align-items: center; }
+.dots-text { grid-row: 2; }
+.dots-text h2 { margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--land-text); }
+.dots-text p { margin: 20px 0 0; font-size: 19px; line-height: 1.4; color: var(--land-muted); }
+.dots-key { grid-row: 3; display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 600; }
+.dots-key span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dots-key span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); }
+.dots-wall { grid-column: 2; grid-row: 1 / -1; }
+.dots-wall svg { display: block; width: 100%; max-width: 680px; max-height: 52vh; margin-left: auto; fill: none; stroke: var(--dot); stroke-width: 3; stroke-linecap: round; }
+.is-win { --dot: var(--purple-600); }
+.is-loss { --dot: var(--land-loss); }
+.is-push { --dot: var(--land-push); }
+.dots-wall path { stroke: var(--dot); }
+
+.landing-layer .odds-ticker { position: static; }
+
+/* Record, buttons, FAQ, small print. */
+.landing-low {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 24px 44px;
+  padding: 32px max(48px, env(safe-area-inset-right), 50% - 640px) max(24px, env(safe-area-inset-bottom)) max(48px, env(safe-area-inset-left), 50% - 640px);
+}
+@media (min-width: 1121px) {
+  .landing-tiles[hidden] ~ .landing-stats { grid-column: 1 / 3; max-width: 560px; }
+}
+.landing-stats:empty { visibility: hidden; }
+.orb-stats { display: flex; justify-content: space-between; gap: 20px; color: inherit; text-decoration: none; }
+.orb-stat { display: flex; flex-direction: column; min-width: 0; }
+.orb-stat-value { font-size: 26px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.orb-stat-value.is-up { color: var(--land-up); }
+.orb-stat-value.is-down { color: var(--red); }
+.orb-stat-label { font-size: 13px; line-height: 1.4; color: var(--land-muted); white-space: nowrap; }
+.orb-stats:hover .orb-stat-label { color: var(--land-note); }
+.landing-actions { grid-column: 3; display: flex; flex-direction: column; gap: 10px; }
+.enter-site, .g-btn { width: 100%; height: 52px; padding: 0 16px; border-radius: var(--radius-pill); font-family: var(--font-body), Inter, sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.enter-site { border: 0; background: var(--land-purple); color: var(--land-on-purple); transition: background 0.2s ease; }
+.enter-site:hover { background: var(--land-purple-hover); }
+.g-btn { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; border: 1px solid var(--land-line); background: var(--land-google-bg); color: var(--land-google-ink); }
 .g-btn:hover { border-color: var(--land-purple); }
 .g-btn svg { width: 18px; height: 18px; flex: none; }
+.cta-block[hidden], .google-signed[hidden] { display: none; }
+.google-signed { margin: 0; text-align: center; font-size: 13px; color: var(--land-muted); overflow-wrap: anywhere; }
 .g-notice {
-  margin: 12px 0 0;
+  grid-column: 1 / -1;
+  margin: 0;
   font-size: 13.5px;
   color: var(--land-note);
   background: var(--land-notice-bg);
@@ -188,49 +208,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 .g-notice[hidden] { display: none; }
 .g-notice code { background: var(--land-bg); color: var(--land-text); border: 1px solid var(--land-line); padding: 1px 6px; border-radius: var(--radius-sm); font-size: 12.5px; }
 
-/* Games with a live pick, the pick itself hidden. Filled by js/landing/live-picks.js. */
-.landing-picks {
-  display: block;
-  width: 100%;
-  margin-top: 30px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.landing-picks[hidden] { display: none; }
-.live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 14px; }
-.live-count { color: var(--land-muted); }
-.live-link { font-weight: 600; color: var(--land-note); }
-.landing-picks:hover .live-link { text-decoration: underline; text-underline-offset: 3px; }
-.live-card { display: block; padding: 6px 0; border-radius: var(--radius-lg); background: var(--land-surface); }
-.live-game { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; white-space: nowrap; }
-.live-game img { width: 30px; height: 30px; flex: none; }
-.live-logo-dark, body.dark .live-logo-light { display: none; }
-body.dark .live-logo-dark { display: inline; }
-.live-at { color: var(--land-muted); }
-.live-when { margin-left: 8px; font-size: 14px; color: var(--land-muted); }
-.live-lock { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.live-lock i { width: 60px; height: 14px; border-radius: 5px; background: linear-gradient(90deg, #8b8b95 0 52%, transparent 52% 62%, #8b8b95 62%); filter: blur(4px); opacity: 0.75; }
-.live-lock svg { width: 14px; height: 14px; fill: none; stroke: var(--land-note); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.live-more { display: block; padding: 6px 20px 8px; font-size: 14px; color: var(--land-muted); }
-
-/* FAQ: one row that opens the questions. */
-.landing-faq { margin-top: 14px; }
-.landing-faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.landing-faq summary::-webkit-details-marker { display: none; }
+.landing-faq { grid-column: 1 / -1; width: 100%; max-width: 720px; justify-self: center; }
 .landing-layer .faq-item { border-top: 1px solid var(--land-line); }
 .landing-layer .faq-item h3 { margin: 0; font-size: inherit; font-weight: inherit; }
 .landing-layer .faq-item button {
@@ -267,7 +245,6 @@ body.dark .live-logo-dark { display: inline; }
   transition: transform 0.35s ease;
 }
 .landing-layer .chev::after { transform: translate(-50%, -50%) rotate(90deg); }
-.landing-faq[open] summary .chev::after,
 .landing-layer button[aria-expanded="true"] .chev::after { transform: translate(-50%, -50%) rotate(0); }
 .landing-layer .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.38s cubic-bezier(.4, 0, .2, 1); }
 .landing-layer .faq-a > div { overflow: hidden; }
@@ -283,95 +260,77 @@ body.dark .live-logo-dark { display: inline; }
   margin: 0 0.15rem;
 }
 
-.landing-legal { position: relative; z-index: 1; margin: 0; text-align: center; font-size: 12px; line-height: 1.45; color: var(--land-muted); }
+.landing-legal { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12px; line-height: 1.45; color: var(--land-muted); }
 .landing-legal a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.landing-low .nav-social { grid-column: 1 / -1; display: flex; justify-content: center; }
 
-@media (max-width: 1000px) {
-  .landing-hero { padding: 20px 32px; }
-  .landing-split { column-gap: 32px; }
-}
-/* Short laptop windows. */
-@media (max-height: 760px) {
-  .landing-hero { padding-top: 16px; padding-bottom: 16px; }
-  .landing-split { padding: 12px 0; }
-  .landing-left { margin-top: max(0px, calc(50dvh - 320px)); }
-  .landing-copy h1 { font-size: 36px; }
-  .landing-sub { margin-top: 10px; font-size: 15px; }
-  .landing-stats, .landing-actions { margin-top: 18px; }
-  .orb-stat-value { font-size: 22px; }
-  .landing-picks { margin-top: 20px; }
-  .live-game { min-height: 38px; }
-  .live-game img { width: 26px; height: 26px; }
-  .landing-faq { margin-top: 6px; }
+@media (min-width: 769px) and (max-width: 1120px) {
+  .next-game { --disc: min(19vw, 38vh); }
+  .landing-dots { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); column-gap: 40px; }
+  .landing-low { grid-template-columns: minmax(0, 1fr) 300px; }
+  .landing-tiles { grid-column: 1; }
+  .landing-tiles:not([hidden]) ~ .landing-stats { grid-row: 2; grid-column: 1 / -1; }
+  .landing-tiles[hidden] ~ .landing-stats { grid-column: 1; }
+  .landing-actions { grid-column: 2; }
 }
 
-/* Phone: one column with the logo on top, no orb animation. The wrappers are flattened so "order" can move
-   the sign-in line and the social links to the bottom. */
-@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
-  .landing-hero {
-    gap: 28px;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  }
-  .landing-layer #orbCanvas,
-  .landing-layer #solidCanvas,
-  .landing-stage,
-  .landing-theme-btn { display: none !important; }
-  .landing-top, .landing-split, .landing-left, .landing-actions { display: contents; }
+/* Phone. */
+@media (max-width: 768px) {
+  .landing-field { min-height: 0; padding: 22px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left)); padding-top: max(22px, env(safe-area-inset-top)); }
+  .landing-top { justify-content: center; }
+  .landing-tools { display: none; }
+  .landing-lockup .nav-logo-text { font-size: 20px; line-height: 1.2; }
+  .landing-wait { min-height: 380px; }
 
-  .landing-lockup { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: center; margin-top: 12px; }
-  .landing-mark { display: block; width: 72px; height: 72px; }
-  .landing-lockup .nav-logo-text { font-size: 24px; line-height: 1.2; }
-  .landing-copy { order: 1; margin-top: -18px; text-align: center; }
-  /* The headline stays in the page for screen readers only. */
-  .landing-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .landing-sub { margin: 0; font-size: 15px; }
-  .landing-stats { margin-top: 28px; }
-  .orb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .orb-stat-value { font-size: clamp(17px, 5.4vw, 24px); }
-  .orb-stat-label { font-size: 12px; }
+  .next-game { --disc: min(136px, 35vw); justify-content: space-between; gap: 14px; padding-top: 16px; }
+  .landing-hero:has(.landing-tiles[hidden]) .next-game { --disc: min(164px, 42vw); gap: 28px; }
+  .next-label { font-size: 16px; }
+  .next-when { font-size: clamp(34px, 11.3vw, 44px); }
+  .next-logos { position: static; align-self: stretch; align-items: flex-start; padding: 0 min(10px, 2.5vw) 0; }
+  .next-logos .team { gap: 8px; }
+  .next-logos .team:last-child { margin-top: 28px; }
+  .next-logos .team-abbr { font-size: 22px; }
+  .next-pick i { width: 92px; }
 
-  .enter-site { order: 2; flex: none; }
-  .cta-block { order: 2; margin-top: -16px; }
-  .cta-block, .cta-block [data-google-slot], .g-btn { width: 100%; }
-  .g-notice { order: 2; margin-top: -12px; }
-  .landing-picks { order: 3; margin: 0; }
-  .live-head { font-size: 13px; }
-  .live-game { gap: 10px; min-height: 46px; padding: 0 16px; }
-  .live-game img { width: 32px; height: 32px; }
-  .live-when { margin-left: 6px; font-size: 13px; }
-  .live-lock { gap: 6px; }
-  .live-lock i { width: 50px; }
-  .live-more { padding: 6px 16px 8px; font-size: 13px; }
-  .landing-faq { order: 4; margin: 0; }
-  .google-signed { order: 5; margin-top: auto; text-align: center; font-size: 12px; }
-  .landing-legal { order: 6; margin-top: auto; }
-  .google-signed:not([hidden]) + .cta-block { display: none; }
-  .landing-hero:has(.google-signed:not([hidden])) .landing-legal { margin-top: -20px; }
-  .landing-tools { order: 7; align-self: center; }
-  .landing-tools .nav-social { display: flex; gap: 0.6rem; }
-  .landing-tools .nav-social a[class] { width: 48px; height: 44px; }
-  .landing-tools .nav-social a[class] svg { width: 20px; height: 20px; }
+  .landing-dots { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; padding-top: 14px; }
+  .dots-text, .dots-wall, .dots-key { grid-column: 1; grid-row: auto; }
+  .dots-text { text-align: center; }
+  .dots-text h2 { font-size: clamp(25px, 8vw, 31px); white-space: nowrap; }
+  .dots-text p { margin-top: 6px; font-size: 15px; }
+  .dots-wall svg { max-width: 460px; max-height: none; margin: 0 auto; }
+  .dots-key { margin: 0; font-size: 13px; }
+
+  .landing-low { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 14px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .landing-actions { display: contents; }
+  .landing-tiles, .enter-site, .landing-stats { grid-column: 1 / -1; }
+  .landing-tiles { gap: 8px; }
+  .tile { height: 122px; }
+  .is-single .tile { height: 100px; }
+  .enter-site { order: 1; }
+  .landing-stats { order: 2; padding: 4px 4px 0; }
+  .orb-stat-value { font-size: 21px; }
+  .cta-block, .google-signed { order: 3; justify-self: start; }
+  .google-signed { padding-left: 4px; text-align: left; }
+  .g-btn { width: auto; height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 600; }
+  .g-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .landing-actions .landing-faq-btn { display: block; order: 4; padding: 0 4px; }
+  .g-notice { order: 5; }
+  .landing-faq { order: 6; }
+  .landing-legal { order: 7; text-align: left; }
+  .landing-low .nav-social { order: 8; gap: 0.6rem; }
+  .landing-low .nav-social a[class] { width: 48px; height: 44px; justify-content: center; }
 }
 @media (max-width: 359px) {
-  .orb-stat-label { font-size: 11px; }
-  .live-game { gap: 7px; padding: 0 12px; }
-  .live-game img { width: 28px; height: 28px; }
-  .live-lock i { width: 34px; }
-}
-@media (max-width: 768px) and (max-height: 700px) {
-  .landing-hero { gap: 20px; padding-top: max(12px, env(safe-area-inset-top)); }
-  .landing-lockup { gap: 6px; margin-top: 4px; }
-  .landing-mark { width: 60px; height: 60px; }
-  .landing-lockup .nav-logo-text { font-size: 22px; }
-  .landing-copy { margin-top: -12px; }
-  .landing-stats { margin-top: 20px; }
-  .cta-block { margin-top: -10px; }
+  .landing-stats { padding: 4px 0 0; }
+  .orb-stats { gap: 8px; }
+  .orb-stat-value { font-size: 18px; }
+  .orb-stat-label { font-size: 11.5px; }
+  .tile { --disc: 32px; }
+  .is-single .tile { --disc: 50px; padding: 0 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-layer,
-  .landing-layer #orbCanvas,
-  .landing-layer #solidCanvas,
   .landing-layer .faq-a,
   .landing-layer .chev::before,
   .landing-layer .chev::after { transition: none; }

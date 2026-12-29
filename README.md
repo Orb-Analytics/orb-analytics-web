@@ -17,19 +17,24 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 ## Landing page
 
-`index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Enter site slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
+`index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Entering slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
 
-The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. On a wide screen the left column holds the headline, tagline, overall stats (ROI, picks given out, leagues), Enter site and Continue with Google, the live picks and the FAQ; the particle orb fills the right. The social icons and the light/dark button are at the top right. On a phone it is one column: the logo and the Orbanalytics.limited wordmark replace the headline, there is no particle orb or light/dark button, and the social links sit at the bottom.
+Entering needs an account. The main button says "Sign up or in" and opens the sign-in modal for signed-out visitors, and "Enter site" for signed-in ones. The modal's "Forgot password?" has Firebase email a reset link. Every other page loads `js/gate.js` in its `<head>`, which sends signed-out visitors here and brings them back to that page after they sign in (`tests/gate.test.js` fails if a new page doesn't). `internal/tracker.html` keeps its own Limited Partner gate. The gate is a door, not a lock: the pick files under `/data` can still be opened directly.
 
-The live picks list shows every game with a current pick (NFL, NBA, MLB) that hasn't finished, with the pick itself hidden: team logos and "Today" or the weekday with the start time, four rows at most, then "+N more". The three pick loaders pass their picks and ESPN game info to `window.orbLandingPicks` (`js/landing/live-picks.js`). The list is hidden when there are no live picks. The picks are only hidden visually; anyone can enter the site and see them.
+The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views; the odds ticker, the overall stats (ROI, picks given out, leagues), Enter site, Continue with Google and the FAQ sit below it.
+
+- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), logos with abbreviations underneath, and the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
+- **Dots** (no live picks): one dot for every past pick, win, loss or push, oldest first. The main button opens Model History.
+
+The logo and "Data Driven Predictions" show until all three leagues' picks have loaded, or for 4 seconds. The pick loaders pass their picks and ESPN game info to `window.orbLandingPicks`, and `js/orb-roi-ticker.js` passes the past picks to `window.orbLandingHistory` (both in `js/landing/live-picks.js`). There is one odds ticker: it starts in the intro and moves under the site's top bar on the way in.
 
 Continue with Google signs in through Firebase Auth (`signInWithGoogle` in `js/firebase.js`), the same account the sidebar's sign-in modal uses. `index.html` passes auth changes to the intro through `window.orbLandingAuth`.
 
 Landing files:
 
 - `css/landing.css` (scoped to `.landing-layer`)
-- `js/landing/` (`app.js`, `live-picks.js`, `hero.js`, `solid.js`, `mini-orb.js`)
-- `assets/landing/` (logo particle data, solid textures, vendored three.js)
+- `js/landing/` (`app.js`, `live-picks.js`, `team-colors.js`; `hero.js`, `solid.js` and `mini-orb.js` drew the earlier particle orb and are no longer loaded)
+- `assets/landing/` (for the earlier orb, no longer loaded: logo particle data, solid textures, vendored three.js)
 - `scripts/landing/` regenerates the logo and solid textures
 
 There is no build step. From the repo root:
@@ -83,8 +88,9 @@ Changes ship through a `dev` environment before reaching prod:
    `main` later.
 3. Test on the dev URL. Every page there carries a visible "DEV SITE" banner and a
    `noindex` header, injected at deploy time only (not present in the repo source),
-   and talks to a stubbed-out Firebase SDK — sign-in/bet-saving are intentionally
-   disabled there so dev never writes to the production Firestore/Auth project.
+   and talks to a stubbed-out Firebase SDK so dev never writes to the production
+   Firestore/Auth project: sign-in is pretend (any email and password work, no real
+   account is made), a password reset sends no email, and bet-saving is disabled.
 4. When it's ready, open a PR **from `dev` into `main`**. Merging that is what
    actually ships to production (`firebase-hosting-merge.yml`, unchanged by any of
    this) and to GitHub Pages.

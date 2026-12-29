@@ -1,6 +1,8 @@
 // Odds ticker: upcoming NFL and NBA games on Novig, in a strip under the top bar.
 // Each game shows the favorite's spread and moneyline, and an arrow when its
 // moneyline has moved since the first trade. Styles: css/ticker.css.
+// Computers: the games drift left. Phones: one game at a time, each dropping in
+// from above for three seconds.
 // Everything comes from Novig's public market data, read straight from the
 // browser. If that can't be loaded, the strip hides itself.
 (function () {
@@ -10,6 +12,8 @@
   const NOTABLE_MOVE = 0.02; // win probability
   const MIN_TRADES = 10;     // fewer than this is not a real opening price
   const SPEED = 45;          // pixels per second
+  const SHOW_MS = 3000;      // phones: time per game
+  const PHONE = matchMedia('(max-width: 768px), (max-height: 500px) and (orientation: landscape)');
   const CACHE_KEY = 'orb-ticker-games';
   const OPENS_KEY = 'orb-ticker-opens';
   const ESPN_ABBR = {
@@ -141,17 +145,31 @@
       d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
 
-  function gameEl(g) {
+  // Each game keeps its element, and a refresh changes only the text after the
+  // teams. Rebuilding the logos made them flicker.
+  const cards = new Map();
+  function gameEl(g, copy) {
     const homeFav = g.homeAsk >= g.awayAsk;
     const fav = homeFav ? g.home : g.away;
     const now = homeFav ? g.homeAsk : g.awayAsk;
-    const e = el('div', 'ticker-game');
-    e.append(...logos(g.league, g.away), el('b', '', g.away), el('span', 'muted', '@'),
-      ...logos(g.league, g.home), el('b', '', g.home), el('span', 'muted when', startText(g.starts)));
-    if (g.spread != null) {
-      e.append(el('span', '', `${fav} ${spreadText(homeFav ? g.spread : -g.spread)}`), el('span', 'muted', '·'));
+    const key = g.id + (copy ? ' copy' : '');
+    let e = cards.get(key);
+    if (!e) {
+      e = el('div', 'ticker-game');
+      e.dataset.id = g.id;
+      if (copy) e.ariaHidden = 'true';
+      e.append(...logos(g.league, g.away), el('b', 'team', g.away), el('span', 'muted', '@'),
+        ...logos(g.league, g.home), el('b', 'team', g.home));
+      cards.set(key, e);
     }
-    e.append(el('b', '', (g.spread == null ? fav + ' ' : '') + american(now)));
+    e.querySelectorAll('.when, .when ~ *').forEach(c => c.remove());
+    e.classList.toggle('has-spread', g.spread != null);
+    e.removeAttribute('title');
+    e.append(el('span', 'muted when', startText(g.starts)));
+    if (g.spread != null) {
+      e.append(el('span', '', `${fav} ${spreadText(homeFav ? g.spread : -g.spread)}`), el('span', 'muted dot', '·'));
+    }
+    e.append(el('b', 'money', (g.spread == null ? fav + ' ' : '') + american(now)));
 
     const open = opens[g.id];
     if (open && !open.thin) {
@@ -162,7 +180,7 @@
         arrow.innerHTML = icon(move > 0 ? 'M12 4 22 20H2Z' : 'M12 20 2 4h20Z');
         arrow.setAttribute('role', 'img');
         arrow.setAttribute('aria-label', move > 0 ? 'more favored than at open' : 'less favored than at open');
-        e.append(arrow, el('span', 'muted', 'from ' + american(was)));
+        e.append(arrow, el('span', 'muted from', 'from ' + american(was)));
         e.title = `${fav} moneyline: ${american(was)} at the first trade on Novig, ${american(now)} now`;
       }
     }
@@ -170,26 +188,65 @@
   }
 
   let view, row, loopWidth = 0;
+  let shownId = read(sessionStorage, CACHE_KEY, {}).shownId; // phones; carries on from the last page
+  let shownFor = 0;
   function render() {
     const upcoming = games.filter(g => g.starts > Date.now());
     document.documentElement.classList.toggle('no-ticker', !upcoming.length);
     if (!upcoming.length) return;
-    row.replaceChildren(...upcoming.map(gameEl));
+    cards.forEach((e, key) => {
+      if (upcoming.some(g => g.id === e.dataset.id)) return;
+      e.remove();
+      cards.delete(key);
+    });
+    row.querySelector('.ticker-status')?.remove();
+    place(upcoming.map(g => gameEl(g)));
     measure();
+  }
+  // Moves only what is out of place, so nothing on screen is touched.
+  function place(list, from = 0) {
+    list.forEach((e, i) => {
+      const there = row.children[from + i];
+      if (there !== e) row.insertBefore(e, there || null);
+    });
   }
   // The games are repeated once so the strip can loop. Too few to fill the
   // strip: show them once and stand still.
   function measure() {
-    const all = [...row.children];
-    all.filter(c => c.ariaHidden === 'true').forEach(c => c.remove());
-    const width = row.offsetWidth;
+    const all = [...row.children].filter(c => c.ariaHidden !== 'true');
+    const dropCopies = () => row.querySelectorAll('[aria-hidden="true"].ticker-game').forEach(c => c.remove());
+    if (PHONE.matches) {
+      dropCopies();
+      if (!row.querySelector('.is-shown')) {
+        const shown = all.find(c => c.dataset.id === shownId) || all[0];
+        shown.classList.add('is-shown');
+        shownId = shown.dataset.id;
+      }
+      loadLogos(nextGame(row.querySelector('.is-shown')));
+      loopWidth = view.scrollLeft = 0; // after the class, or the first game would slide in
+      return;
+    }
+    const width = all[all.length - 1].getBoundingClientRect().right - all[0].getBoundingClientRect().left;
     loopWidth = width > view.clientWidth ? width : 0;
-    if (!loopWidth) return;
-    row.append(...[...row.children].map(c => {
-      const copy = c.cloneNode(true);
-      copy.ariaHidden = 'true';
-      return copy;
-    }));
+    if (!loopWidth) return dropCopies();
+    place(all.map(c => gameEl(games.find(g => g.id === c.dataset.id), true)), all.length);
+  }
+
+  function nextGame(card) { return card.nextElementSibling || row.firstElementChild; }
+  // Logos load when they come into view, which is too late for a game about to drop in.
+  function loadLogos(card) { card.querySelectorAll('img').forEach(img => { img.loading = 'eager'; }); }
+
+  // Phones: the shown game drops out of the strip as the next one drops in.
+  function showNext() {
+    shownFor = 0;
+    const shown = row.querySelector('.is-shown');
+    if (!shown || row.children.length < 2) return;
+    row.querySelector('.is-leaving')?.classList.remove('is-leaving');
+    const next = nextGame(shown);
+    shown.classList.replace('is-shown', 'is-leaving');
+    next.classList.add('is-shown');
+    shownId = next.dataset.id;
+    loadLogos(nextGame(next));
   }
 
   function build() {
@@ -209,9 +266,12 @@
     const button = el('button', 'ticker-pause');
     button.type = 'button';
     bar.append(label, view, button);
-    nav.after(bar);
+    // On the home page the landing intro shows it first; js/landing/app.js moves it here on the way in.
+    const intro = document.getElementById('landingTicker');
+    if (intro) intro.append(bar);
+    else nav.after(bar);
 
-    // Drifts left. Hover, touch, keyboard focus or the button stops it.
+    // Hover, touch, keyboard focus or the button stops it. Phones have no button.
     let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let held = false, resume = 0, last = 0;
     let x = read(sessionStorage, CACHE_KEY, {}).x || 0; // carry on from the last page
@@ -234,13 +294,16 @@
     view.addEventListener('focus', () => { if (view.matches(':focus-visible')) hold(); });
     view.addEventListener('blur', () => release(150));
     window.addEventListener('resize', () => { if (games.length) measure(); });
+    PHONE.addEventListener('change', render);
     window.addEventListener('pagehide', () => {
-      write(sessionStorage, CACHE_KEY, { ...read(sessionStorage, CACHE_KEY, {}), x: view.scrollLeft });
+      write(sessionStorage, CACHE_KEY, { ...read(sessionStorage, CACHE_KEY, {}), x: view.scrollLeft, shownId });
     });
     requestAnimationFrame(function step(t) {
       const dt = Math.min(60, t - last);
       last = t;
-      if (loopWidth) {
+      if (PHONE.matches) {
+        if (!held && (shownFor += dt) >= SHOW_MS) showNext();
+      } else if (loopWidth) {
         if (!paused && !held) {
           x = (x + dt * SPEED / 1000) % loopWidth;
           view.scrollLeft = x;
