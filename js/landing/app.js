@@ -1,4 +1,4 @@
-/* Landing intro: FAQ, Google sign-in, and the control that slides the layer away. */
+/* Landing intro: FAQ, sign-in, and the control that slides the layer away. Entering needs an account. */
 (function () {
   "use strict";
   // Google sign-in goes through Firebase Auth (js/firebase.js), the same account
@@ -39,8 +39,16 @@
     el.innerHTML = html;
     el.hidden = false;
   }
-  var authUser = null;
+  var authUser;          // undefined until Firebase answers, then the user or null
+  var wantsIn = false;   // pressed a button that leads in, so go in as soon as they're signed in
+  function signedIn() { return authUser === undefined ? OrbGate.remembered() === "in" : !!authUser; }
+  window.orbEnterLabel = function () {
+    var b = document.getElementById("enterSite");
+    var shows = b.dataset.shows;
+    b.textContent = (signedIn() ? "Enter site" : "Sign up or in") + (shows ? " to see " + shows : "");
+  };
   function renderAuth() {
+    window.orbEnterLabel();
     var block = $(".cta-block");
     if (!block) return;
     var u = authUser;
@@ -61,8 +69,23 @@
     block.hidden = false;
   }
   window.orbLandingAuth = function (user) {
+    var first = authUser === undefined;
     authUser = user || null;
+    OrbGate.remember(authUser);
     renderAuth();
+    if (!authUser) {
+      if (layer.classList.contains("is-gone")) { // signed out inside the site: back to the intro
+        history.replaceState(null, "", location.pathname);
+        location.reload();
+      } else if (wantsIn && first) window.openAuthModal(accountTab());
+      return;
+    }
+    if (first && !wantsIn && !OrbGate.next()) return; // already signed in: the intro waits for the button
+    var modal = document.getElementById("auth-modal");
+    if (modal) window.closeAuthModal();
+    if (!OrbGate.next()) { enter(); return; }
+    // Back to the page they came for. After a fresh sign-in, leave a moment for js/firebase.js to log it.
+    window.setTimeout(function () { location.replace(OrbGate.next()); }, first && !wantsIn ? 0 : 1000);
   };
   function buildGoogle() {
     var slot = $("[data-google-slot]");
@@ -80,6 +103,8 @@
         return;
       }
       btn.disabled = true;
+      wantsIn = true;
+      window.orbLandingView();
       window.orbSignInWithGoogle().then(function (res) {
         window.orbLandingAuth(res && res.user);
       }, function (e) {
@@ -138,7 +163,14 @@
     layer.addEventListener("transitionend", onEnd);
     window.setTimeout(function () { if (!done) { done = true; finish(); } }, 900);
   }
-  btn.addEventListener("click", enter);
+  function accountTab() { return OrbGate.remembered() ? "signin" : "signup"; }
+  btn.addEventListener("click", function () {
+    if (authUser && !OrbGate.next()) { enter(); return; }
+    wantsIn = true;
+    if (authUser === null) { window.openAuthModal(accountTab()); return; }
+    // Firebase hasn't answered yet: orbLandingAuth takes over when it does. If it never does, show the form.
+    window.setTimeout(function () { if (authUser === undefined) window.openAuthModal(accountTab()); }, 3000);
+  });
   buildGoogle();
   renderAuth();
 })();

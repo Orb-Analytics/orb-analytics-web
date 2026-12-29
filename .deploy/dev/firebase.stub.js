@@ -10,19 +10,42 @@
 // It re-exports every name the real js/firebase.js exports (checked dynamically by the
 // workflow step that swaps this in, so a new export added to the real file later gets
 // caught instead of silently missing here) so no page throws an import error, but none
-// of them talk to the production backend: signing in, signing up, or saving a bet on
-// the dev site fails loudly instead of writing real rows into the production database.
+// of them talk to the production backend.
+//
+// Every page needs a signed-in visitor (js/gate.js), so signing in here is pretend: any
+// email and password work, Google signs in without its popup, and the "account" is only
+// an email in this browser's localStorage. Passwords are not kept. Saving a bet fails
+// loudly instead of writing real rows into the production database.
 
 const DISABLED = () => {
-  throw new Error('Disabled on the dev site: Auth/Firestore are not available here.');
+  throw new Error('Disabled on the dev site: Firestore is not available here.');
 };
 
-export async function signUp()          { return DISABLED(); }
-export async function signIn()           { return DISABLED(); }
-export async function signInWithGoogle() { return DISABLED(); }
-export async function logOut()           { return DISABLED(); }
-export function onAuthChange(callback)   { callback(null); return () => {}; }
-export function currentUser()            { return null; }
+const KEY = 'orb-dev-user';
+const listeners = new Set();
+let user = null;
+try { user = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+function setUser(next) {
+  user = next;
+  try {
+    if (user) localStorage.setItem(KEY, JSON.stringify(user));
+    else localStorage.removeItem(KEY);
+  } catch (e) {}
+  listeners.forEach(callback => callback(user));
+  return { user };
+}
+
+export async function signUp(email)      { return setUser({ uid: 'dev', email, displayName: '' }); }
+export async function signIn(email)      { return setUser({ uid: 'dev', email, displayName: '' }); }
+export async function signInWithGoogle() { return setUser({ uid: 'dev', email: 'dev@example.com', displayName: 'Dev Tester' }); }
+export async function logOut()           { setUser(null); }
+export function onAuthChange(callback) {
+  listeners.add(callback);
+  Promise.resolve().then(() => callback(user)); // like Firebase, never before the caller has finished
+  return () => listeners.delete(callback);
+}
+export function currentUser()            { return user; }
 export async function saveBet()          { return DISABLED(); }
 export async function loadBets()         { return null; }
 export async function deleteBet()        { return DISABLED(); }

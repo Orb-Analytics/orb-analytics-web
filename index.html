@@ -12,11 +12,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
+  <script src="js/gate.js?v=20261229a" data-landing></script>
   <link rel="stylesheet" href="css/style.css?v=20261224d" />
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <link rel="stylesheet" href="css/ledger.css?v=20261223b" />
   <link rel="stylesheet" href="css/model-history.css?v=20261223b" />
-  <link rel="stylesheet" href="css/landing.css?v=20261229a" />
+  <link rel="stylesheet" href="css/landing.css?v=20261229b" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -557,7 +558,7 @@
         <button type="button" class="landing-tiles" id="landingPicks" hidden></button>
         <div class="landing-stats" data-orb-stats-mount></div>
         <div class="landing-actions">
-          <button type="button" class="enter-site" id="enterSite">Enter site</button>
+          <button type="button" class="enter-site" id="enterSite">Sign up or in</button>
           <div class="cta-block">
             <div data-google-slot></div>
           </div>
@@ -874,7 +875,7 @@
   <script src="js/pick-card-header.js?v=20261226a"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
   <script src="js/landing/team-colors.js?v=20261229a"></script>
-  <script src="js/landing/live-picks.js?v=20261229a"></script>
+  <script src="js/landing/live-picks.js?v=20261229b"></script>
   <script src="js/nfl-picks.js?v=20261228a"></script>
   <script src="js/nba-picks.js?v=20261228a"></script>
   <script src="internal/teams.js?v=20261223b"></script>
@@ -2046,7 +2047,7 @@
       window.currentUser = user;
       // Update sidebar auth UI
       if (window.updateAuthUI) window.updateAuthUI(user);
-      // Update the landing intro's Google button
+      // The landing intro lets people in once they're signed in
       if (window.orbLandingAuth) window.orbLandingAuth(user);
       // Reload bets from correct source
       if (typeof loadTBets === 'function') await loadTBets();
@@ -2054,7 +2055,7 @@
   </script>
   <script src="js/model-roi.js?v=20261203"></script>
   <script src="js/orb-roi-ticker.js?v=20261229a"></script>
-  <script src="js/landing/app.js?v=20261229a"></script>
+  <script src="js/landing/app.js?v=20261229b"></script>
 </body>
 
 </html>
