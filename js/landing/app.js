@@ -23,6 +23,17 @@
     });
   });
 
+  // One FAQ button sits in the top bar (computers), one by the sign-in link (phones).
+  var faq = document.getElementById("faq");
+  var faqButtons = $$("[data-faq-toggle]");
+  faqButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      faq.hidden = !faq.hidden;
+      faqButtons.forEach(function (o) { o.setAttribute("aria-expanded", faq.hidden ? "false" : "true"); });
+      if (!faq.hidden) faq.scrollIntoView({ block: "nearest" });
+    });
+  });
+
   function showNotice(el, html) {
     if (!el) return;
     el.innerHTML = html;
@@ -107,6 +118,14 @@
   }
   function enter() {
     if (layer.classList.contains("is-leaving") || layer.classList.contains("is-gone")) return;
+    // The odds ticker goes to its place on the site; a still copy slides away with the intro.
+    var ticker = $("#landingTicker .odds-ticker");
+    if (ticker) {
+      var copy = ticker.cloneNode(true);
+      ticker.replaceWith(copy);
+      $(".ticker-view", copy).scrollLeft = $(".ticker-view", ticker).scrollLeft;
+      document.getElementById("main-nav").after(ticker);
+    }
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { finish(); return; }
     layer.classList.add("is-leaving");
