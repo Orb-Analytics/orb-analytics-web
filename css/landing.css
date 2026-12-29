@@ -123,7 +123,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   --disc: 38px;
   flex: 1;
   min-width: 0;
-  height: 112px;
+  height: 128px;
   display: flex;
   flex-wrap: wrap;
   align-content: center;
@@ -135,10 +135,18 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 }
 .tile .team { gap: 5px; }
 .tile .team-abbr { font-size: 13px; }
-.tile-when { order: 1; width: 100%; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-.is-single .tile { --disc: 56px; justify-content: space-between; padding: 0 28px; }
+.tile-info { order: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.tile-pick { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.42); }
+.tile-pick i { width: 42px; height: 9px; border-radius: 3px; background: #fff; opacity: 0.75; filter: blur(3px); }
+.tile-pick svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tile-when { font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.is-single .tile { --disc: 56px; height: 112px; justify-content: space-between; padding: 0 28px; }
 .is-single .team-abbr { font-size: 15px; }
-.is-single .tile-when { order: 0; width: auto; font-size: 17px; font-weight: 700; }
+.is-single .tile-info { order: 0; width: auto; gap: 8px; }
+.is-single .tile-when { font-size: 17px; font-weight: 700; }
+.is-single .tile-pick { height: 30px; padding: 0 13px; gap: 8px; }
+.is-single .tile-pick i { width: 64px; height: 12px; filter: blur(4px); }
+.is-single .tile-pick svg { width: 15px; height: 15px; }
 .tile-more { flex-direction: column; flex-wrap: nowrap; gap: 0; background: var(--land-more); color: var(--land-text); font-size: 13px; font-weight: 600; }
 .tile-more b { font-size: 30px; }
 
@@ -296,7 +304,8 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   .landing-actions { display: contents; }
   .landing-tiles, .enter-site, .landing-stats { grid-column: 1 / -1; }
   .landing-tiles { gap: 8px; }
-  .tile { height: 100px; }
+  .tile { height: 122px; }
+  .is-single .tile { height: 100px; }
   .enter-site { order: 1; }
   .landing-stats { order: 2; padding: 4px 4px 0; }
   .orb-stat-value { font-size: 21px; }
@@ -317,6 +326,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   .orb-stat-value { font-size: 18px; }
   .orb-stat-label { font-size: 11.5px; }
   .tile { --disc: 32px; }
+  .is-single .tile { --disc: 50px; padding: 0 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -75,6 +75,12 @@
     img.src = `https://a.espncdn.com/combiner/i?img=/i/teamlogos/${g.sport.toLowerCase()}/500/${name === 'ath' ? 'oak' : name}.png&h=320&w=320`;
     return el('span', 'team', el('span', 'disc', img), el('b', 'team-abbr', team));
   }
+  // The blurred bar and lock from the big game, smaller.
+  function hiddenPick() {
+    const bar = el('i');
+    bar.setAttribute('aria-hidden', 'true');
+    return el('span', 'tile-pick', bar, nextGame.querySelector('.next-pick svg').cloneNode(true));
+  }
   function paint(e, g) {
     const [away, home] = OrbTeamColors.matchColors(g.sport, espnName(g.sport, g.away), espnName(g.sport, g.home));
     e.style.setProperty('--away', away);
@@ -99,7 +105,7 @@
       paint(hero, next);
       nextGame.querySelector('.next-logos').replaceChildren(teamMark(next, 'away'), teamMark(next, 'home'));
       tiles.replaceChildren(...small.map(g => {
-        const tile = el('span', 'tile', teamMark(g, 'away'), el('span', 'tile-when'), teamMark(g, 'home'));
+        const tile = el('span', 'tile', teamMark(g, 'away'), el('span', 'tile-info', el('span', 'tile-when'), hiddenPick()), teamMark(g, 'home'));
         paint(tile, g);
         return tile;
       }));
