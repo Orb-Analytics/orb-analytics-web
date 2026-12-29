@@ -18,7 +18,7 @@
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
-  signInWithEmailAndPassword, createUserWithEmailAndPassword
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
@@ -167,6 +167,7 @@ window.OrbLive = {
 window.orbSignInWithGoogle = signInWithGoogle;
 window.orbSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
 window.orbSignUp = (email, password) => createUserWithEmailAndPassword(auth, email, password);
+window.orbResetPassword = (email) => sendPasswordResetEmail(auth, email, { url: location.origin + '/' });
 window.orbSignOut = signOutAndClear;
 
 emit();

@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Predictions · Orb Analytics</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <script src="js/gate.js?v=20261229b"></script>
+  <script src="js/gate.js?v=20261229c"></script>
   <link rel="stylesheet" href="css/style.css?v=20261224d" />
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <link rel="stylesheet" href="css/ledger.css?v=20261223b" />
@@ -785,7 +785,7 @@
     </div><!-- end sidebar-content -->
   </div><!-- end app-layout -->
 
-  <script src="js/nav.js?v=20261228a"></script>
+  <script src="js/nav.js?v=20261229a"></script>
   <script src="js/ticker.js?v=20261229a"></script>
   <script src="js/odds-source.js?v=20261205"></script>
   <script src="js/pick-card-header.js?v=20261226a"></script>
@@ -1945,10 +1945,11 @@
 
   <!-- Firebase -->
   <script type="module">
-    import { signUp, signIn, signInWithGoogle, logOut, onAuthChange, saveBet, loadBets, deleteBet, deleteAllBets } from './js/firebase.js?v=20261229b';
+    import { signUp, signIn, signInWithGoogle, resetPassword, logOut, onAuthChange, saveBet, loadBets, deleteBet, deleteAllBets } from './js/firebase.js?v=20261229c';
     window.orbSignUp   = signUp;
     window.orbSignIn   = signIn;
     window.orbSignInWithGoogle = signInWithGoogle;
+    window.orbResetPassword = resetPassword;
     window.orbSignOut  = logOut;
     window.orbSaveBet  = saveBet;
     window.orbLoadBets = loadBets;
