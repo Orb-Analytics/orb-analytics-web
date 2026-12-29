@@ -17,14 +17,16 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 ## Landing page
 
-`index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Enter site slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
+`index.html` is the predictions home with a full-viewport landing layer fixed on top of it. The predictions layout is sized to the viewport (`100vh` minus the nav), so the intro is an overlay on the same URL rather than a document section above that layout. Entering slides the layer up and the existing nav, sidebar, and predictions UI are already underneath. `predictions.html` is the same predictions UI without the intro.
+
+Entering needs an account. The main button says "Sign up or in" and opens the sign-in modal for signed-out visitors, and "Enter site" for signed-in ones. Every other page loads `js/gate.js` in its `<head>`, which sends signed-out visitors here and brings them back to that page after they sign in (`tests/gate.test.js` fails if a new page doesn't). `internal/tracker.html` keeps its own Limited Partner gate. The gate is a door, not a lock: the pick files under `/data` can still be opened directly.
 
 The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views; the odds ticker, the overall stats (ROI, picks given out, leagues), Enter site, Continue with Google and the FAQ sit below it.
 
-- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), with the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually; anyone can enter the site and see it.
-- **Dots** (no live picks): one dot for every past pick, win, loss or push, oldest first. Enter site opens Model History.
+- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), with the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
+- **Dots** (no live picks): one dot for every past pick, win, loss or push, oldest first. The main button opens Model History.
 
-The logo and "Data Driven Predictions" show until all three leagues' picks have loaded, or for 4 seconds. The pick loaders pass their picks and ESPN game info to `window.orbLandingPicks`, and `js/orb-roi-ticker.js` passes the past picks to `window.orbLandingHistory` (both in `js/landing/live-picks.js`). There is one odds ticker: it starts in the intro and moves under the site's top bar on Enter site.
+The logo and "Data Driven Predictions" show until all three leagues' picks have loaded, or for 4 seconds. The pick loaders pass their picks and ESPN game info to `window.orbLandingPicks`, and `js/orb-roi-ticker.js` passes the past picks to `window.orbLandingHistory` (both in `js/landing/live-picks.js`). There is one odds ticker: it starts in the intro and moves under the site's top bar on the way in.
 
 Continue with Google signs in through Firebase Auth (`signInWithGoogle` in `js/firebase.js`), the same account the sidebar's sign-in modal uses. `index.html` passes auth changes to the intro through `window.orbLandingAuth`.
 
@@ -86,8 +88,9 @@ Changes ship through a `dev` environment before reaching prod:
    `main` later.
 3. Test on the dev URL. Every page there carries a visible "DEV SITE" banner and a
    `noindex` header, injected at deploy time only (not present in the repo source),
-   and talks to a stubbed-out Firebase SDK — sign-in/bet-saving are intentionally
-   disabled there so dev never writes to the production Firestore/Auth project.
+   and talks to a stubbed-out Firebase SDK so dev never writes to the production
+   Firestore/Auth project: sign-in is pretend (any email and password work, no real
+   account is made) and bet-saving is disabled.
 4. When it's ready, open a PR **from `dev` into `main`**. Merging that is what
    actually ships to production (`firebase-hosting-merge.yml`, unchanged by any of
    this) and to GitHub Pages.

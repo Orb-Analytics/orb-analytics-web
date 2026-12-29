@@ -80,6 +80,12 @@
     e.style.setProperty('--home', home);
   }
 
+  // What the main button opens. js/landing/app.js words it for signed-in and signed-out visitors.
+  function setEnter(what) {
+    enter.dataset.shows = what;
+    if (global.orbEnterLabel) global.orbEnterLabel();
+  }
+
   const bySport = {};
   let shown = '';  // the games on screen; a refresh with the same ones changes only the text, so logos don't flicker
   function renderPicks(games) {
@@ -105,7 +111,7 @@
     small.forEach((g, i) => {
       tiles.children[i].querySelector('.tile-when').textContent = g.isLive ? `Live ${g.score}` : whenText(g.startTime).replace(/^Today /, '');
     });
-    enter.textContent = `Enter site to see ${games.length} live pick${games.length === 1 ? '' : 's'}`;
+    setEnter(`${games.length} live pick${games.length === 1 ? '' : 's'}`);
   }
 
   // One dot per pick, drawn as zero-length lines with round caps: three paths instead of a thousand circles.
@@ -142,7 +148,7 @@
     if (games.length) renderPicks(games);
     else {
       renderDots();
-      enter.textContent = 'Enter site to see past picks';
+      setEnter('past picks');
     }
   }
   setTimeout(() => { waited = true; render(); }, 4000);
@@ -157,9 +163,11 @@
   };
 
   // Enter site opens what the screen was about: today's picks for every league, or the past ones.
-  enter.addEventListener('click', () => {
+  // Continue with Google (js/landing/app.js) does the same.
+  global.orbLandingView = function () {
     global.switchSport('all');
     global.switchView(hero.dataset.view === 'dots' ? 'history' : 'today');
-  });
+  };
+  enter.addEventListener('click', global.orbLandingView);
   [nextGame, tiles].forEach(b => b.addEventListener('click', () => enter.click()));
 })(typeof window !== 'undefined' ? window : globalThis);
