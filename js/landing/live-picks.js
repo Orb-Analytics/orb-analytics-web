@@ -65,14 +65,15 @@
     e.append(...children);
     return e;
   }
-  function logo(g, side) {
+  // A team's logo with its abbreviation underneath.
+  function teamMark(g, side) {
     const team = g[side];
     const name = espnName(g.sport, team);
     const img = el('img');
-    img.alt = team;
-    img.addEventListener('error', () => img.replaceWith(el('b', '', team)));
+    img.alt = '';
+    img.addEventListener('error', () => img.remove());
     img.src = `https://a.espncdn.com/combiner/i?img=/i/teamlogos/${g.sport.toLowerCase()}/500/${name === 'ath' ? 'oak' : name}.png&h=320&w=320`;
-    return el('span', 'disc', img);
+    return el('span', 'team', el('span', 'disc', img), el('b', 'team-abbr', team));
   }
   function paint(e, g) {
     const [away, home] = OrbTeamColors.matchColors(g.sport, espnName(g.sport, g.away), espnName(g.sport, g.home));
@@ -96,9 +97,9 @@
     if (key !== shown) {
       shown = key;
       paint(hero, next);
-      nextGame.querySelector('.next-logos').replaceChildren(logo(next, 'away'), logo(next, 'home'));
+      nextGame.querySelector('.next-logos').replaceChildren(teamMark(next, 'away'), teamMark(next, 'home'));
       tiles.replaceChildren(...small.map(g => {
-        const tile = el('span', 'tile', logo(g, 'away'), el('span', 'tile-when'), logo(g, 'home'));
+        const tile = el('span', 'tile', teamMark(g, 'away'), el('span', 'tile-when'), teamMark(g, 'home'));
         paint(tile, g);
         return tile;
       }));

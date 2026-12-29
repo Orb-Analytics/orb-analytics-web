@@ -23,7 +23,7 @@ Entering needs an account. The main button says "Sign up or in" and opens the si
 
 The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views; the odds ticker, the overall stats (ROI, picks given out, leagues), Enter site, Continue with Google and the FAQ sit below it.
 
-- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), with the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
+- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), logos with abbreviations underneath, and the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
 - **Dots** (no live picks): one dot for every past pick, win, loss or push, oldest first. The main button opens Model History.
 
 The logo and "Data Driven Predictions" show until all three leagues' picks have loaded, or for 4 seconds. The pick loaders pass their picks and ESPN game info to `window.orbLandingPicks`, and `js/orb-roi-ticker.js` passes the past picks to `window.orbLandingHistory` (both in `js/landing/live-picks.js`). There is one odds ticker: it starts in the intro and moves under the site's top bar on the way in.
