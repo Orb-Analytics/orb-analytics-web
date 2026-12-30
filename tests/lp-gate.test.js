@@ -23,7 +23,7 @@ check('nav still links Bankroll Portfolio', nav.includes("href: 'internal/tracke
 const visibleNav = [...nav.matchAll(/\{ href: '([^']+)',\s+label: '([^']+)'/g)]
   .map((m) => m[2])
   .filter((label) => !['Bet Tracker', 'Feed', 'Settings'].includes(label));
-check('main nav order', JSON.stringify(visibleNav.slice(0, 6)) === JSON.stringify(['Predictions', 'Snapshot Analysis', 'Stats', 'Scoreboard', 'Bankroll Portfolio', 'About Us']));
+check('main nav order', JSON.stringify(visibleNav.slice(0, 7)) === JSON.stringify(['Predictions', 'Snapshot Analysis', 'Stats', 'Scoreboard', 'Bankroll Portfolio', 'Orb Packs', 'About Us']));
 check('About Us is back in the main nav list', nav.includes("{ href: 'about.html'") && !nav.includes('sidebar-about'));
 check('Bankroll Portfolio uses default Firebase app', firebase.includes("a.name === '[DEFAULT]'") && !firebase.includes("orb-internal"));
 check('Bankroll Portfolio syncs sidebar auth helpers', firebase.includes('window.orbSignOut') && firebase.includes('window.updateAuthUI') && firebase.includes('syncSiteAuth'));
@@ -37,7 +37,7 @@ check('inline CSS hides portfolio before stylesheet load', html.includes('#portf
 check('tracker.js unlocks only on live staff status', js.includes("detail.status === 'live'") && js.includes('setPortfolioVisible(true)'));
 check('sign-out clears portfolio state', js.includes('function clearPortfolio') && firebase.includes("state.status = 'signed-out'"));
 check('allowlist stays in Firestore, not hardcoded emails', firebase.includes("staff_emails") && !/@[a-z0-9.-]+\.[a-z]{2,}/i.test(html + js + firebase.replace(/firebasejs\/[0-9.]+/g, '')));
-check('cache-busting query strings bumped', html.includes('tracker.css?v=20261223b') && html.includes('tracker.js?v=20261223b') && html.includes('firebase-internal.js?v=20261229a') && html.includes('nav.js?v=20261229a') && html.includes('style.css?v=20261224d'));
+check('cache-busting query strings bumped', html.includes('tracker.css?v=20261223b') && html.includes('tracker.js?v=20261223b') && html.includes('firebase-internal.js?v=20261229a') && html.includes('nav.js?v=20261230a') && html.includes('style.css?v=20261224d'));
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

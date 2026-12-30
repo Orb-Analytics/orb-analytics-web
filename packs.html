@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-TQ5X32C3');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Rip packs of Orb player cards and fill your binder." />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0612" />
+  <title>Orb Packs · Orb Analytics</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <script src="js/gate.js?v=20261229c"></script>
+  <script>
+    // Before first paint: the theme picked in Orb Packs, else the one picked on the rest of the site, else the device's.
+    try {
+      var theme = [localStorage.getItem('orb-packs:theme'), localStorage.getItem('orb-theme')]
+        .find(function (t) { return t === 'light' || t === 'dark'; });
+      if (theme) document.documentElement.dataset.theme = theme;
+    } catch (e) {}
+  </script>
+  <!-- Orb Packs has its own full-page styles, so css/style.css and js/nav.js stay off this page. -->
+  <link rel="stylesheet" href="assets/packs/app.css?v=20261230a" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TQ5X32C3"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <div id="root"></div>
+  <script type="module" src="assets/packs/app.js?v=20261230a"></script>
+</body>
+</html>
