@@ -107,10 +107,27 @@ const pick = (away, home, side, spread, line, more = {}) => ({ away_team: away, 
   }
   assert.deepEqual((await get('/2.png/')).body, second);
 
+  // League tables: their own picks only, two different screens, and a message when there are none.
+  const [t1, t2, none] = [await get('/nfl-1.png'), await get('/nfl-2.png'), await get('/nba-1.png')].map(r => r.body);
+  assert.equal(new Set([t1, t2, none, first].map(b => b.toString('hex'))).size, 4);
+  assert.deepEqual((await get('/NFL-1.png/')).body, t1);
+  assert.deepEqual((await get('/nfl.png')).body, t1);
+  const color = (px, x, y) => [...px.subarray((y * 64 + x) * 3, (y * 64 + x) * 3 + 3)].join();
+  const scoreColor = p => { // the last lit dot on the only row, under the league title
+    const px = g.drawTable('NFL', [p], 1);
+    for (let x = 63; x > 32; x--) for (let y = 7; y < 12; y++) if (color(px, x, y) !== '0,0,0') return color(px, x, y);
+  };
+  assert.equal(scoreColor(g.toPick('NFL', nfl, inGame(), now)), '0,220,90');                   // 17-20 at +4.5
+  assert.equal(scoreColor(g.toPick('NFL', nfl, inGame({ score: [17, 24] }), now)), '255,70,60');
+  p = g.toPick('NFL', pick('DET', 'CHI', 'CHI', -4.5, -110), inGame(), now);
+  assert.deepEqual([p.mine, p.margin], ['20-17', -1.5]);
+
   // Every team the feeds have used has a logo, so a renamed one shows up here.
   const src = fs.readFileSync(file, 'utf8');
   const logos = JSON.parse(/^const LOGOS = (.*);$/m.exec(src)[1]);
+  const colors = JSON.parse(/^const COLORS = (.*);$/m.exec(src)[1]);
   assert.equal(Object.keys(logos).length, 92);
+  assert.deepEqual(Object.keys(colors).sort(), Object.keys(logos).sort());
   for (const league of ['NFL', 'NBA', 'MLB']) {
     const dir = path.join(__dirname, '../data', league.toLowerCase());
     const teams = ['predictions.json', 'predictions_history.json']
