@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <link rel="stylesheet" href="css/ledger.css?v=20261223b" />
   <link rel="stylesheet" href="css/model-history.css?v=20261223b" />
-  <link rel="stylesheet" href="css/landing.css?v=20270101g" />
+  <link rel="stylesheet" href="css/landing.css?v=20270101i" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -558,13 +558,13 @@
       <div id="landingTicker"></div><!-- js/ticker.js puts the odds ticker here until the visitor enters -->
       <div class="landing-low">
         <div class="low-panels">
-          <section class="low-panel is-picks" aria-labelledby="lowPicks" hidden>
-            <h2 class="low-eyebrow" id="lowPicks">Upcoming picks</h2>
-            <button type="button" class="landing-tiles" id="landingPicks"></button>
-          </section>
           <section class="low-panel is-record" aria-labelledby="lowRecord">
             <h2 class="low-eyebrow" id="lowRecord">Model record</h2>
             <div class="landing-stats" data-orb-stats-mount></div>
+          </section>
+          <section class="low-panel is-picks" aria-labelledby="lowPicks" hidden>
+            <h2 class="low-eyebrow" id="lowPicks">Upcoming picks</h2>
+            <button type="button" class="landing-tiles" id="landingPicks"></button>
           </section>
           <section class="low-panel is-access" aria-labelledby="lowAccess">
             <h2 class="low-eyebrow" id="lowAccess">Get access</h2>
@@ -573,8 +573,8 @@
               <div class="cta-block">
                 <div data-google-slot></div>
               </div>
+              <p class="g-notice" role="status" hidden></p>
             </div>
-            <p class="g-notice" role="status" hidden></p>
           </section>
         </div>
         <button type="button" class="landing-faq-btn is-low" data-faq-toggle aria-expanded="false" aria-controls="faq">FAQ</button>

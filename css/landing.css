@@ -21,10 +21,11 @@
   --land-google-bg: #fff;
   --land-google-ink: #1f1f1f;
   --land-stage: #fff;
-  --land-panel: rgba(255, 255, 255, 0.72);
+  --land-panel: rgba(255, 255, 255, 0.6);
   --land-panel-line: #E2DEEC;
   --land-tile: #fff;
   --land-edge: #fff;
+  --land-strip-gems: rgba(122, 78, 190, 0.11);
   --land-stage-ink: #15101F;
   --land-stage-line: #CFCBE0;
   --land-gems: 0.14;
@@ -57,7 +58,8 @@ body.dark .landing-layer {
   --land-stage: var(--bg);
   --land-panel: rgba(255, 255, 255, 0.035);
   --land-panel-line: #2E2A38;
-  --land-tile: rgba(255, 255, 255, 0.05);
+  --land-tile: #1F1E23;
+  --land-strip-gems: rgba(255, 255, 255, 0.042);
   --land-edge: rgba(255, 255, 255, 0.06);
   --land-stage-ink: #F5F1FB;
   --land-stage-line: #4A4458;
@@ -106,7 +108,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 /* Before the picks load. */
 .landing-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
 .landing-wait h1 { margin: 0; font-size: clamp(32px, 4vw, 52px); }
-.landing-wait h1, .next-when, .dots-text h2, .tile-more b { font-family: "DM Sans", sans-serif; font-style: italic; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.landing-wait h1, .next-when, .dots-text h2, .orb-stat-value, .tile-more b { font-family: "DM Sans", sans-serif; font-style: italic; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 /* Afterwards the headline stays for screen readers only. */
 .landing-hero:not([data-view="loading"]) .landing-wait { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -180,8 +182,8 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 .disc img { width: 68%; height: 68%; object-fit: contain; }
 
 /* The other picks: small cards split down the middle like the big game. */
-.landing-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; height: var(--row); }
-.tile { --disc: 36px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--land-panel-line); border-radius: 12px; background: var(--land-tile); color: var(--land-stage-ink); }
+.landing-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.tile { --disc: 36px; overflow: hidden; }
 .tile-sides {
   flex: 1;
   display: grid;
@@ -201,8 +203,6 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 .tile-pick i { width: 42px; height: 8px; border-radius: 3px; background: currentColor; opacity: 0.55; filter: blur(3px); }
 .tile-pick svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .is-single .tile { --disc: 42px; }
-.tile-more { align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--land-muted); }
-.tile-more b { font-size: 28px; color: var(--land-stage-ink); }
 
 /* No live picks: one dot per past pick. */
 .landing-dots { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 56px; align-items: center; }
@@ -219,45 +219,53 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 .is-push { --dot: var(--land-push); }
 .dots-wall path { stroke: var(--dot); }
 
-.landing-layer .odds-ticker { position: static; }
+.landing-layer .odds-ticker { position: static; background: var(--land-stage); border-color: var(--land-panel-line); }
 
-/* Three panels (upcoming picks, model record, get access), then the FAQ, small print and social links.
-   --row is the height of every panel's content, so tiles, stats and buttons start and end on the same lines. */
+/* Three panels (model record, upcoming picks, get access), then the FAQ, small print and social links.
+   Every panel is the same surface holding the same tiles; --row is the height of a tile. */
 .landing-low {
   --row: 124px;
+  isolation: isolate;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 24px max(48px, env(safe-area-inset-right), 50% - 640px) max(20px, env(safe-area-inset-bottom)) max(48px, env(safe-area-inset-left), 50% - 640px);
+  background: linear-gradient(var(--land-stage), var(--land-low) 120px);
 }
-.low-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) 324px; gap: 16px; }
-.low-panels:has(.is-picks[hidden]) { grid-template-columns: minmax(0, 1fr) 324px; }
-.low-panel { position: relative; isolation: isolate; min-width: 0; padding: 0 16px 16px; border: 1px solid var(--land-panel-line); border-radius: 16px; background: var(--land-panel); box-shadow: inset 0 1px 0 var(--land-edge); }
-.low-panel[hidden] { display: none; }
-.low-eyebrow { margin: 0 0 14px; padding: 11px 0 10px; border-bottom: 1px solid var(--land-panel-line); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.12em; text-transform: uppercase; color: var(--land-muted); }
-/* The strip's only diamond texture. */
-.is-record::before {
+/* The strip's only diamonds: one layer behind all the panels, edge to edge. It mirrors the hero's, so the same columns
+   shrink away from the ticker on both sides. Don't add diamonds to a panel. */
+.low-panels::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -24px -100vw -32px;
   z-index: -1;
-  border-radius: inherit;
-  background: var(--purple-600);
-  opacity: 0.1;
-  -webkit-mask: url(../assets/landing/diamonds.svg) 50% 100% / 14px auto repeat-x;
-  mask: url(../assets/landing/diamonds.svg) 50% 100% / 14px auto repeat-x;
+  pointer-events: none;
+  transform: scaleY(-1);
+  background: linear-gradient(0deg, transparent, var(--land-strip-gems) 20% 50%, transparent);
+  -webkit-mask: url(../assets/landing/diamonds.svg) 50% 100% / var(--gem, 28px) auto repeat-x;
+  mask: url(../assets/landing/diamonds.svg) 50% 100% / var(--gem, 28px) auto repeat-x;
 }
-.landing-stats { height: var(--row); }
-.landing-stats:empty { visibility: hidden; }
-.orb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; height: 100%; color: inherit; text-decoration: none; }
-.orb-stat { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 0 12px; border: 1px solid var(--land-panel-line); border-radius: 12px; background: var(--land-tile); }
-.orb-stat-value { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--land-stage-ink); }
+.low-panels { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 324px; gap: 16px; }
+.low-panels:has(.is-picks[hidden]) { grid-template-columns: minmax(0, 1fr) 324px; }
+.low-panel { min-width: 0; display: flex; flex-direction: column; padding: 0 16px 16px; border: 1px solid var(--land-panel-line); border-radius: 16px; background: var(--land-panel); box-shadow: inset 0 1px 0 var(--land-edge); }
+.low-panel[hidden] { display: none; }
+.low-eyebrow { margin: 0 0 14px; padding: 11px 0 10px; border-bottom: 1px solid var(--land-panel-line); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.12em; text-transform: uppercase; color: var(--land-muted); }
+.landing-stats, .landing-tiles, .landing-actions { flex: 1 0 auto; min-height: var(--row); }
+
+/* One tile for stats, picks, "+N more" and the buttons. */
+.orb-stat, .tile, .landing-actions { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--land-panel-line); border-radius: 12px; background: var(--land-tile); color: var(--land-stage-ink); }
+.orb-stat, .tile-more { align-items: center; justify-content: center; gap: 6px; }
+.orb-stat-value, .tile-more b { font-size: 26px; white-space: nowrap; color: var(--land-stage-ink); }
+.orb-stat-label, .tile-more { font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap; color: var(--land-muted); }
 .orb-stat-value.is-up { color: var(--land-up); }
 .orb-stat-value.is-down { color: var(--red); }
-.orb-stat-label { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--land-muted); white-space: nowrap; }
+.landing-stats { display: grid; }
+.landing-stats:empty { visibility: hidden; }
+.orb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; color: inherit; text-decoration: none; }
 .orb-stats:hover .orb-stat-label { color: var(--land-note); }
-.landing-actions { display: flex; flex-direction: column; gap: 12px; min-height: var(--row); }
-.enter-site, .g-btn { width: 100%; height: 56px; padding: 0 16px; border-radius: var(--radius-pill); font-family: var(--font-body), Inter, sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.landing-actions { justify-content: center; gap: 8px; padding: 10px; }
+.enter-site, .g-btn { width: 100%; height: 47px; padding: 0 16px; border-radius: var(--radius-pill); font-family: var(--font-body), Inter, sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .enter-site { border: 0; background: var(--land-purple); color: var(--land-on-purple); transition: background 0.2s ease; }
 .enter-site:hover { background: var(--land-purple-hover); }
 .g-btn { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; border: 1px solid var(--land-line); background: var(--land-google-bg); color: var(--land-google-ink); }
@@ -266,13 +274,14 @@ body.dark .landing-theme-btn .is-sun { display: block; }
 .cta-block[hidden], .google-signed[hidden] { display: none; }
 .google-signed { margin: 0; text-align: center; font-size: 13px; color: var(--land-muted); overflow-wrap: anywhere; }
 .g-notice {
-  margin: 12px 0 0;
-  font-size: 13.5px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--land-note);
   background: var(--land-notice-bg);
   border: 1px solid var(--land-notice-line);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  border-radius: 8px;
+  padding: 8px 12px;
 }
 .g-notice[hidden] { display: none; }
 .g-notice code { background: var(--land-bg); color: var(--land-text); border: 1px solid var(--land-line); padding: 1px 6px; border-radius: var(--radius-sm); font-size: 12.5px; }
@@ -340,11 +349,17 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   .landing-dots { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); column-gap: 40px; }
 }
 
-/* Too narrow for three panels in a row: the record goes underneath. */
 @media (min-width: 769px) and (max-width: 1239px) {
-  .low-panels { grid-template-columns: minmax(0, 1fr) 324px; }
-  .low-panels:not(:has(.is-picks[hidden])) .is-record { grid-row: 2; grid-column: 1 / -1; }
-  .low-panels:not(:has(.is-picks[hidden])) .landing-stats { --row: 84px; }
+  .orb-stat-value, .tile-more b { font-size: 20px; }
+  .orb-stat-label, .tile-more { font-size: 11px; }
+}
+/* Too narrow for three panels in a row: getting in comes first, as on a phone, with the buttons side by side. */
+@media (min-width: 769px) and (max-width: 1119px) {
+  .low-panels:not(:has(.is-picks[hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .low-panels:not(:has(.is-picks[hidden])) .is-access { order: -1; grid-column: 1 / -1; }
+  .low-panels:not(:has(.is-picks[hidden])) .landing-actions { --row: 0; flex-flow: row wrap; align-items: center; }
+  .low-panels:not(:has(.is-picks[hidden])) .landing-actions > :not(.g-notice) { flex: 1 1 0; }
+  .low-panels:not(:has(.is-picks[hidden])) .g-notice { flex: 1 0 100%; }
 }
 
 /* Phone. */
@@ -359,7 +374,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   [data-view="picks"] .landing-field { --art: min(240px, 62vw); --art-top: calc(max(22px, env(safe-area-inset-top)) + 38px); }
   [data-view="picks"] .nav-logo-text { color: var(--land-stage-ink); }
   [data-view="picks"] .nav-logo-accent { color: var(--land-note); }
-  .next-art { --floor: linear-gradient(#000 60%, transparent 98%); --time-shade: none; --gem: 20px; inset: var(--art-top) 0 auto; height: var(--art); }
+  .next-art { --floor: linear-gradient(#000 60%, transparent 98%); --time-shade: none; --gem: 26px; inset: var(--art-top) 0 auto; height: var(--art); }
   .card-logo { top: -6%; height: 84%; }
   .is-away .card-logo { left: -28%; }
   .is-home .card-logo { right: -28%; }
@@ -388,29 +403,27 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   .dots-wall svg { max-width: 460px; max-height: none; margin: 0 auto; }
   .dots-key { margin: 0; font-size: 13px; }
 
-  .landing-low { gap: 12px; padding: 14px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .landing-low { --row: 110px; --gem: 26px; gap: 12px; padding: 14px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .low-panels, .low-panels:has(.is-picks[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .low-panel { padding: 0 14px 14px; }
   .low-eyebrow { margin-bottom: 12px; }
   .is-access { order: -1; } /* the way in comes first on a phone */
-  .landing-actions { gap: 10px; min-height: 0; }
-  .enter-site, .g-btn { height: 50px; }
-  .landing-stats { --row: 76px; }
-  .orb-stat { padding: 0 8px; }
-  .orb-stat-value { font-size: 17.5px; }
-  .orb-stat-label { font-size: 10.5px; }
+  .enter-site, .g-btn { height: 48px; }
+  .landing-actions { min-height: 0; }
+  .orb-stat-value, .tile-more b { font-size: 20px; }
+  .orb-stat-label, .tile-more { font-size: 11px; }
   .landing-faq-btn.is-low { display: block; align-self: center; padding: 0 16px; }
   .low-foot { flex-direction: column; align-items: stretch; }
   .landing-low .nav-social { justify-content: center; gap: 0.6rem; }
   .landing-low .nav-social a[class] { width: 48px; height: 44px; justify-content: center; }
 }
 @media (max-width: 359px) {
-  .orb-stats { gap: 6px; }
-  .orb-stat { padding: 0 5px; }
-  .orb-stat-value { font-size: 14.5px; }
-  .orb-stat-label { font-size: 9px; letter-spacing: -0.01em; }
+  .orb-stats, .landing-tiles { gap: 6px; }
+  .orb-stat-value, .tile-more b { font-size: 17px; }
+  .orb-stat-label, .tile-more { font-size: 9.5px; letter-spacing: -0.01em; }
   .tile { --disc: 32px; }
-  .enter-site, .g-btn { padding: 0 10px; font-size: 15px; }
+  .tile-when { font-size: 11.5px; }
+  .enter-site, .g-btn { padding: 0 8px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
