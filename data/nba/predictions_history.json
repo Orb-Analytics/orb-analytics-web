@@ -1,14 +1,14 @@
 {
   "model": "NBA",
-  "generated_at": "2026-12-31T14:07:31+00:00",
+  "generated_at": "2027-01-01T14:06:31+00:00",
   "version": "nba-m1-open-v1",
   "summary": {
-    "wins": 157,
-    "losses": 128,
+    "wins": 158,
+    "losses": 129,
     "win_rate": 55.1,
-    "total_units": 25.07,
-    "total_picks": 285,
-    "mean_clv": 0.209,
+    "total_units": 25.02,
+    "total_picks": 287,
+    "mean_clv": 0.205,
     "by_model": {
       "nba-legacy-v1": {
         "wins": 107,
@@ -18,12 +18,12 @@
         "total_picks": 199
       },
       "nba-m1-open-v1": {
-        "wins": 50,
-        "losses": 36,
-        "win_rate": 58.1,
-        "total_units": 12.93,
-        "total_picks": 86,
-        "mean_clv": 0.209
+        "wins": 51,
+        "losses": 37,
+        "win_rate": 58.0,
+        "total_units": 12.88,
+        "total_picks": 88,
+        "mean_clv": 0.205
       }
     }
   },
@@ -5440,6 +5440,44 @@
       "units": -1.0,
       "home_score": 115,
       "away_score": 97,
+      "clv": -1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718398,
+      "date": "2026-12-31",
+      "season": "2026-27",
+      "home_team": "ATL",
+      "away_team": "MIL",
+      "pick": "ATL",
+      "line": -106.0,
+      "spread": -10.5,
+      "is_favorite": true,
+      "edge": 0.0068,
+      "edge_points": 1.074,
+      "result": "Win",
+      "units": 0.9434,
+      "home_score": 128,
+      "away_score": 111,
+      "clv": 1.0,
+      "model": "nba-m1-open-v1"
+    },
+    {
+      "game_id": 21718401,
+      "date": "2026-12-31",
+      "season": "2026-27",
+      "home_team": "MIN",
+      "away_team": "DEN",
+      "pick": "MIN",
+      "line": 106.0,
+      "spread": 1.5,
+      "is_favorite": false,
+      "edge": 0.0173,
+      "edge_points": 1.094,
+      "result": "Loss",
+      "units": -1.0,
+      "home_score": 114,
+      "away_score": 123,
       "clv": -1.0,
       "model": "nba-m1-open-v1"
     }
