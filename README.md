@@ -21,9 +21,9 @@ The official Orb Analytics platform — live scores, bet tracking, ML prediction
 
 Entering needs an account. The main button says "Sign up or in" and opens the sign-in modal for signed-out visitors, and "Enter site" for signed-in ones. The modal's "Forgot password?" has Firebase email a reset link. Every other page loads `js/gate.js` in its `<head>`, which sends signed-out visitors here and brings them back to that page after they sign in (`tests/gate.test.js` fails if a new page doesn't). `internal/tracker.html` keeps its own Limited Partner gate. The gate is a door, not a lock: the pick files under `/data` can still be opened directly.
 
-The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views; the odds ticker, the overall stats (ROI, picks given out, leagues), Enter site, Continue with Google and the FAQ sit below it.
+The layer uses the site's brand (DM Sans italic headlines, Inter, purple `#9A29E9`) in light and dark. The top half is one of two views. Under it are the odds ticker, then three panels: Model record (ROI, picks given out, leagues), Upcoming picks (hidden when there are none) and Get access (Enter site, Continue with Google), with the FAQ below. They share one panel style and one tile style. Where they don't fit in a row (under 1120px), Get access comes first.
 
-- **Next game up** (there are live picks): the next game with a pick, on its two teams' colors (`js/landing/team-colors.js`), logos with abbreviations underneath, and the start time or the live score. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
+- **Next game up** (there are live picks): the next game with a pick. Each team's side is drawn like an Orb Pack card: from back to front, its logo's exact color (`js/landing/team-colors.js`), the logo faded and cropped, one diamond overlay, a dark wash, its featured player with one holo sheen, and a name plate. The sides meet at a straight line down the middle, with the Orb logo on it, the start time or live score above and the hidden pick below (on phones, both below). Featured players are listed by hand in `js/landing/featured-players.js`, with cutouts in `assets/landing/players/`; a team without one shows its logo. Other games with a pick are small tiles, three at most, then "+N more picks". The pick itself is hidden, but only visually.
 - **Dots** (no live picks): one dot for every past pick, win, loss or push, oldest first. The main button opens Model History.
 
 The logo and "Data Driven Predictions" show until all three leagues' picks have loaded, or for 4 seconds. The pick loaders pass their picks and ESPN game info to `window.orbLandingPicks`, and `js/orb-roi-ticker.js` passes the past picks to `window.orbLandingHistory` (both in `js/landing/live-picks.js`). There is one odds ticker: it starts in the intro and moves under the site's top bar on the way in.
@@ -33,8 +33,9 @@ Continue with Google signs in through Firebase Auth (`signInWithGoogle` in `js/f
 Landing files:
 
 - `css/landing.css` (scoped to `.landing-layer`)
-- `js/landing/` (`app.js`, `live-picks.js`, `team-colors.js`; `hero.js`, `solid.js` and `mini-orb.js` drew the earlier particle orb and are no longer loaded)
-- `assets/landing/` (for the earlier orb, no longer loaded: logo particle data, solid textures, vendored three.js)
+- `js/landing/` (`app.js`, `live-picks.js`, `team-colors.js`, `featured-players.js`; `hero.js`, `solid.js` and `mini-orb.js` drew the earlier particle orb and are no longer loaded)
+- `assets/landing/players/` (player cutouts) and `assets/landing/diamonds.svg` (the cards' diamond overlay)
+- the rest of `assets/landing/` (for the earlier orb, no longer loaded: logo particle data, solid textures, vendored three.js)
 - `scripts/landing/` regenerates the logo and solid textures
 
 There is no build step. From the repo root:

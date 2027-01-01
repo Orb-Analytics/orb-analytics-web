@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/ticker.css?v=20261228b" />
   <link rel="stylesheet" href="css/ledger.css?v=20261223b" />
   <link rel="stylesheet" href="css/model-history.css?v=20261223b" />
-  <link rel="stylesheet" href="css/landing.css?v=20261229d" />
+  <link rel="stylesheet" href="css/landing.css?v=20270101j" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     /* ── Two-column layout ───────────────────────────────────── */
@@ -526,6 +526,7 @@
     <!-- data-view: "loading", then "picks" (next game with a pick) or "dots" (no live picks). See js/landing/live-picks.js. -->
     <section class="landing-hero" id="top" data-view="loading">
       <div class="landing-field">
+        <div class="next-art" id="nextArt" aria-hidden="true" hidden></div>
         <div class="landing-top">
           <a class="nav-wordmark landing-lockup" href="index.html" aria-label="Orb Analytics Home">
             <span class="nav-logo-text">Orbanalytics<span class="nav-logo-accent">.limited</span></span>
@@ -543,8 +544,9 @@
           <h1>Data Driven Predictions</h1>
         </div>
         <button type="button" class="next-game" id="nextGame" hidden>
+          <img class="next-orb" src="assets/logo.png" width="400" height="400" alt="" />
           <span class="next-text"><span class="next-label"></span><span class="next-when"></span></span>
-          <span class="next-logos"></span>
+          <span class="next-teams"></span>
           <span class="next-pick">Our pick <i aria-hidden="true"></i><svg viewBox="0 0 24 24" role="img" aria-label="hidden until you enter the site"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
         </button>
         <div class="landing-dots" id="landingDots" hidden>
@@ -555,16 +557,27 @@
       </div>
       <div id="landingTicker"></div><!-- js/ticker.js puts the odds ticker here until the visitor enters -->
       <div class="landing-low">
-        <button type="button" class="landing-tiles" id="landingPicks" hidden></button>
-        <div class="landing-stats" data-orb-stats-mount></div>
-        <div class="landing-actions">
-          <button type="button" class="enter-site" id="enterSite">Sign up or in</button>
-          <div class="cta-block">
-            <div data-google-slot></div>
-          </div>
-          <button type="button" class="landing-faq-btn" data-faq-toggle aria-expanded="false" aria-controls="faq">FAQ</button>
+        <div class="low-panels">
+          <section class="low-panel is-record" aria-labelledby="lowRecord">
+            <h2 class="low-eyebrow" id="lowRecord">Model record</h2>
+            <div class="landing-stats" data-orb-stats-mount></div>
+          </section>
+          <section class="low-panel is-picks" aria-labelledby="lowPicks" hidden>
+            <h2 class="low-eyebrow" id="lowPicks">Upcoming picks</h2>
+            <button type="button" class="landing-tiles" id="landingPicks"></button>
+          </section>
+          <section class="low-panel is-access" aria-labelledby="lowAccess">
+            <h2 class="low-eyebrow" id="lowAccess">Get access</h2>
+            <div class="landing-actions">
+              <button type="button" class="enter-site" id="enterSite">Sign up or in</button>
+              <div class="cta-block">
+                <div data-google-slot></div>
+              </div>
+              <p class="g-notice" role="status" hidden></p>
+            </div>
+          </section>
         </div>
-        <p class="g-notice" role="status" hidden></p>
+        <button type="button" class="landing-faq-btn is-low" data-faq-toggle aria-expanded="false" aria-controls="faq">FAQ</button>
         <div class="landing-faq" id="faq" hidden>
       <div class="faq" id="faqList">
         <div class="faq-item">
@@ -589,8 +602,10 @@
         </div>
       </div>
         </div>
-        <p class="landing-legal">For informational purposes only. Not financial advice. 21+. Past performance does not predict future results. Gambling problem? Call <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
-        <nav class="nav-social" id="landing-social" aria-label="Social"></nav>
+        <div class="low-foot">
+          <p class="landing-legal">For informational purposes only. Not financial advice. 21+. Past performance does not predict future results. Gambling problem? Call <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
+          <nav class="nav-social" id="landing-social" aria-label="Social"></nav>
+        </div>
       </div>
     </section>
   </div>
@@ -874,8 +889,9 @@
   <script src="js/odds-source.js?v=20261205"></script>
   <script src="js/pick-card-header.js?v=20261226a"></script>
   <script src="js/ats-record.js?v=20261221b"></script>
-  <script src="js/landing/team-colors.js?v=20261229a"></script>
-  <script src="js/landing/live-picks.js?v=20261229d"></script>
+  <script src="js/landing/team-colors.js?v=20270101b"></script>
+  <script src="js/landing/featured-players.js?v=20270101a"></script>
+  <script src="js/landing/live-picks.js?v=20270101c"></script>
   <script src="js/nfl-picks.js?v=20261228a"></script>
   <script src="js/nba-picks.js?v=20261228a"></script>
   <script src="internal/teams.js?v=20261223b"></script>
