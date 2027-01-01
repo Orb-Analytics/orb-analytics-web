@@ -1,8 +1,11 @@
 // Run with: node tests/landing-picks.test.js
 process.env.TZ = 'America/Los_Angeles';
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { whenText, liveGames, resultsInOrder, espnName } = require('../js/landing/live-picks.js');
-const { TEAMS, MIN_GAP, gap, matchColors } = require('../js/landing/team-colors.js');
+const { TEAMS, LOGOS, MIN_GAP, gap, matchColors, logoColor, inkOn } = require('../js/landing/team-colors.js');
+const { PLAYERS, featuredPlayer } = require('../js/landing/featured-players.js');
 
 const now = new Date('2026-12-28T20:00:00Z'); // Monday noon Pacific
 const text = iso => whenText(iso, now).replace(/\u202f/g, ' ');
@@ -44,4 +47,25 @@ for (const [sport, count] of [['NFL', 32], ['NBA', 30], ['MLB', 30]]) {
   }));
 }
 assert(TEAMS.NBA[espnName('NBA', 'GSW')] && TEAMS.NFL[espnName('NFL', 'WAS')] && TEAMS.MLB[espnName('MLB', 'CWS')]);
+
+// The big game's sides: every team has its logo's color, and the name plate's text reads on it (3:1, large bold text).
+const lumOf = hash => lum(hash === '#fff' ? 'ffffff' : hash.slice(1));
+for (const sport of Object.keys(TEAMS)) {
+  assert.deepEqual(Object.keys(LOGOS[sport]).sort(), Object.keys(TEAMS[sport]).sort());
+  Object.keys(LOGOS[sport]).forEach(t => {
+    const [a, b] = [lumOf(logoColor(sport, t)), lumOf(inkOn(logoColor(sport, t)))].sort((x, y) => y - x);
+    assert((a + 0.05) / (b + 0.05) >= 3, `${sport} ${t} name plate`);
+  });
+}
+assert.equal(logoColor('NBA', 'nope'), '#3C0183');
+
+// Featured players are listed under real teams and their images exist. Anyone else gets the team logo.
+for (const [sport, teams] of Object.entries(PLAYERS)) {
+  for (const t of Object.keys(teams)) {
+    const { name, src } = featuredPlayer(sport, t);
+    assert(TEAMS[sport][t] && name, `${sport} ${t}`);
+    assert(fs.existsSync(path.join(__dirname, '..', src)), src);
+  }
+}
+assert.equal(featuredPlayer('NBA', 'nope'), null);
 console.log('landing-picks: all checks passed');
