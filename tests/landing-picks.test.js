@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { whenText, liveGames, resultsInOrder, espnName } = require('../js/landing/live-picks.js');
-const { TEAMS, LOGOS, MIN_GAP, gap, matchColors, logoColor, inkOn } = require('../js/landing/team-colors.js');
+const { LOGOS, logoColor, inkOn } = require('../js/landing/team-colors.js');
 const { PLAYERS, featuredPlayer } = require('../js/landing/featured-players.js');
 
 const now = new Date('2026-12-28T20:00:00Z'); // Monday noon Pacific
@@ -33,37 +33,28 @@ assert.deepEqual(resultsInOrder([
   { date: '2026-04-07', result: 'Win' }, { date: '9/17/2023', result: 'Loss' }, { date: '12/1/2025', result: 'Push' }, { date: '2026-12-29', result: null },
 ]), ['Loss', 'Push', 'Win']);
 
-// Every matchup gets two colors that can be told apart, and white text reads on all of them.
 const lum = hex => [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
   const v = parseInt(hex.slice(i * 2, i * 2 + 2), 16) / 255;
   return sum + w * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 }, 0);
-for (const [sport, count] of [['NFL', 32], ['NBA', 30], ['MLB', 30]]) {
-  const teams = Object.keys(TEAMS[sport]);
-  assert.equal(teams.length, count);
-  teams.forEach(t => TEAMS[sport][t].split(' ').forEach(hex => assert(1.05 / (lum(hex) + 0.05) >= 4.5, `${sport} ${t} ${hex}`)));
-  teams.forEach(a => teams.forEach(h => {
-    if (a !== h) assert(gap(...matchColors(sport, a, h).map(c => c.slice(1))) >= MIN_GAP, `${sport} ${a} @ ${h}`);
-  }));
-}
-assert(TEAMS.NBA[espnName('NBA', 'GSW')] && TEAMS.NFL[espnName('NFL', 'WAS')] && TEAMS.MLB[espnName('MLB', 'CWS')]);
-
-// The big game's sides: every team has its logo's color, and the name plate's text reads on it (3:1, large bold text).
 const lumOf = hash => lum(hash === '#fff' ? 'ffffff' : hash.slice(1));
-for (const sport of Object.keys(TEAMS)) {
-  assert.deepEqual(Object.keys(LOGOS[sport]).sort(), Object.keys(TEAMS[sport]).sort());
-  Object.keys(LOGOS[sport]).forEach(t => {
+// Every team has its logo's color, and the name plate's text reads on it (3:1, large bold text).
+for (const [sport, count] of [['NFL', 32], ['NBA', 30], ['MLB', 30]]) {
+  const teams = Object.keys(LOGOS[sport]);
+  assert.equal(teams.length, count);
+  teams.forEach(t => {
     const [a, b] = [lumOf(logoColor(sport, t)), lumOf(inkOn(logoColor(sport, t)))].sort((x, y) => y - x);
     assert((a + 0.05) / (b + 0.05) >= 3, `${sport} ${t} name plate`);
   });
 }
+assert(LOGOS.NBA[espnName('NBA', 'GSW')] && LOGOS.NFL[espnName('NFL', 'WAS')] && LOGOS.MLB[espnName('MLB', 'CWS')]);
 assert.equal(logoColor('NBA', 'nope'), '#3C0183');
 
 // Featured players are listed under real teams and their images exist. Anyone else gets the team logo.
 for (const [sport, teams] of Object.entries(PLAYERS)) {
   for (const t of Object.keys(teams)) {
     const { name, src } = featuredPlayer(sport, t);
-    assert(TEAMS[sport][t] && name, `${sport} ${t}`);
+    assert(LOGOS[sport][t] && name, `${sport} ${t}`);
     assert(fs.existsSync(path.join(__dirname, '..', src)), src);
   }
 }

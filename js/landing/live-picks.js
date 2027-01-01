@@ -81,7 +81,7 @@
   function teamMark(g, side) {
     return el('span', 'team', el('span', 'disc', teamLogo(g, side, 320)), el('b', 'team-abbr', g[side]));
   }
-  // One team's side of the big game: its color, faded logo and sheen, its featured player (or its logo), and a name plate.
+  // One team's side of the big game: its color and faded logo, its featured player (or its logo), and a name plate.
   function cardSide(g, side) {
     const team = espnName(g.sport, g[side]);
     const color = OrbTeamColors.logoColor(g.sport, team);
@@ -102,10 +102,12 @@
     bar.setAttribute('aria-hidden', 'true');
     return el('span', 'tile-pick', bar, nextGame.querySelector('.next-pick svg').cloneNode(true));
   }
-  function paint(e, g) {
-    const [away, home] = OrbTeamColors.matchColors(g.sport, espnName(g.sport, g.away), espnName(g.sport, g.home));
-    e.style.setProperty('--away', away);
-    e.style.setProperty('--home', home);
+  // A smaller game: both logos on their teams' colors, split down the middle, with the time and hidden pick below.
+  function pickTile(g) {
+    const tile = el('span', 'tile', el('span', 'tile-sides', teamMark(g, 'away'), teamMark(g, 'home')),
+      el('span', 'tile-info', el('span', 'tile-when'), hiddenPick()));
+    for (const side of ['away', 'home']) tile.style.setProperty(`--${side}`, OrbTeamColors.logoColor(g.sport, espnName(g.sport, g[side])));
+    return tile;
   }
 
   // What the main button opens. js/landing/app.js words it for signed-in and signed-out visitors.
@@ -124,13 +126,11 @@
     if (key !== shown) {
       shown = key;
       const [away, home] = [cardSide(next, 'away'), cardSide(next, 'home')];
-      art.replaceChildren(away.back, home.back, el('i', 'card-diamonds'), away.front, home.front);
+      // Back to front. Nothing but the sheen goes over the players.
+      art.replaceChildren(away.back, home.back, el('i', 'card-diamonds'), el('i', 'card-wash'),
+        away.front, home.front, el('i', 'card-sheen is-away'), el('i', 'card-sheen is-home'));
       nextGame.querySelector('.next-teams').replaceChildren(away.plate, home.plate);
-      tiles.replaceChildren(...small.map(g => {
-        const tile = el('span', 'tile', teamMark(g, 'away'), el('span', 'tile-info', el('span', 'tile-when'), hiddenPick()), teamMark(g, 'home'));
-        paint(tile, g);
-        return tile;
-      }));
+      tiles.replaceChildren(...small.map(pickTile));
       if (extra) tiles.append(el('span', 'tile tile-more', el('b', '', `+${extra}`), 'more picks'));
       tiles.classList.toggle('is-single', rest.length === 1);
     }
@@ -172,7 +172,7 @@
     if (!games.length && !results) return; // still loading: the logo stays up
     hero.dataset.view = games.length ? 'picks' : 'dots';
     nextGame.hidden = art.hidden = !games.length;
-    tiles.hidden = games.length < 2;
+    tiles.closest('.low-panel').hidden = games.length < 2;
     dots.hidden = !!games.length;
     if (games.length) renderPicks(games);
     else {
