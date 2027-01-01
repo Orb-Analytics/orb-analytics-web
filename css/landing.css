@@ -25,10 +25,9 @@
   --land-panel-line: #E2DEEC;
   --land-tile: #fff;
   --land-edge: #fff;
-  --land-strip-gems: rgba(122, 78, 190, 0.11);
   --land-stage-ink: #15101F;
   --land-stage-line: #CFCBE0;
-  --land-gems: 0.14;
+  --land-gems: 0.24;
   --land-wash: linear-gradient(rgba(21, 16, 31, 0.04), rgba(21, 16, 31, 0.2) 45%, rgba(21, 16, 31, 0.42) 85%);
   position: fixed;
   inset: 0;
@@ -59,11 +58,10 @@ body.dark .landing-layer {
   --land-panel: rgba(255, 255, 255, 0.035);
   --land-panel-line: #2E2A38;
   --land-tile: #1F1E23;
-  --land-strip-gems: rgba(255, 255, 255, 0.042);
   --land-edge: rgba(255, 255, 255, 0.06);
   --land-stage-ink: #F5F1FB;
   --land-stage-line: #4A4458;
-  --land-gems: 0.13;
+  --land-gems: 0.24;
   --land-wash: linear-gradient(rgba(10, 6, 18, 0.12), rgba(10, 6, 18, 0.4) 45%, rgba(10, 6, 18, 0.82) 85%);
   --land-notice-line: color-mix(in srgb, var(--purple-600) 45%, var(--border));
 }
@@ -129,8 +127,8 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   height: 112%;
   aspect-ratio: 1;
   object-fit: contain;
-  opacity: 0.34;
-  filter: grayscale(1) contrast(0.55) brightness(1.6) drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.7));
+  opacity: 0.26;
+  filter: grayscale(1) contrast(0.55) brightness(1.15) drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.7));
 }
 .is-away .card-logo { left: -10%; }
 .is-home .card-logo { right: -10%; }
@@ -225,28 +223,13 @@ body.dark .landing-theme-btn .is-sun { display: block; }
    Every panel is the same surface holding the same tiles; --row is the height of a tile. */
 .landing-low {
   --row: 124px;
-  isolation: isolate;
-  overflow-x: clip;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 24px max(48px, env(safe-area-inset-right), 50% - 640px) max(20px, env(safe-area-inset-bottom)) max(48px, env(safe-area-inset-left), 50% - 640px);
   background: linear-gradient(var(--land-stage), var(--land-low) 120px);
 }
-/* The strip's only diamonds: one layer behind all the panels, edge to edge. It mirrors the hero's, so the same columns
-   shrink away from the ticker on both sides. Don't add diamonds to a panel. */
-.low-panels::before {
-  content: "";
-  position: absolute;
-  inset: -24px -100vw -32px;
-  z-index: -1;
-  pointer-events: none;
-  transform: scaleY(-1);
-  background: linear-gradient(0deg, transparent, var(--land-strip-gems) 20% 50%, transparent);
-  -webkit-mask: url(../assets/landing/diamonds.svg) 50% 100% / var(--gem, 28px) auto repeat-x;
-  mask: url(../assets/landing/diamonds.svg) 50% 100% / var(--gem, 28px) auto repeat-x;
-}
-.low-panels { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 324px; gap: 16px; }
+.low-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 324px; gap: 16px; }
 .low-panels:has(.is-picks[hidden]) { grid-template-columns: minmax(0, 1fr) 324px; }
 .low-panel { min-width: 0; display: flex; flex-direction: column; padding: 0 16px 16px; border: 1px solid var(--land-panel-line); border-radius: 16px; background: var(--land-panel); box-shadow: inset 0 1px 0 var(--land-edge); }
 .low-panel[hidden] { display: none; }
@@ -403,7 +386,7 @@ body.dark .landing-theme-btn .is-sun { display: block; }
   .dots-wall svg { max-width: 460px; max-height: none; margin: 0 auto; }
   .dots-key { margin: 0; font-size: 13px; }
 
-  .landing-low { --row: 110px; --gem: 26px; gap: 12px; padding: 14px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .landing-low { --row: 110px; gap: 12px; padding: 14px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .low-panels, .low-panels:has(.is-picks[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .low-panel { padding: 0 14px 14px; }
   .low-eyebrow { margin-bottom: 12px; }
